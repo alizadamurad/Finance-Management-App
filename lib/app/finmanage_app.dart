@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../features/bootstrap/presentation/finmanage_placeholder_screen.dart';
+import '../core/theme/fino_theme.dart';
+import '../core/theme/fino_theme_type.dart';
+import '../features/home/presentation/screens/home_screen.dart';
 
 class FinmanageApp extends StatelessWidget {
   const FinmanageApp({super.key});
@@ -10,7 +12,8 @@ class FinmanageApp extends StatelessWidget {
     return MaterialApp(
       title: 'Finmanage',
       debugShowCheckedModeBanner: false,
-      home: const FinmanagePlaceholderScreen(),
+      theme: FinoTheme.build(FinoThemeType.emeraldLight),
+      home: const HomeScreen(),
     );
   }
 }

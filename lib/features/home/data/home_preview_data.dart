@@ -107,7 +107,7 @@ class SavingsGoalPreview {
   final int target;
 
   int get progressPercent => ((saved / target) * 100).round();
-  double get progress => (saved / target).clamp(0, 1);
+  double get progress => (saved / target).clamp(0, 1).toDouble();
 }
 
 @immutable

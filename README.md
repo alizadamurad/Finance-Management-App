@@ -4,7 +4,7 @@ Finmanage, kişisel bütçe ve finans takibi için geliştirilecek Flutter mobil
 
 ## Durum
 
-Bu depo yeni oluşturulmuş bir başlangıç iskeletidir. Henüz ürün ekranları, tema uygulaması, kimlik doğrulama, finansal veri katmanı veya backend bağlantısı yoktur. Uygulama açıldığında yalnızca başlangıç yer tutucusu gösterilir.
+Bu depo prototipten ana sayfaya geçişin başlangıç aşamasındadır. Ana sayfa yerleşimi tema renkleriyle kuruldu ve prototip verisiyle gösterilir. Diğer ekranlar, gerçek kimlik doğrulama, finansal veri katmanı ve backend henüz eklenmedi. Supabase bağlantısı UI tasarımı kabul edildikten sonra planlanmıştır.
 
 ## Başlangıç
 

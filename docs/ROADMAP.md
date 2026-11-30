@@ -10,9 +10,11 @@
 ## Aşama 1 — Tasarım sistemi ve prototip UI
 
 - [x] Eski projedeki tema paletleri ve tasarım token'ları yeni projeye taşındı.
-- [ ] Renkler Flutter ThemeData ile ekranlara bağlanır; üç palet karşılaştırılır.
-- [ ] Prototip ekranları ve karşılaştırma durumları çıkarılır.
-- [ ] Onaylı referansa göre ekranlar sırayla, 390×844 boyutta ölçülü karşılaştırmayla uygulanır.
+- [x] Başlangıç ThemeData'sı ve prototipteki zümrüt teması ana sayfaya bağlandı.
+- [x] Ana sayfanın kart sırası, demo verisi ve alt gezinme iskeleti oluşturuldu.
+- [ ] Üç tema aynı referans görüntüyle karşılaştırılır.
+- [x] Prototipteki 11 ekranın envanteri çıkarıldı; her ekranın görsel eşleştirmesi sırayla yapılacak.
+- [ ] Ana sayfa 390×844 referansta görsel karşılaştırmayla eşleştirilir; sonra diğer ekranlar sırayla uygulanır.
 - [ ] UI akışları sahte/prototip verisiyle çalışır; gerçek backend bağlantısı kurulmaz.
 - [ ] Yerelleştirme ve erişilebilirlik görsel çalışma boyunca korunur.
 

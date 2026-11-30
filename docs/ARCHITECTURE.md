@@ -1,0 +1,49 @@
+# Mimari ve Klasör Yapısı
+
+## Yaklaşım
+
+Özellik bazlı modüler yapı kullanılacaktır. UI, iş kuralları ve veri erişimi ayrılır; küçük özellikler için gereksiz soyutlama katmanları yaratılmaz. Finansal hesaplamalar widget build metotlarında yapılmamalıdır. Repository arayüzleri gerçek veri kaynağı veya bağımlılık ayrımı gerektiğinde eklenir.
+
+## Hedef yapı
+
+```text
+lib/
+  main.dart
+  app/
+    finmanage_app.dart
+    routing/
+  core/
+    config/ errors/ formatting/ logging/ storage/ theme/ widgets/
+  features/
+    bootstrap/presentation/
+    onboarding/{data,domain,presentation}/
+    auth/{data,domain,presentation}/
+    home/{data,domain,presentation}/
+    transactions/{data,domain,presentation}/
+    savings/{data,domain,presentation}/
+    statistics/{data,domain,presentation}/
+    wrapped/{data,domain,presentation}/
+    ai_coach/{data,domain,presentation}/
+    notifications/{data,domain,presentation}/
+    profile/{data,domain,presentation}/
+test/
+  core/
+  features/
+docs/adr/
+```
+
+Feature alt dizinleri ihtiyaç oldukça `presentation/screens`, `presentation/widgets`, `domain/models`, `domain/services`, `data/repositories` gibi parçalara ayrılır. Bu şema hedef yapıdır; henüz boş özellik modülleri oluşturulmamıştır.
+
+## Bağımlılık yönü
+
+- Presentation, domain kavramlarını kullanır ve uygulama durumunu gösterir.
+- Domain, Flutter UI veya platform plugin'lerine bağlı olmamalıdır.
+- Data katmanı kalıcı depolama/API ayrıntılarını uygular ve domain'e veri sağlar.
+- Özellikler birbirlerinin iç implementasyonlarına değil, açık arayüzlerine dayanır.
+- Platform erişimi ve konfigürasyon `core`/`app` sınırlarında tutulur.
+
+## Uygulama sırası ve backend
+
+İlk odak tasarım sistemi ve prototip ekranlarının Flutter'da görsel olarak eşleştirilmesidir. UI geliştirme sürecinde gerçek backend'e bağlanmadan açıkça sahte/yerel prototip verisi kullanılabilir; UI, veri kaynağına doğrudan bağlanmayacak şekilde düzenlenir. Tasarım aşaması kabul edildikten sonra Supabase entegrasyonu ayrı aşama olarak ele alınır. Auth, Postgres şeması, Row Level Security, migration, ortam ayrımı, güvenli anahtar kullanımı, yedekleme ve senkronizasyon ADR ve teknik tasarımla netleştirilir.
+
+Durum yönetimi, yönlendirme, yerel kalıcılık ve analitik seçimleri henüz yapılmadı. Gereksinim, bakım durumu, test edilebilirlik ve platform desteği karşılaştırıldıktan sonra karar ADR ile kaydedilecektir.

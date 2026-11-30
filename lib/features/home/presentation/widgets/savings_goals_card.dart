@@ -1,4 +1,5 @@
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
@@ -28,6 +29,7 @@ class SavingsGoalsCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
+    final currencySymbol = CurrencySymbolScope.of(context);
     final goals = data.savingsGoals.take(2).toList(growable: false);
 
     return HomeCard(
@@ -52,7 +54,7 @@ class SavingsGoalsCard extends StatelessWidget {
                         CurrencyFormatter.format(
                           data.totalSavings,
                           locale: locale,
-                          symbol: '₺',
+                          symbol: currencySymbol,
                         ),
                         data.savingsGoals.length,
                       ),
@@ -109,6 +111,7 @@ class _SavingsGoalTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
+    final currencySymbol = CurrencySymbolScope.of(context);
     final radius = FinoRadius.all(16);
 
     return Material(
@@ -177,7 +180,7 @@ class _SavingsGoalTile extends StatelessWidget {
                     CurrencyFormatter.format(
                       goal.saved,
                       locale: locale,
-                      symbol: '₺',
+                      symbol: currencySymbol,
                     ),
                     style: context.finoText.labelSmall?.copyWith(
                       fontSize: 10.5,
@@ -192,7 +195,7 @@ class _SavingsGoalTile extends StatelessWidget {
                       CurrencyFormatter.format(
                         goal.target,
                         locale: locale,
-                        symbol: '₺',
+                        symbol: currencySymbol,
                       ),
                     ),
                     style: context.finoText.labelSmall?.copyWith(

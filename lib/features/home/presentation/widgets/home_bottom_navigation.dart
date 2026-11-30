@@ -12,6 +12,7 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.onQuickAddTap,
     required this.onStatisticsTap,
     required this.onProfileTap,
+    this.selectedIndex = 0,
   });
 
   final VoidCallback onHomeTap;
@@ -19,6 +20,7 @@ class HomeBottomNavigation extends StatelessWidget {
   final VoidCallback onQuickAddTap;
   final VoidCallback onStatisticsTap;
   final VoidCallback onProfileTap;
+  final int selectedIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,7 @@ class HomeBottomNavigation extends StatelessWidget {
               child: _NavigationItem(
                 icon: LucideIcons.house,
                 label: l10n.navHome,
-                selected: true,
+                selected: selectedIndex == 0,
                 onTap: onHomeTap,
               ),
             ),
@@ -48,6 +50,7 @@ class HomeBottomNavigation extends StatelessWidget {
               child: _NavigationItem(
                 icon: LucideIcons.list,
                 label: l10n.navTransactions,
+                selected: selectedIndex == 1,
                 onTap: onTransactionsTap,
               ),
             ),
@@ -56,6 +59,7 @@ class HomeBottomNavigation extends StatelessWidget {
               child: _NavigationItem(
                 icon: LucideIcons.chartColumn,
                 label: l10n.navStats,
+                selected: selectedIndex == 2,
                 onTap: onStatisticsTap,
               ),
             ),
@@ -63,6 +67,7 @@ class HomeBottomNavigation extends StatelessWidget {
               child: _NavigationItem(
                 icon: LucideIcons.user,
                 label: l10n.navProfile,
+                selected: selectedIndex == 3,
                 onTap: onProfileTap,
               ),
             ),

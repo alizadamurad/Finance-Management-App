@@ -160,6 +160,162 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
+  String get profilePersonalize => 'Personalize your Finmanage experience';
+
+  @override
+  String get profileAppearance => 'Appearance & theme';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileCurrency => 'Currency';
+
+  @override
+  String get themeEmerald => 'Calm Emerald';
+
+  @override
+  String get themeMidnight => 'Midnight Mode';
+
+  @override
+  String get themeWarm => 'Warm Minimalist';
+
+  @override
+  String get profileTitle => 'Profile & Settings';
+
+  @override
+  String get profileEdit => 'Edit';
+
+  @override
+  String get profileFree => 'Free';
+
+  @override
+  String get profilePremiumTitle => 'AI Forecasts & Unlimited AI Coach';
+
+  @override
+  String get profilePremiumSubtitle => 'Try 7 days free, cancel anytime.';
+
+  @override
+  String get profilePremiumAction => 'Explore';
+
+  @override
+  String get profileFinancial => 'Financial Settings';
+
+  @override
+  String get profileSalary => 'Salary & Regular Income';
+
+  @override
+  String get profileDailyLimit => 'Daily Spending Limit';
+
+  @override
+  String get profileSubscriptions => 'Manage Subscriptions';
+
+  @override
+  String get profileSavings => 'Savings Accounts';
+
+  @override
+  String get profileCoachTone => 'AI Coach Personality';
+
+  @override
+  String get profileToneSupportive => 'Supportive';
+
+  @override
+  String get profileToneAnalytical => 'Analytical';
+
+  @override
+  String get profileToneStrict => 'Strict Saver';
+
+  @override
+  String get profileNotificationsSecurity => 'Notifications & Security';
+
+  @override
+  String get profileLimitAlerts => 'Limit Alerts';
+
+  @override
+  String get profileLimitAlertsSubtitle =>
+      'Notify me at 75% and 100% of my daily limit';
+
+  @override
+  String get profileSubscriptionReminders => 'Subscription Reminders';
+
+  @override
+  String get profileSubscriptionRemindersSubtitle =>
+      'Remind me 2 days before renewal';
+
+  @override
+  String get profileWeeklyAi => 'Weekly AI Summary';
+
+  @override
+  String get profileWeeklyAiSubtitle => 'A short finance recap every Sunday';
+
+  @override
+  String get profileFaceId => 'Face ID Lock';
+
+  @override
+  String get profileFaceIdSubtitle =>
+      'Require biometric verification on app launch';
+
+  @override
+  String get profileDataLegal => 'Data & Legal';
+
+  @override
+  String get profileExportData => 'Export Data';
+
+  @override
+  String get profileTerms => 'Terms of Use';
+
+  @override
+  String get profilePrivacy => 'Privacy Policy';
+
+  @override
+  String get profileKvkk => 'Personal Data Notice';
+
+  @override
+  String get profileHelp => 'Help & Support';
+
+  @override
+  String get profileLogout => 'Log Out';
+
+  @override
+  String get profileFooter => 'Finmanage • Personal Finance Assistant';
+
+  @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileName => 'Full Name';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get profileNameHint => 'Enter your name';
+
+  @override
+  String get profileEmailHint => 'Enter your email';
+
+  @override
+  String get profileSave => 'Save Changes';
+
+  @override
+  String get profileEditSaved => 'Profile details updated';
+
+  @override
+  String profileActiveGoals(int count, String amount) {
+    return '$count goals · $amount saved';
+  }
+
+  @override
+  String profileSalaryValue(String amount, int day) {
+    return '$amount · day $day of each month';
+  }
+
+  @override
+  String profileSubscriptionValue(int count, String amount) {
+    return '$count active · $amount/month';
+  }
+
+  @override
   String get homeQuickAddTooltip => 'Add an expense';
 
   @override

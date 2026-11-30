@@ -1,4 +1,5 @@
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_card.dart';
@@ -15,6 +16,7 @@ class MonthlySummaryStrip extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
+    final currencySymbol = CurrencySymbolScope.of(context);
 
     return Row(
       children: [
@@ -24,7 +26,7 @@ class MonthlySummaryStrip extends StatelessWidget {
             value: CurrencyFormatter.format(
               data.monthlyIncome,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
             valueColor: colors.safe,
           ),
@@ -36,7 +38,7 @@ class MonthlySummaryStrip extends StatelessWidget {
             value: CurrencyFormatter.format(
               data.monthlyExpenseTotal,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
             valueColor: colors.danger,
           ),
@@ -48,7 +50,7 @@ class MonthlySummaryStrip extends StatelessWidget {
             value: CurrencyFormatter.format(
               data.monthlyBalance,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
             valueColor: data.monthlyBalance < 0 ? colors.danger : null,
           ),

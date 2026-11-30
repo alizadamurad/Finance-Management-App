@@ -3,8 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/fino_theme.dart';
-import '../core/theme/fino_theme_type.dart';
-import '../features/home/presentation/screens/home_screen.dart';
+import '../core/theme/theme_provider.dart';
+import 'finmanage_shell.dart';
 import '../l10n/app_locale_provider.dart';
 import '../l10n/app_localizations.dart';
 
@@ -14,6 +14,7 @@ class FinmanageApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
+    final theme = ref.watch(finoThemeProvider);
 
     return MaterialApp(
       title: 'Finmanage',
@@ -26,8 +27,8 @@ class FinmanageApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: FinoTheme.build(FinoThemeType.emeraldLight),
-      home: const HomeScreen(),
+      theme: FinoTheme.build(theme),
+      home: const FinmanageShell(),
     );
   }
 }

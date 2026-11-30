@@ -1,7 +1,6 @@
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/home/presentation/widgets/daily_limit_card.dart';
-import 'package:finmanage/features/home/presentation/widgets/home_bottom_navigation.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_header.dart';
 import 'package:finmanage/features/home/presentation/widgets/monthly_summary_strip.dart';
 import 'package:finmanage/features/home/presentation/widgets/recent_transactions_section.dart';
@@ -44,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
         body: SafeArea(
           bottom: false,
           child: ListView(
+            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
               HomeHeader(
@@ -76,13 +76,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-        bottomNavigationBar: HomeBottomNavigation(
-          onHomeTap: showPreviewOnlyMessage,
-          onTransactionsTap: showPreviewOnlyMessage,
-          onQuickAddTap: showPreviewOnlyMessage,
-          onStatisticsTap: showPreviewOnlyMessage,
-          onProfileTap: showPreviewOnlyMessage,
         ),
       ),
     );

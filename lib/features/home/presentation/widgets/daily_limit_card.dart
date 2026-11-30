@@ -1,4 +1,5 @@
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
@@ -23,6 +24,7 @@ class DailyLimitCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
+    final currencySymbol = CurrencySymbolScope.of(context);
     final hasLimit = data.dailyLimit > 0;
     final ratio = hasLimit ? data.dailyLimitRatio : 0.0;
     final isOverLimit = hasLimit && ratio >= 1;
@@ -41,26 +43,26 @@ class DailyLimitCard extends StatelessWidget {
         ? l10n.homeNearLimit
         : l10n.homeSafeZone;
     final amountLabel = hasLimit
-        ? CurrencyFormatter.format(remaining.abs(), locale: locale, symbol: '₺')
+        ? CurrencyFormatter.format(remaining.abs(), locale: locale, symbol: currencySymbol)
         : '—';
     final spentAndLimitLabel = hasLimit
         ? l10n.homeDailyLimitSummary(
             CurrencyFormatter.format(
               data.todaySpent,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
             CurrencyFormatter.format(
               data.dailyLimit,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
           )
         : l10n.homeSpentWithoutLimit(
             CurrencyFormatter.format(
               data.todaySpent,
               locale: locale,
-              symbol: '₺',
+              symbol: currencySymbol,
             ),
           );
 

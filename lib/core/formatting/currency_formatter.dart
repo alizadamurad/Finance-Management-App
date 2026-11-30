@@ -9,7 +9,7 @@ abstract final class CurrencyFormatter {
   }) {
     final number = NumberFormat.decimalPattern(locale.toString())
         .format(amount.round());
-    return '$number $symbol';
+    return symbol == r'$' ? '$symbol$number' : '$number $symbol';
   }
 
   static String formatPercent(num value, {required Locale locale}) {

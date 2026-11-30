@@ -362,6 +362,300 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get navProfile;
 
+  /// No description provided for @profilePersonalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize your Finmanage experience'**
+  String get profilePersonalize;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & theme'**
+  String get profileAppearance;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get profileCurrency;
+
+  /// No description provided for @themeEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm Emerald'**
+  String get themeEmerald;
+
+  /// No description provided for @themeMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight Mode'**
+  String get themeMidnight;
+
+  /// No description provided for @themeWarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Minimalist'**
+  String get themeWarm;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Settings'**
+  String get profileTitle;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get profileEdit;
+
+  /// No description provided for @profileFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get profileFree;
+
+  /// No description provided for @profilePremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Forecasts & Unlimited AI Coach'**
+  String get profilePremiumTitle;
+
+  /// No description provided for @profilePremiumSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try 7 days free, cancel anytime.'**
+  String get profilePremiumSubtitle;
+
+  /// No description provided for @profilePremiumAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get profilePremiumAction;
+
+  /// No description provided for @profileFinancial.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Settings'**
+  String get profileFinancial;
+
+  /// No description provided for @profileSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary & Regular Income'**
+  String get profileSalary;
+
+  /// No description provided for @profileDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Spending Limit'**
+  String get profileDailyLimit;
+
+  /// No description provided for @profileSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscriptions'**
+  String get profileSubscriptions;
+
+  /// No description provided for @profileSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings Accounts'**
+  String get profileSavings;
+
+  /// No description provided for @profileCoachTone.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Coach Personality'**
+  String get profileCoachTone;
+
+  /// No description provided for @profileToneSupportive.
+  ///
+  /// In en, this message translates to:
+  /// **'Supportive'**
+  String get profileToneSupportive;
+
+  /// No description provided for @profileToneAnalytical.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytical'**
+  String get profileToneAnalytical;
+
+  /// No description provided for @profileToneStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Saver'**
+  String get profileToneStrict;
+
+  /// No description provided for @profileNotificationsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Security'**
+  String get profileNotificationsSecurity;
+
+  /// No description provided for @profileLimitAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit Alerts'**
+  String get profileLimitAlerts;
+
+  /// No description provided for @profileLimitAlertsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me at 75% and 100% of my daily limit'**
+  String get profileLimitAlertsSubtitle;
+
+  /// No description provided for @profileSubscriptionReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Reminders'**
+  String get profileSubscriptionReminders;
+
+  /// No description provided for @profileSubscriptionRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me 2 days before renewal'**
+  String get profileSubscriptionRemindersSubtitle;
+
+  /// No description provided for @profileWeeklyAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly AI Summary'**
+  String get profileWeeklyAi;
+
+  /// No description provided for @profileWeeklyAiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A short finance recap every Sunday'**
+  String get profileWeeklyAiSubtitle;
+
+  /// No description provided for @profileFaceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID Lock'**
+  String get profileFaceId;
+
+  /// No description provided for @profileFaceIdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require biometric verification on app launch'**
+  String get profileFaceIdSubtitle;
+
+  /// No description provided for @profileDataLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & Legal'**
+  String get profileDataLegal;
+
+  /// No description provided for @profileExportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Data'**
+  String get profileExportData;
+
+  /// No description provided for @profileTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get profileTerms;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get profilePrivacy;
+
+  /// No description provided for @profileKvkk.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Data Notice'**
+  String get profileKvkk;
+
+  /// No description provided for @profileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get profileHelp;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get profileLogout;
+
+  /// No description provided for @profileFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Finmanage • Personal Finance Assistant'**
+  String get profileFooter;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get profileName;
+
+  /// No description provided for @profileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profileEmail;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get profileNameHint;
+
+  /// No description provided for @profileEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get profileEmailHint;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get profileSave;
+
+  /// No description provided for @profileEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile details updated'**
+  String get profileEditSaved;
+
+  /// No description provided for @profileActiveGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} goals · {amount} saved'**
+  String profileActiveGoals(int count, String amount);
+
+  /// No description provided for @profileSalaryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · day {day} of each month'**
+  String profileSalaryValue(String amount, int day);
+
+  /// No description provided for @profileSubscriptionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active · {amount}/month'**
+  String profileSubscriptionValue(int count, String amount);
+
   /// No description provided for @homeQuickAddTooltip.
   ///
   /// In en, this message translates to:

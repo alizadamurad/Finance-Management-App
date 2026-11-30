@@ -12,11 +12,12 @@
 - [x] Eski projedeki tema paletleri ve tasarım token'ları yeni projeye taşındı.
 - [x] Başlangıç ThemeData'sı ve prototipteki zümrüt teması ana sayfaya bağlandı.
 - [x] Ana sayfanın kart sırası, demo verisi ve alt gezinme iskeleti oluşturuldu.
+- [x] Riverpod state management ve İngilizce/Türkçe ARB yerelleştirme temeli eklendi.
 - [ ] Üç tema aynı referans görüntüyle karşılaştırılır.
 - [x] Prototipteki 11 ekranın envanteri çıkarıldı; her ekranın görsel eşleştirmesi sırayla yapılacak.
 - [ ] Ana sayfa 390×844 referansta görsel karşılaştırmayla eşleştirilir; sonra diğer ekranlar sırayla uygulanır.
 - [ ] UI akışları sahte/prototip verisiyle çalışır; gerçek backend bağlantısı kurulmaz.
-- [ ] Yerelleştirme ve erişilebilirlik görsel çalışma boyunca korunur.
+- [ ] Rusça/Azerice kaynaklar ve dil seçimi tamamlanır; erişilebilirlik görsel çalışma boyunca korunur.
 
 ## Aşama 2 — Supabase backend
 

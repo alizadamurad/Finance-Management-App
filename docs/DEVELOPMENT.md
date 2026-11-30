@@ -10,6 +10,8 @@ flutter analyze
 flutter test
 ```
 
+Yeni bir dil için `lib/l10n/app_<locale>.arb` dosyası eklenir; mevcut dil dosyalarındaki bütün anahtarlar tamamlandıktan sonra `flutter gen-l10n` çalıştırılır. Dil seçimi uygulama içinde `appLocaleProvider` üzerinden yönetilir. Dil tercihinin kalıcı olarak saklanması, tercihler ekranı yapılırken eklenecektir.
+
 Uygulama Android/iOS'u hedefler. iOS derleme ve imzalama için macOS/Xcode gerekir. Desteklenen minimum OS sürümleri ve cihaz listesi ürün kararı olarak belirlenecektir.
 
 ## Değişiklik akışı

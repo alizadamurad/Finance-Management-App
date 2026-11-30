@@ -11,6 +11,10 @@ Kullanıcıların gelir ve giderlerini takip etmesine, bütçelerini anlamasına
 3. Gizlilik, erişilebilirlik ve hataların anlaşılır biçimde ele alınması ilk sürümden itibaren gözetilir.
 4. AI özellikleri açıklanabilir ve kullanıcı onayına dayalı olmalıdır; finansal/yatırım tavsiyesi gibi sunulmamalıdır.
 
+## Diller
+
+İlk arayüz dili desteği İngilizce ve Türkçedir. Rusça ve Azerice sonraki yerelleştirme adımında eklenecektir. Görünen arayüz metinleri kod içinde dil koşullarıyla yazılmayacak; ARB kaynaklarıyla yönetilecektir.
+
 ## İlk sürüm için planlanan ekran alanları
 
 Prototipte görülen navigasyon ve ekranlar kapsamı belirlemek için başlangıç referansıdır:

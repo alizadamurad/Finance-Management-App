@@ -1,132 +1,183 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Prototype-only content. Replace with feature repositories after UI approval.
-abstract final class HomePreviewData {
-  static const userFirstName = 'Mert';
-  static const referenceDate = '27 Kasım 2026';
-  static const currencySymbol = '₺';
-  static const dailyLimit = 850.0;
-  static const monthlyIncome = 64500.0;
-  static const monthlyExpenses = 12090.0;
-  static const monthlySubscriptions = 3027.0;
-  static const monthlyBalance =
-      monthlyIncome - monthlyExpenses - monthlySubscriptions;
-  static const totalSavings = 807500.0;
-  static const activeSubscriptionCount = 6;
-  static const nextSubscriptionName = 'Spotify';
-  static const nextSubscriptionDays = 2;
-  static const nextSubscriptionAmount = 99.0;
-  static const unreadNotificationCount = 2;
+@immutable
+class HomePreviewData {
+  HomePreviewData({
+    required this.firstName,
+    required this.referenceDate,
+    required this.dailyLimit,
+    required this.todaySpent,
+    required this.monthlyIncome,
+    required this.monthlyExpenses,
+    required this.monthlySubscriptions,
+    required this.totalSavings,
+    required this.unreadNotificationCount,
+    required this.nextSubscription,
+    required List<SavingsGoalPreview> savingsGoals,
+    required List<TransactionPreview> recentTransactions,
+  }) : savingsGoals = List.unmodifiable(savingsGoals),
+       recentTransactions = List.unmodifiable(recentTransactions);
 
-  static const goals = <SavingsGoalPreview>[
-    SavingsGoalPreview(
-      title: 'Araba',
-      icon: LucideIcons.car,
-      iconColor: Color(0xFF2563EB),
-      saved: 245000,
-      target: 850000,
+  static final prototype = HomePreviewData(
+    firstName: 'Mert',
+    referenceDate: DateTime(2026, 11, 27),
+    dailyLimit: 850,
+    todaySpent: 530,
+    monthlyIncome: 64500,
+    monthlyExpenses: 12090,
+    monthlySubscriptions: 3027,
+    totalSavings: 807500,
+    unreadNotificationCount: 2,
+    nextSubscription: const SubscriptionPreview(
+      name: 'Spotify',
+      daysUntilRenewal: 2,
+      amount: 99,
     ),
-    SavingsGoalPreview(
-      title: 'Cep Telefonu',
-      icon: LucideIcons.smartphone,
-      iconColor: Color(0xFF6366F1),
-      saved: 62500,
-      target: 95000,
-    ),
-    SavingsGoalPreview(
-      title: 'Arsa',
-      icon: LucideIcons.mapPin,
-      iconColor: Color(0xFFD97706),
-      saved: 180000,
-      target: 600000,
-    ),
-    SavingsGoalPreview(
-      title: 'Ev Peşinatı',
-      icon: LucideIcons.house,
-      iconColor: Color(0xFF059669),
-      saved: 320000,
-      target: 1200000,
-    ),
-  ];
+    savingsGoals: [
+      SavingsGoalPreview(
+        kind: SavingsGoalKind.car,
+        icon: LucideIcons.car,
+        color: Color(0xFF2563EB),
+        saved: 245000,
+        target: 850000,
+      ),
+      SavingsGoalPreview(
+        kind: SavingsGoalKind.phone,
+        icon: LucideIcons.smartphone,
+        color: Color(0xFF6366F1),
+        saved: 62500,
+        target: 95000,
+      ),
+      SavingsGoalPreview(
+        kind: SavingsGoalKind.land,
+        icon: LucideIcons.mapPin,
+        color: Color(0xFFD97706),
+        saved: 180000,
+        target: 600000,
+      ),
+      SavingsGoalPreview(
+        kind: SavingsGoalKind.homeDownPayment,
+        icon: LucideIcons.house,
+        color: Color(0xFF059669),
+        saved: 320000,
+        target: 1200000,
+      ),
+    ],
+    recentTransactions: [
+      TransactionPreview(
+        title: TransactionPreviewTitle.kronotrop,
+        category: TransactionCategory.coffee,
+        amount: 185,
+        date: DateTime(2026, 11, 27),
+        time: '09:15',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.migrosJet,
+        category: TransactionCategory.market,
+        amount: 345,
+        date: DateTime(2026, 11, 27),
+        time: '12:40',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.dinner,
+        category: TransactionCategory.dining,
+        amount: 590,
+        date: DateTime(2026, 11, 26),
+        time: '20:10',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.istanbulkart,
+        category: TransactionCategory.transport,
+        amount: 220,
+        date: DateTime(2026, 11, 26),
+        time: '08:30',
+      ),
+    ],
+  );
 
-  static const transactions = <TransactionPreview>[
-    TransactionPreview(
-      title: 'Kronotrop',
-      categoryLabel: 'Kahve',
-      categoryIcon: LucideIcons.coffee,
-      categoryColor: Color(0xFF92400E),
-      amount: 185,
-      dateLabel: 'Bugün',
-      timeLabel: '09:15',
-    ),
-    TransactionPreview(
-      title: 'Migros Jet',
-      categoryLabel: 'Market',
-      categoryIcon: LucideIcons.shoppingCart,
-      categoryColor: Color(0xFF059669),
-      amount: 345,
-      dateLabel: 'Bugün',
-      timeLabel: '12:40',
-    ),
-    TransactionPreview(
-      title: 'Akşam Yemeği',
-      categoryLabel: 'Yeme-İçme',
-      categoryIcon: LucideIcons.utensils,
-      categoryColor: Color(0xFFD97706),
-      amount: 590,
-      dateLabel: 'Dün',
-      timeLabel: '20:10',
-    ),
-    TransactionPreview(
-      title: 'İstanbulkart',
-      categoryLabel: 'Ulaşım',
-      categoryIcon: LucideIcons.car,
-      categoryColor: Color(0xFF2563EB),
-      amount: 220,
-      dateLabel: 'Dün',
-      timeLabel: '08:30',
-    ),
-  ];
+  final String firstName;
+  final DateTime referenceDate;
+  final double dailyLimit;
+  final double todaySpent;
+  final double monthlyIncome;
+  final double monthlyExpenses;
+  final double monthlySubscriptions;
+  final double totalSavings;
+  final int unreadNotificationCount;
+  final SubscriptionPreview nextSubscription;
+  final List<SavingsGoalPreview> savingsGoals;
+  final List<TransactionPreview> recentTransactions;
+
+  double get monthlyExpenseTotal => monthlyExpenses + monthlySubscriptions;
+  double get monthlyBalance => monthlyIncome - monthlyExpenseTotal;
+  double get dailyLimitRatio => dailyLimit <= 0 ? 0 : todaySpent / dailyLimit;
+  double get remainingDailyAmount => dailyLimit - todaySpent;
 }
+
+enum SavingsGoalKind { car, phone, land, homeDownPayment }
 
 @immutable
 class SavingsGoalPreview {
   const SavingsGoalPreview({
-    required this.title,
+    required this.kind,
     required this.icon,
-    required this.iconColor,
+    required this.color,
     required this.saved,
     required this.target,
   });
 
-  final String title;
+  final SavingsGoalKind kind;
   final IconData icon;
-  final Color iconColor;
+  final Color color;
   final int saved;
   final int target;
 
-  int get progressPercent => ((saved / target) * 100).round();
-  double get progress => (saved / target).clamp(0, 1).toDouble();
+  int get progressPercent =>
+      target <= 0 ? 0 : ((saved / target) * 100).round().clamp(0, 100).toInt();
+  double get progress =>
+      target <= 0 ? 0 : (saved / target).clamp(0, 1).toDouble();
+}
+
+@immutable
+class SubscriptionPreview {
+  const SubscriptionPreview({
+    required this.name,
+    required this.daysUntilRenewal,
+    required this.amount,
+  });
+
+  final String name;
+  final int daysUntilRenewal;
+  final double amount;
+}
+
+enum TransactionPreviewTitle { kronotrop, migrosJet, dinner, istanbulkart }
+
+enum TransactionCategory { coffee, market, dining, transport }
+
+extension TransactionCategoryIcon on TransactionCategory {
+  IconData get icon => switch (this) {
+    TransactionCategory.coffee => LucideIcons.coffee,
+    TransactionCategory.market => LucideIcons.shoppingCart,
+    TransactionCategory.dining => LucideIcons.utensils,
+    TransactionCategory.transport => LucideIcons.car,
+  };
 }
 
 @immutable
 class TransactionPreview {
   const TransactionPreview({
     required this.title,
-    required this.categoryLabel,
-    required this.categoryIcon,
-    required this.categoryColor,
+    required this.category,
     required this.amount,
-    required this.dateLabel,
-    required this.timeLabel,
+    required this.date,
+    required this.time,
   });
 
-  final String title;
-  final String categoryLabel;
-  final IconData categoryIcon;
-  final Color categoryColor;
-  final int amount;
-  final String dateLabel;
-  final String timeLabel;
+  final TransactionPreviewTitle title;
+  final TransactionCategory category;
+  final double amount;
+  final DateTime date;
+  final String time;
 }

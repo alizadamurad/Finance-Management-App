@@ -42,8 +42,12 @@ Feature alt dizinleri ihtiyaç oldukça `presentation/screens`, `presentation/wi
 - Özellikler birbirlerinin iç implementasyonlarına değil, açık arayüzlerine dayanır.
 - Platform erişimi ve konfigürasyon `core`/`app` sınırlarında tutulur.
 
+## Uygulama durumu ve yerelleştirme
+
+Uygulama durumu Riverpod ile yönetilir. Provider/Notifier'lar ekranların ihtiyaç duyduğu durumu sağlar; widget'lar provider'a gereksiz yere doğrudan bağlanmadan, mümkün olduğunca parametre ve callback alan sunum bileşenleri olarak kalır. Görünen metinler `lib/l10n` altındaki ARB kaynaklarından üretilir. Şu an İngilizce ve Türkçe desteklenir; Rusça ve Azerice yeni ARB dosyaları ve çevirileri tamamlandığında eklenir.
+
 ## Uygulama sırası ve backend
 
 İlk odak tasarım sistemi ve prototip ekranlarının Flutter'da görsel olarak eşleştirilmesidir. UI geliştirme sürecinde gerçek backend'e bağlanmadan açıkça sahte/yerel prototip verisi kullanılabilir; UI, veri kaynağına doğrudan bağlanmayacak şekilde düzenlenir. Tasarım aşaması kabul edildikten sonra Supabase entegrasyonu ayrı aşama olarak ele alınır. Auth, Postgres şeması, Row Level Security, migration, ortam ayrımı, güvenli anahtar kullanımı, yedekleme ve senkronizasyon ADR ve teknik tasarımla netleştirilir.
 
-Durum yönetimi, yönlendirme, yerel kalıcılık ve analitik seçimleri henüz yapılmadı. Gereksinim, bakım durumu, test edilebilirlik ve platform desteği karşılaştırıldıktan sonra karar ADR ile kaydedilecektir.
+Yönlendirme, yerel kalıcılık ve analitik seçimleri henüz yapılmadı. Gereksinim, bakım durumu, test edilebilirlik ve platform desteği karşılaştırıldıktan sonra karar ADR ile kaydedilecektir.

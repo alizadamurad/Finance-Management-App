@@ -21,12 +21,12 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     required TransactionPreview original,
     required TransactionPreview updated,
   }) {
-    final index = state.recentTransactions.indexWhere(
+    final index = state.transactions.indexWhere(
       (transaction) => identical(transaction, original),
     );
     if (index == -1) return;
 
-    final transactions = [...state.recentTransactions];
+    final transactions = [...state.transactions];
     transactions[index] = updated;
     state = state.copyWith(
       monthlyExpenses:
@@ -39,38 +39,37 @@ class HomePreviewController extends Notifier<HomePreviewData> {
           _monthlyIncome(updated),
       todaySpent:
           state.todaySpent - _todayExpense(original) + _todayExpense(updated),
-      recentTransactions: transactions,
+      transactions: transactions,
     );
   }
 
   int? removeTransaction(TransactionPreview transaction) {
-    final index = state.recentTransactions.indexWhere(
+    final index = state.transactions.indexWhere(
       (candidate) => identical(candidate, transaction),
     );
     if (index == -1) return null;
 
-    final transactions = [...state.recentTransactions]..removeAt(index);
+    final transactions = [...state.transactions]..removeAt(index);
     state = state.copyWith(
       monthlyExpenses: state.monthlyExpenses - _monthlyExpense(transaction),
       monthlyIncome: state.monthlyIncome - _monthlyIncome(transaction),
       todaySpent: state.todaySpent - _todayExpense(transaction),
-      recentTransactions: transactions,
+      transactions: transactions,
     );
     return index;
   }
 
   void restoreTransaction(TransactionPreview transaction, int index) {
-    if (state.recentTransactions.any((item) => identical(item, transaction))) {
+    if (state.transactions.any((item) => identical(item, transaction))) {
       return;
     }
-    final transactions = [...state.recentTransactions];
+    final transactions = [...state.transactions];
     transactions.insert(index.clamp(0, transactions.length), transaction);
-    if (transactions.length > 4) transactions.removeLast();
     state = state.copyWith(
       monthlyExpenses: state.monthlyExpenses + _monthlyExpense(transaction),
       monthlyIncome: state.monthlyIncome + _monthlyIncome(transaction),
       todaySpent: state.todaySpent + _todayExpense(transaction),
-      recentTransactions: transactions,
+      transactions: transactions,
     );
   }
 
@@ -130,10 +129,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       monthlyIncome: !isExpense && isCurrentMonth
           ? state.monthlyIncome + amount
           : state.monthlyIncome,
-      recentTransactions: [
-        transaction,
-        ...state.recentTransactions,
-      ].take(4).toList(growable: false),
+      transactions: [transaction, ...state.transactions],
     );
   }
 

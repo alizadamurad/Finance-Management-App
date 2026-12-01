@@ -925,6 +925,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This preview action will be connected in a later step.'**
   String get homePreviewOnlyMessage;
+
+  /// No description provided for @transactionsExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get transactionsExpenses;
+
+  /// No description provided for @transactionsSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get transactionsSubscriptions;
+
+  /// No description provided for @transactionsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get transactionsAdd;
+
+  /// No description provided for @transactionsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expenses, categories or notes...'**
+  String get transactionsSearchHint;
+
+  /// No description provided for @transactionsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get transactionsFilterAll;
+
+  /// No description provided for @transactionsNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching transactions found.'**
+  String get transactionsNoResults;
+
+  /// No description provided for @transactionsMonthlyLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Recurring Subscription Load'**
+  String get transactionsMonthlyLoad;
+
+  /// No description provided for @transactionsYearlyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly total'**
+  String get transactionsYearlyTotal;
+
+  /// No description provided for @transactionsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get transactionsPaused;
+
+  /// No description provided for @transactionsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get transactionsActive;
+
+  /// No description provided for @transactionsPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get transactionsPerMonth;
+
+  /// No description provided for @transactionsPreviewAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding subscriptions will be connected in a later step.'**
+  String get transactionsPreviewAdd;
 }
 
 class _AppLocalizationsDelegate

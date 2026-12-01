@@ -153,5 +153,17 @@
   "transactionDeletedToast": "Transaction deleted",
   "actionUndo": "Undo",
   "homeQuickAddTooltip": "Add an expense",
-  "homePreviewOnlyMessage": "This preview action will be connected in a later step."
+  "homePreviewOnlyMessage": "This preview action will be connected in a later step.",
+  "transactionsExpenses": "Expenses",
+  "transactionsSubscriptions": "Subscriptions",
+  "transactionsAdd": "Add",
+  "transactionsSearchHint": "Search expenses, categories or notes...",
+  "transactionsFilterAll": "All",
+  "transactionsNoResults": "No matching transactions found.",
+  "transactionsMonthlyLoad": "Monthly Recurring Subscription Load",
+  "transactionsYearlyTotal": "Yearly total",
+  "transactionsPaused": "paused",
+  "transactionsActive": "Active",
+  "transactionsPerMonth": "/ month",
+  "transactionsPreviewAdd": "Adding subscriptions will be connected in a later step."
 }

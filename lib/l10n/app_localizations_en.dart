@@ -461,4 +461,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homePreviewOnlyMessage =>
       'This preview action will be connected in a later step.';
+
+  @override
+  String get transactionsExpenses => 'Expenses';
+
+  @override
+  String get transactionsSubscriptions => 'Subscriptions';
+
+  @override
+  String get transactionsAdd => 'Add';
+
+  @override
+  String get transactionsSearchHint =>
+      'Search expenses, categories or notes...';
+
+  @override
+  String get transactionsFilterAll => 'All';
+
+  @override
+  String get transactionsNoResults => 'No matching transactions found.';
+
+  @override
+  String get transactionsMonthlyLoad => 'Monthly Recurring Subscription Load';
+
+  @override
+  String get transactionsYearlyTotal => 'Yearly total';
+
+  @override
+  String get transactionsPaused => 'paused';
+
+  @override
+  String get transactionsActive => 'Active';
+
+  @override
+  String get transactionsPerMonth => '/ month';
+
+  @override
+  String get transactionsPreviewAdd =>
+      'Adding subscriptions will be connected in a later step.';
 }

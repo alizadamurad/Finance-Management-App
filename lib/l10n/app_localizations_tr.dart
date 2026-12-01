@@ -462,4 +462,41 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get homePreviewOnlyMessage =>
       'Bu önizleme işlemi sonraki aşamada bağlanacak.';
+
+  @override
+  String get transactionsExpenses => 'Harcamalar';
+
+  @override
+  String get transactionsSubscriptions => 'Abonelikler';
+
+  @override
+  String get transactionsAdd => 'Ekle';
+
+  @override
+  String get transactionsSearchHint => 'Harcama, kategori veya not ara...';
+
+  @override
+  String get transactionsFilterAll => 'Tümü';
+
+  @override
+  String get transactionsNoResults => 'Eşleşen işlem bulunamadı.';
+
+  @override
+  String get transactionsMonthlyLoad => 'Aylık Sabit Abonelik Yükü';
+
+  @override
+  String get transactionsYearlyTotal => 'Yıllık toplam';
+
+  @override
+  String get transactionsPaused => 'duraklatıldı';
+
+  @override
+  String get transactionsActive => 'Aktif';
+
+  @override
+  String get transactionsPerMonth => '/ ay';
+
+  @override
+  String get transactionsPreviewAdd =>
+      'Abonelik ekleme sonraki aşamada bağlanacak.';
 }

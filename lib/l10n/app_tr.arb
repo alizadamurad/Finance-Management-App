@@ -153,5 +153,17 @@
   "transactionDeletedToast": "İşlem silindi",
   "actionUndo": "Geri Al",
   "homeQuickAddTooltip": "Hızlı Harcama Ekle",
-  "homePreviewOnlyMessage": "Bu önizleme işlemi sonraki aşamada bağlanacak."
+  "homePreviewOnlyMessage": "Bu önizleme işlemi sonraki aşamada bağlanacak.",
+  "transactionsExpenses": "Harcamalar",
+  "transactionsSubscriptions": "Abonelikler",
+  "transactionsAdd": "Ekle",
+  "transactionsSearchHint": "Harcama, kategori veya not ara...",
+  "transactionsFilterAll": "Tümü",
+  "transactionsNoResults": "Eşleşen işlem bulunamadı.",
+  "transactionsMonthlyLoad": "Aylık Sabit Abonelik Yükü",
+  "transactionsYearlyTotal": "Yıllık toplam",
+  "transactionsPaused": "duraklatıldı",
+  "transactionsActive": "Aktif",
+  "transactionsPerMonth": "/ ay",
+  "transactionsPreviewAdd": "Abonelik ekleme sonraki aşamada bağlanacak."
 }

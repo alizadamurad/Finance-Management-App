@@ -18,9 +18,9 @@ class HomePreviewData {
     required this.unreadNotificationCount,
     required this.nextSubscription,
     required List<SavingsGoalPreview> savingsGoals,
-    required List<TransactionPreview> recentTransactions,
+    required List<TransactionPreview> transactions,
   }) : savingsGoals = List.unmodifiable(savingsGoals),
-       recentTransactions = List.unmodifiable(recentTransactions);
+       transactions = List.unmodifiable(transactions);
 
   static final prototype = HomePreviewData(
     firstName: 'Mert',
@@ -70,13 +70,14 @@ class HomePreviewData {
         target: 1200000,
       ),
     ],
-    recentTransactions: [
+    transactions: [
       TransactionPreview(
         title: TransactionPreviewTitle.kronotrop,
         category: TransactionCategory.coffee,
         amount: 185,
         date: DateTime(2026, 11, 27),
         time: '09:15',
+        note: 'Flat white + kruvasan',
       ),
       TransactionPreview(
         title: TransactionPreviewTitle.migrosJet,
@@ -84,6 +85,7 @@ class HomePreviewData {
         amount: 345,
         date: DateTime(2026, 11, 27),
         time: '12:40',
+        note: 'Öğle atıştırmalık ve meyve',
       ),
       TransactionPreview(
         title: TransactionPreviewTitle.dinner,
@@ -91,6 +93,7 @@ class HomePreviewData {
         amount: 590,
         date: DateTime(2026, 11, 26),
         time: '20:10',
+        note: 'Arkadaşlarla buluşma',
       ),
       TransactionPreview(
         title: TransactionPreviewTitle.istanbulkart,
@@ -98,6 +101,106 @@ class HomePreviewData {
         amount: 220,
         date: DateTime(2026, 11, 26),
         time: '08:30',
+        note: 'Aylık ulaşım yüklemesi',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Filtre Kahve',
+        category: TransactionCategory.coffee,
+        amount: 135,
+        date: DateTime(2026, 11, 25),
+        time: '14:20',
+        note: 'Öğle arası kahvesi',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Kitap & Kırtasiye',
+        category: TransactionCategory.shopping,
+        amount: 480,
+        date: DateTime(2026, 11, 24),
+        time: '17:45',
+        note: '2 kitap ve ajanda',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Macrocenter',
+        category: TransactionCategory.market,
+        amount: 1840,
+        date: DateTime(2026, 11, 22),
+        time: '18:20',
+        note: 'Haftalık ev mutfak alışverişi',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Cumartesi Brunch',
+        category: TransactionCategory.dining,
+        amount: 1150,
+        date: DateTime(2026, 11, 21),
+        time: '11:30',
+        note: 'Hafta sonu kahvaltı',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Elektrik Faturası',
+        category: TransactionCategory.bills,
+        amount: 790,
+        date: DateTime(2026, 11, 19),
+        time: '10:00',
+        note: 'Otomatik ödeme talimatı',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Espresso Lab',
+        category: TransactionCategory.coffee,
+        amount: 165,
+        date: DateTime(2026, 11, 18),
+        time: '15:10',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Zara',
+        category: TransactionCategory.shopping,
+        amount: 2650,
+        date: DateTime(2026, 11, 15),
+        time: '16:15',
+        note: 'Kışlık kazak ve atkı',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Freelance Tasarım',
+        category: TransactionCategory.salary,
+        amount: 6500,
+        date: DateTime(2026, 11, 12),
+        time: '14:00',
+        kind: TransactionKind.income,
+        note: 'Mobil arayüz danışmanlığı',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Haftalık Pazar',
+        category: TransactionCategory.market,
+        amount: 1420,
+        date: DateTime(2026, 11, 10),
+        time: '11:40',
+        note: 'Sebze, meyve ve peynir',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Cuma Akşamı',
+        category: TransactionCategory.dining,
+        amount: 940,
+        date: DateTime(2026, 11, 7),
+        time: '21:15',
+        note: 'Ekip yemeği',
+      ),
+      TransactionPreview(
+        title: TransactionPreviewTitle.custom,
+        customTitle: 'Doğalgaz',
+        category: TransactionCategory.bills,
+        amount: 1180,
+        date: DateTime(2026, 11, 4),
+        time: '09:50',
+        note: 'Kasım faturası',
       ),
     ],
   );
@@ -116,7 +219,9 @@ class HomePreviewData {
   final int unreadNotificationCount;
   final SubscriptionPreview nextSubscription;
   final List<SavingsGoalPreview> savingsGoals;
-  final List<TransactionPreview> recentTransactions;
+  final List<TransactionPreview> transactions;
+  List<TransactionPreview> get recentTransactions =>
+      transactions.take(4).toList(growable: false);
 
   double get monthlyExpenseTotal => monthlyExpenses + monthlySubscriptions;
   double get monthlyBalance => monthlyIncome - monthlyExpenseTotal;
@@ -131,7 +236,7 @@ class HomePreviewData {
     double? monthlySalary,
     int? salaryDay,
     bool? salaryAutoRepeat,
-    List<TransactionPreview>? recentTransactions,
+    List<TransactionPreview>? transactions,
   }) => HomePreviewData(
     firstName: firstName,
     referenceDate: referenceDate,
@@ -147,7 +252,7 @@ class HomePreviewData {
     unreadNotificationCount: unreadNotificationCount,
     nextSubscription: nextSubscription,
     savingsGoals: savingsGoals,
-    recentTransactions: recentTransactions ?? this.recentTransactions,
+    transactions: transactions ?? this.transactions,
   );
 }
 
@@ -234,6 +339,7 @@ class TransactionPreview {
     required this.time,
     this.kind = TransactionKind.expense,
     this.customTitle,
+    this.note,
   });
 
   final TransactionPreviewTitle title;
@@ -243,6 +349,7 @@ class TransactionPreview {
   final String time;
   final TransactionKind kind;
   final String? customTitle;
+  final String? note;
 
   TransactionPreview copyWith({
     double? amount,
@@ -251,6 +358,7 @@ class TransactionPreview {
     String? time,
     TransactionKind? kind,
     String? customTitle,
+    String? note,
     bool clearCustomTitle = false,
   }) => TransactionPreview(
     title: title,
@@ -260,5 +368,6 @@ class TransactionPreview {
     time: time ?? this.time,
     kind: kind ?? this.kind,
     customTitle: clearCustomTitle ? null : customTitle ?? this.customTitle,
+    note: note ?? this.note,
   );
 }

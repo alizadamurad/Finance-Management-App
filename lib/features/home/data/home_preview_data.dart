@@ -11,6 +11,9 @@ class HomePreviewData {
     required this.monthlyIncome,
     required this.monthlyExpenses,
     required this.monthlySubscriptions,
+    this.monthlySalary = 58000,
+    this.salaryDay = 1,
+    this.salaryAutoRepeat = true,
     required this.totalSavings,
     required this.unreadNotificationCount,
     required this.nextSubscription,
@@ -27,6 +30,9 @@ class HomePreviewData {
     monthlyIncome: 64500,
     monthlyExpenses: 12090,
     monthlySubscriptions: 3027,
+    monthlySalary: 58000,
+    salaryDay: 1,
+    salaryAutoRepeat: true,
     totalSavings: 807500,
     unreadNotificationCount: 2,
     nextSubscription: const SubscriptionPreview(
@@ -103,6 +109,9 @@ class HomePreviewData {
   final double monthlyIncome;
   final double monthlyExpenses;
   final double monthlySubscriptions;
+  final double monthlySalary;
+  final int salaryDay;
+  final bool salaryAutoRepeat;
   final double totalSavings;
   final int unreadNotificationCount;
   final SubscriptionPreview nextSubscription;
@@ -113,6 +122,33 @@ class HomePreviewData {
   double get monthlyBalance => monthlyIncome - monthlyExpenseTotal;
   double get dailyLimitRatio => dailyLimit <= 0 ? 0 : todaySpent / dailyLimit;
   double get remainingDailyAmount => dailyLimit - todaySpent;
+
+  HomePreviewData copyWith({
+    double? dailyLimit,
+    double? todaySpent,
+    double? monthlyIncome,
+    double? monthlyExpenses,
+    double? monthlySalary,
+    int? salaryDay,
+    bool? salaryAutoRepeat,
+    List<TransactionPreview>? recentTransactions,
+  }) => HomePreviewData(
+    firstName: firstName,
+    referenceDate: referenceDate,
+    dailyLimit: dailyLimit ?? this.dailyLimit,
+    todaySpent: todaySpent ?? this.todaySpent,
+    monthlyIncome: monthlyIncome ?? this.monthlyIncome,
+    monthlyExpenses: monthlyExpenses ?? this.monthlyExpenses,
+    monthlySubscriptions: monthlySubscriptions,
+    monthlySalary: monthlySalary ?? this.monthlySalary,
+    salaryDay: salaryDay ?? this.salaryDay,
+    salaryAutoRepeat: salaryAutoRepeat ?? this.salaryAutoRepeat,
+    totalSavings: totalSavings,
+    unreadNotificationCount: unreadNotificationCount,
+    nextSubscription: nextSubscription,
+    savingsGoals: savingsGoals,
+    recentTransactions: recentTransactions ?? this.recentTransactions,
+  );
 }
 
 enum SavingsGoalKind { car, phone, land, homeDownPayment }
@@ -152,9 +188,27 @@ class SubscriptionPreview {
   final double amount;
 }
 
-enum TransactionPreviewTitle { kronotrop, migrosJet, dinner, istanbulkart }
+enum TransactionPreviewTitle {
+  kronotrop,
+  migrosJet,
+  dinner,
+  istanbulkart,
+  custom,
+}
 
-enum TransactionCategory { coffee, market, dining, transport }
+enum TransactionCategory {
+  coffee,
+  market,
+  dining,
+  transport,
+  shopping,
+  bills,
+  other,
+  salary,
+  savings,
+}
+
+enum TransactionKind { expense, income }
 
 extension TransactionCategoryIcon on TransactionCategory {
   IconData get icon => switch (this) {
@@ -162,6 +216,11 @@ extension TransactionCategoryIcon on TransactionCategory {
     TransactionCategory.market => LucideIcons.shoppingCart,
     TransactionCategory.dining => LucideIcons.utensils,
     TransactionCategory.transport => LucideIcons.car,
+    TransactionCategory.shopping => LucideIcons.shoppingBag,
+    TransactionCategory.bills => LucideIcons.receipt,
+    TransactionCategory.other => LucideIcons.ellipsis,
+    TransactionCategory.salary => LucideIcons.wallet,
+    TransactionCategory.savings => LucideIcons.piggyBank,
   };
 }
 
@@ -173,6 +232,8 @@ class TransactionPreview {
     required this.amount,
     required this.date,
     required this.time,
+    this.kind = TransactionKind.expense,
+    this.customTitle,
   });
 
   final TransactionPreviewTitle title;
@@ -180,4 +241,24 @@ class TransactionPreview {
   final double amount;
   final DateTime date;
   final String time;
+  final TransactionKind kind;
+  final String? customTitle;
+
+  TransactionPreview copyWith({
+    double? amount,
+    TransactionCategory? category,
+    DateTime? date,
+    String? time,
+    TransactionKind? kind,
+    String? customTitle,
+    bool clearCustomTitle = false,
+  }) => TransactionPreview(
+    title: title,
+    category: category ?? this.category,
+    amount: amount ?? this.amount,
+    date: date ?? this.date,
+    time: time ?? this.time,
+    kind: kind ?? this.kind,
+    customTitle: clearCustomTitle ? null : customTitle ?? this.customTitle,
+  );
 }

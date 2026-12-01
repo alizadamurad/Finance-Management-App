@@ -6,6 +6,8 @@ import 'package:finmanage/core/theme/fino_theme_type.dart';
 import 'package:finmanage/core/theme/theme_provider.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_card.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
+import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +46,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .map((part) => part.substring(0, 1).toUpperCase())
         .join();
     final salary = CurrencyFormatter.format(
-      58000,
+      data.monthlySalary,
       locale: locale,
       symbol: symbol,
     );
@@ -103,14 +105,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: LucideIcons.wallet,
                   title: l10n.profileSalary,
-                  subtitle: l10n.profileSalaryValue(salary, 1),
-                  onTap: _showPreviewMessage,
+                  subtitle: l10n.profileSalaryValue(salary, data.salaryDay),
+                  onTap: () => showSalarySheet(context, ref),
                 ),
                 _ProfileMenuItem(
                   icon: LucideIcons.slidersHorizontal,
                   title: l10n.profileDailyLimit,
                   subtitle: dailyLimit,
-                  onTap: _showPreviewMessage,
+                  onTap: () => showDailyLimitSheet(context, ref),
                 ),
                 _ProfileMenuItem(
                   icon: LucideIcons.repeat,

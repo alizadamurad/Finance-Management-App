@@ -2,10 +2,10 @@ import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/home/presentation/screens/home_screen.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_bottom_navigation.dart';
+import 'package:finmanage/features/finance/presentation/sheets/quick_add_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_screen.dart';
 import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
 import 'package:finmanage/features/transactions/presentation/transactions_screen.dart';
-import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +22,6 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   @override
   Widget build(BuildContext context) {
     final currency = ref.watch(finoCurrencyProvider);
-    final l10n = AppLocalizations.of(context);
     final pages = const [
       HomeScreen(),
       TransactionsScreen(),
@@ -39,13 +38,8 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
         selectedIndex: _selectedIndex,
         onHomeTap: () => _selectTab(0),
         onTransactionsTap: () => _selectTab(1),
-        onQuickAddTap: () {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text(l10n.homePreviewOnlyMessage)),
-            );
-        },
+        onQuickAddTap: () =>
+            showQuickAddSheet(context, ref, currencySymbol: currency.symbol),
         onStatisticsTap: () => _selectTab(2),
         onProfileTap: () => _selectTab(3),
       ),

@@ -317,6 +317,146 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get quickAddExpense => 'Harcama';
+
+  @override
+  String get quickAddIncome => 'Gelir';
+
+  @override
+  String get quickAddVoice => 'Ses';
+
+  @override
+  String get quickAddReceipt => 'Fiş';
+
+  @override
+  String get quickAddToday => 'Bugün';
+
+  @override
+  String get quickAddYesterday => 'Dün';
+
+  @override
+  String get quickAddTwoDaysAgo => '2 gün önce';
+
+  @override
+  String get quickAddCalendar => 'Takvim';
+
+  @override
+  String get quickAddPastDateImpact =>
+      'Geçmiş tarihli kayıt · Bugünkü limiti etkilemez, aylık bütçeye eklenir.';
+
+  @override
+  String quickAddRemainingAfter(String amount) {
+    return 'İşlem sonrası kalan limit: $amount';
+  }
+
+  @override
+  String quickAddOverLimit(String amount) {
+    return 'Bu işlem günlük limiti $amount aşacak.';
+  }
+
+  @override
+  String get quickAddNote => 'Kısa not (opsiyonel)';
+
+  @override
+  String get quickAddSaveExpense => 'Harcamayı Kaydet';
+
+  @override
+  String get quickAddSaveIncome => 'Geliri Kaydet';
+
+  @override
+  String get quickAddInvalidAmount => 'Lütfen sıfırdan büyük bir tutar girin.';
+
+  @override
+  String get quickAddExpenseSaved => 'Harcama kaydedildi';
+
+  @override
+  String get quickAddIncomeSaved => 'Gelir kaydedildi';
+
+  @override
+  String get quickAddCategoryShopping => 'Alışveriş';
+
+  @override
+  String get quickAddCategoryBills => 'Fatura';
+
+  @override
+  String get quickAddCategoryOther => 'Diğer';
+
+  @override
+  String get quickAddCategorySalary => 'Maaş';
+
+  @override
+  String get quickAddCategorySavings => 'Birikim';
+
+  @override
+  String get homeCategoryOther => 'Diğer';
+
+  @override
+  String homeTransactionIncome(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get dailyLimitThresholdNotice =>
+      'Harcaman limitinin %75\'ine ve %100\'üne ulaştığında bildirim alırsın.';
+
+  @override
+  String dailyLimitUpdated(String amount) {
+    return 'Günlük limit $amount olarak güncellendi';
+  }
+
+  @override
+  String get dailyLimitSave => 'Limiti Güncelle';
+
+  @override
+  String get salarySheetTitle => 'Maaş & Düzenli Gelir';
+
+  @override
+  String get salaryAutoRepeat => 'Her ay otomatik tekrarla';
+
+  @override
+  String get salaryAutoRepeatSubtitle =>
+      'Gelirin maaş gününde bütçene eklenir.';
+
+  @override
+  String get salaryAmountLabel => 'Aylık maaş';
+
+  @override
+  String get salaryDayLabel => 'Maaş günü (1–31)';
+
+  @override
+  String get salarySavedToast => 'Düzenli gelir güncellendi';
+
+  @override
+  String get salaryInvalidValues => 'Geçerli bir maaş tutarı ve günü girin.';
+
+  @override
+  String get transactionNoteLabel => 'İşlem notu';
+
+  @override
+  String get transactionNoteHint => 'Not ekle...';
+
+  @override
+  String get transactionDateLabel => 'Tarih';
+
+  @override
+  String get transactionCategoryLabel => 'Kategori';
+
+  @override
+  String get transactionSaveChanges => 'Değişiklikleri Kaydet';
+
+  @override
+  String get transactionDelete => 'İşlemi Sil';
+
+  @override
+  String get transactionEditSaved => 'İşlem güncellendi';
+
+  @override
+  String get transactionDeletedToast => 'İşlem silindi';
+
+  @override
+  String get actionUndo => 'Geri Al';
+
+  @override
   String get homeQuickAddTooltip => 'Hızlı Harcama Ekle';
 
   @override

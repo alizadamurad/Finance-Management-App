@@ -108,6 +108,13 @@ class _TransactionRow extends StatelessWidget {
       locale: locale,
       symbol: currencySymbol,
     );
+    final title = transactionTitleLabel(
+      l10n,
+      transaction.title,
+      transaction.category,
+      transaction.customTitle,
+    );
+    final isIncome = transaction.kind == TransactionKind.income;
 
     return InkWell(
       onTap: onTap,
@@ -134,7 +141,7 @@ class _TransactionRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    transactionTitleLabel(l10n, transaction.title),
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.bodyMedium?.copyWith(
@@ -158,9 +165,12 @@ class _TransactionRow extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              l10n.homeTransactionExpense(amount),
+              isIncome
+                  ? l10n.homeTransactionIncome(amount)
+                  : l10n.homeTransactionExpense(amount),
               style: context.finoText.titleSmall?.copyWith(
                 fontSize: 13.5,
+                color: isIncome ? colors.safe : null,
                 fontWeight: FontWeight.w800,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -177,4 +187,9 @@ Color _categoryColor(TransactionCategory category) => switch (category) {
   TransactionCategory.market => FinoCategoryColors.market,
   TransactionCategory.dining => FinoCategoryColors.yemeIcme,
   TransactionCategory.transport => FinoCategoryColors.ulasim,
+  TransactionCategory.shopping => FinoCategoryColors.alisveris,
+  TransactionCategory.bills => FinoCategoryColors.fatura,
+  TransactionCategory.other => FinoCategoryColors.diger,
+  TransactionCategory.salary => FinoCategoryColors.income,
+  TransactionCategory.savings => FinoCategoryColors.savings,
 };

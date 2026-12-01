@@ -1,5 +1,8 @@
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/core/currency/currency_symbol_scope.dart';
+import 'package:finmanage/features/finance/presentation/sheets/transaction_detail_sheet.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
 import 'package:finmanage/features/home/presentation/widgets/daily_limit_card.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_header.dart';
 import 'package:finmanage/features/home/presentation/widgets/monthly_summary_strip.dart';
@@ -53,7 +56,10 @@ class HomeScreen extends ConsumerWidget {
                 onNotificationsTap: showPreviewOnlyMessage,
               ),
               const SizedBox(height: 14),
-              DailyLimitCard(data: data, onAdjustTap: showPreviewOnlyMessage),
+              DailyLimitCard(
+                data: data,
+                onAdjustTap: () => showDailyLimitSheet(context, ref),
+              ),
               const SizedBox(height: 14),
               MonthlySummaryStrip(data: data),
               const SizedBox(height: 14),
@@ -72,7 +78,12 @@ class HomeScreen extends ConsumerWidget {
               RecentTransactionsSection(
                 data: data,
                 onSeeAllTap: showPreviewOnlyMessage,
-                onTransactionTap: (_) => showPreviewOnlyMessage(),
+                onTransactionTap: (transaction) => showTransactionDetailSheet(
+                  context,
+                  ref,
+                  transaction,
+                  currencySymbol: CurrencySymbolScope.of(context),
+                ),
               ),
             ],
           ),

@@ -656,6 +656,264 @@ abstract class AppLocalizations {
   /// **'{count} active · {amount}/month'**
   String profileSubscriptionValue(int count, String amount);
 
+  /// No description provided for @quickAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get quickAddExpense;
+
+  /// No description provided for @quickAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get quickAddIncome;
+
+  /// No description provided for @quickAddVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get quickAddVoice;
+
+  /// No description provided for @quickAddReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get quickAddReceipt;
+
+  /// No description provided for @quickAddToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get quickAddToday;
+
+  /// No description provided for @quickAddYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get quickAddYesterday;
+
+  /// No description provided for @quickAddTwoDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'2 days ago'**
+  String get quickAddTwoDaysAgo;
+
+  /// No description provided for @quickAddCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get quickAddCalendar;
+
+  /// No description provided for @quickAddPastDateImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Past entry · It won\'t affect today\'s limit, only the monthly budget.'**
+  String get quickAddPastDateImpact;
+
+  /// No description provided for @quickAddRemainingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining limit after this entry: {amount}'**
+  String quickAddRemainingAfter(String amount);
+
+  /// No description provided for @quickAddOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will exceed your daily limit by {amount}.'**
+  String quickAddOverLimit(String amount);
+
+  /// No description provided for @quickAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick note (optional)'**
+  String get quickAddNote;
+
+  /// No description provided for @quickAddSaveExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Expense'**
+  String get quickAddSaveExpense;
+
+  /// No description provided for @quickAddSaveIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Income'**
+  String get quickAddSaveIncome;
+
+  /// No description provided for @quickAddInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get quickAddInvalidAmount;
+
+  /// No description provided for @quickAddExpenseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense saved'**
+  String get quickAddExpenseSaved;
+
+  /// No description provided for @quickAddIncomeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Income saved'**
+  String get quickAddIncomeSaved;
+
+  /// No description provided for @quickAddCategoryShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get quickAddCategoryShopping;
+
+  /// No description provided for @quickAddCategoryBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get quickAddCategoryBills;
+
+  /// No description provided for @quickAddCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get quickAddCategoryOther;
+
+  /// No description provided for @quickAddCategorySalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get quickAddCategorySalary;
+
+  /// No description provided for @quickAddCategorySavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get quickAddCategorySavings;
+
+  /// No description provided for @homeCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get homeCategoryOther;
+
+  /// No description provided for @homeTransactionIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String homeTransactionIncome(String amount);
+
+  /// No description provided for @dailyLimitThresholdNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get notified when spending reaches 75% and 100% of your limit.'**
+  String get dailyLimitThresholdNotice;
+
+  /// No description provided for @dailyLimitUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit updated to {amount}'**
+  String dailyLimitUpdated(String amount);
+
+  /// No description provided for @dailyLimitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Limit'**
+  String get dailyLimitSave;
+
+  /// No description provided for @salarySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary & Regular Income'**
+  String get salarySheetTitle;
+
+  /// No description provided for @salaryAutoRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat automatically every month'**
+  String get salaryAutoRepeat;
+
+  /// No description provided for @salaryAutoRepeatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your income is added to your budget on payday.'**
+  String get salaryAutoRepeatSubtitle;
+
+  /// No description provided for @salaryAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary'**
+  String get salaryAmountLabel;
+
+  /// No description provided for @salaryDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payday (1–31)'**
+  String get salaryDayLabel;
+
+  /// No description provided for @salarySavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular income updated'**
+  String get salarySavedToast;
+
+  /// No description provided for @salaryInvalidValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid salary and payday.'**
+  String get salaryInvalidValues;
+
+  /// No description provided for @transactionNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction note'**
+  String get transactionNoteLabel;
+
+  /// No description provided for @transactionNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note...'**
+  String get transactionNoteHint;
+
+  /// No description provided for @transactionDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get transactionDateLabel;
+
+  /// No description provided for @transactionCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get transactionCategoryLabel;
+
+  /// No description provided for @transactionSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get transactionSaveChanges;
+
+  /// No description provided for @transactionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Transaction'**
+  String get transactionDelete;
+
+  /// No description provided for @transactionEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction updated'**
+  String get transactionEditSaved;
+
+  /// No description provided for @transactionDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionDeletedToast;
+
+  /// No description provided for @actionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionUndo;
+
   /// No description provided for @homeQuickAddTooltip.
   ///
   /// In en, this message translates to:

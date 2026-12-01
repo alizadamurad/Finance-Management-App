@@ -7,8 +7,10 @@ abstract final class CurrencyFormatter {
     required Locale locale,
     required String symbol,
   }) {
-    final number = NumberFormat.decimalPattern(locale.toString())
-        .format(amount.round());
+    final formatter = NumberFormat.decimalPattern(locale.toString())
+      ..minimumFractionDigits = amount % 1 == 0 ? 0 : 1
+      ..maximumFractionDigits = 2;
+    final number = formatter.format(amount);
     return symbol == r'$' ? '$symbol$number' : '$number $symbol';
   }
 

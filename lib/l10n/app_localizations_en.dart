@@ -316,6 +316,146 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quickAddExpense => 'Expense';
+
+  @override
+  String get quickAddIncome => 'Income';
+
+  @override
+  String get quickAddVoice => 'Voice';
+
+  @override
+  String get quickAddReceipt => 'Receipt';
+
+  @override
+  String get quickAddToday => 'Today';
+
+  @override
+  String get quickAddYesterday => 'Yesterday';
+
+  @override
+  String get quickAddTwoDaysAgo => '2 days ago';
+
+  @override
+  String get quickAddCalendar => 'Calendar';
+
+  @override
+  String get quickAddPastDateImpact =>
+      'Past entry · It won\'t affect today\'s limit, only the monthly budget.';
+
+  @override
+  String quickAddRemainingAfter(String amount) {
+    return 'Remaining limit after this entry: $amount';
+  }
+
+  @override
+  String quickAddOverLimit(String amount) {
+    return 'This entry will exceed your daily limit by $amount.';
+  }
+
+  @override
+  String get quickAddNote => 'Quick note (optional)';
+
+  @override
+  String get quickAddSaveExpense => 'Save Expense';
+
+  @override
+  String get quickAddSaveIncome => 'Save Income';
+
+  @override
+  String get quickAddInvalidAmount => 'Enter an amount greater than zero.';
+
+  @override
+  String get quickAddExpenseSaved => 'Expense saved';
+
+  @override
+  String get quickAddIncomeSaved => 'Income saved';
+
+  @override
+  String get quickAddCategoryShopping => 'Shopping';
+
+  @override
+  String get quickAddCategoryBills => 'Bills';
+
+  @override
+  String get quickAddCategoryOther => 'Other';
+
+  @override
+  String get quickAddCategorySalary => 'Salary';
+
+  @override
+  String get quickAddCategorySavings => 'Savings';
+
+  @override
+  String get homeCategoryOther => 'Other';
+
+  @override
+  String homeTransactionIncome(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get dailyLimitThresholdNotice =>
+      'You\'ll get notified when spending reaches 75% and 100% of your limit.';
+
+  @override
+  String dailyLimitUpdated(String amount) {
+    return 'Daily limit updated to $amount';
+  }
+
+  @override
+  String get dailyLimitSave => 'Update Limit';
+
+  @override
+  String get salarySheetTitle => 'Salary & Regular Income';
+
+  @override
+  String get salaryAutoRepeat => 'Repeat automatically every month';
+
+  @override
+  String get salaryAutoRepeatSubtitle =>
+      'Your income is added to your budget on payday.';
+
+  @override
+  String get salaryAmountLabel => 'Monthly salary';
+
+  @override
+  String get salaryDayLabel => 'Payday (1–31)';
+
+  @override
+  String get salarySavedToast => 'Regular income updated';
+
+  @override
+  String get salaryInvalidValues => 'Enter a valid salary and payday.';
+
+  @override
+  String get transactionNoteLabel => 'Transaction note';
+
+  @override
+  String get transactionNoteHint => 'Add a note...';
+
+  @override
+  String get transactionDateLabel => 'Date';
+
+  @override
+  String get transactionCategoryLabel => 'Category';
+
+  @override
+  String get transactionSaveChanges => 'Save Changes';
+
+  @override
+  String get transactionDelete => 'Delete Transaction';
+
+  @override
+  String get transactionEditSaved => 'Transaction updated';
+
+  @override
+  String get transactionDeletedToast => 'Transaction deleted';
+
+  @override
+  String get actionUndo => 'Undo';
+
+  @override
   String get homeQuickAddTooltip => 'Add an expense';
 
   @override

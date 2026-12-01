@@ -15,12 +15,20 @@ String savingsGoalLabel(AppLocalizations l10n, SavingsGoalKind kind) =>
 String transactionTitleLabel(
   AppLocalizations l10n,
   TransactionPreviewTitle title,
-) => switch (title) {
-  TransactionPreviewTitle.kronotrop => 'Kronotrop',
-  TransactionPreviewTitle.migrosJet => 'Migros Jet',
-  TransactionPreviewTitle.dinner => l10n.homeTransactionDinner,
-  TransactionPreviewTitle.istanbulkart => 'İstanbulkart',
-};
+  TransactionCategory? category,
+  String? customTitle,
+) =>
+    customTitle ??
+    switch (title) {
+      TransactionPreviewTitle.kronotrop => 'Kronotrop',
+      TransactionPreviewTitle.migrosJet => 'Migros Jet',
+      TransactionPreviewTitle.dinner => l10n.homeTransactionDinner,
+      TransactionPreviewTitle.istanbulkart => 'İstanbulkart',
+      TransactionPreviewTitle.custom =>
+        category == null
+            ? l10n.homeCategoryOther
+            : transactionCategoryLabel(l10n, category),
+    };
 
 String transactionCategoryLabel(
   AppLocalizations l10n,
@@ -30,6 +38,11 @@ String transactionCategoryLabel(
   TransactionCategory.market => l10n.homeCategoryMarket,
   TransactionCategory.dining => l10n.homeCategoryDining,
   TransactionCategory.transport => l10n.homeCategoryTransport,
+  TransactionCategory.shopping => l10n.quickAddCategoryShopping,
+  TransactionCategory.bills => l10n.quickAddCategoryBills,
+  TransactionCategory.other => l10n.homeCategoryOther,
+  TransactionCategory.salary => l10n.quickAddCategorySalary,
+  TransactionCategory.savings => l10n.quickAddCategorySavings,
 };
 
 String transactionDateLabel(

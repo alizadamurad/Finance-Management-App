@@ -43,7 +43,11 @@ class DailyLimitCard extends StatelessWidget {
         ? l10n.homeNearLimit
         : l10n.homeSafeZone;
     final amountLabel = hasLimit
-        ? CurrencyFormatter.format(remaining.abs(), locale: locale, symbol: currencySymbol)
+        ? CurrencyFormatter.format(
+            remaining.abs(),
+            locale: locale,
+            symbol: currencySymbol,
+          )
         : '—';
     final spentAndLimitLabel = hasLimit
         ? l10n.homeDailyLimitSummary(
@@ -70,6 +74,7 @@ class DailyLimitCard extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: Row(
@@ -110,10 +115,11 @@ class DailyLimitCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // const SizedBox(width: 6),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
+
               _AdjustLimitButton(
                 colors: colors,
                 label: l10n.homeAdjust,

@@ -148,6 +148,18 @@ abstract final class FinoTheme {
           borderRadius: FinoRadius.top(FinoRadius.sheet),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colors.toastBg,
+        contentTextStyle: baseTextTheme.bodyMedium?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        actionTextColor: colors.safe,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: FinoRadius.all(FinoRadius.toast),
+        ),
+      ),
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith((states) {

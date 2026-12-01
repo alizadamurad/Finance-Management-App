@@ -4,19 +4,26 @@ import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/finance/presentation/sheets/transaction_detail_sheet.dart';
+import 'package:finmanage/features/finance/presentation/sheets/subscription_editor_sheet.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/transactions/data/subscription_entry.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum _TransactionsTab { expenses, subscriptions }
 
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({
+    super.key,
+    this.subscriptionsNavigationRequest = 0,
+  });
+
+  final int subscriptionsNavigationRequest;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -37,6 +44,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant TransactionsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.subscriptionsNavigationRequest !=
+        widget.subscriptionsNavigationRequest) {
+      _tab = _TransactionsTab.subscriptions;
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController
       ..removeListener(_loadNextPageWhenNearEnd)
@@ -49,6 +66,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final data = ref.watch(homePreviewProvider);
+    final subscriptions = ref.watch(subscriptionProvider);
     final currencySymbol = CurrencySymbolScope.of(context);
     final transactions = _filteredTransactions(data.transactions, l10n);
 
@@ -67,9 +85,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   _PageHeading(
                     title: l10n.navTransactions,
                     action: _tab == _TransactionsTab.subscriptions
-                        ? _AddSubscriptionButton(
-                            onPressed: () => _showAddPreview(context, l10n),
-                          )
+                        ? _AddSubscriptionButton(onPressed: _addSubscription)
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -99,7 +115,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     const SizedBox(height: 12),
                     if (transactions.isEmpty)
                       _EmptyTransactionsCard(
-                        message: l10n.transactionsNoResults,
+                        message: data.transactions.isEmpty
+                            ? l10n.transactionsEmpty
+                            : l10n.transactionsNoResults,
                       )
                     else
                       _GroupedTransactions(
@@ -126,7 +144,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         ),
                       ),
                   ] else
-                    _SubscriptionsPreview(currencySymbol: currencySymbol),
+                    subscriptions.isEmpty
+                        ? _EmptyTransactionsCard(
+                            message: l10n.subscriptionsEmpty,
+                          )
+                        : _SubscriptionsPreview(
+                            subscriptions: subscriptions,
+                            currencySymbol: currencySymbol,
+                            onEdit: _editSubscription,
+                            onToggle: _toggleSubscription,
+                          ),
                 ],
               ),
             ),
@@ -182,10 +209,54 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     setState(() => _visibleCount = (_visibleCount + _pageSize).clamp(0, count));
   }
 
-  void _showAddPreview(BuildContext context, AppLocalizations l10n) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.transactionsPreviewAdd)));
+  Future<void> _addSubscription() => _openSubscriptionEditor();
+
+  Future<void> _editSubscription(SubscriptionEntry subscription) =>
+      _openSubscriptionEditor(subscription: subscription);
+
+  Future<void> _openSubscriptionEditor({
+    SubscriptionEntry? subscription,
+  }) async {
+    final result = await showSubscriptionEditorSheet(
+      context,
+      currencySymbol: CurrencySymbolScope.of(context),
+      subscription: subscription,
+    );
+    if (!mounted || result == null) return;
+
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = ref.read(subscriptionProvider.notifier);
+    switch (result.action) {
+      case SubscriptionEditorAction.saved:
+        if (subscription == null) {
+          controller.add(result.subscription);
+        } else {
+          controller.update(result.subscription);
+        }
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                subscription == null
+                    ? l10n.subscriptionAddedToast
+                    : l10n.subscriptionUpdatedToast,
+              ),
+            ),
+          );
+      case SubscriptionEditorAction.deleted:
+        controller.remove(result.subscription.id);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.subscriptionDeletedToast)),
+          );
+    }
+  }
+
+  void _toggleSubscription(SubscriptionEntry subscription) {
+    ref.read(subscriptionProvider.notifier).toggle(subscription.id);
   }
 }
 
@@ -718,84 +789,40 @@ class _EmptyTransactionsCard extends StatelessWidget {
   );
 }
 
-class _SubscriptionsPreview extends StatefulWidget {
-  const _SubscriptionsPreview({required this.currencySymbol});
+class _SubscriptionsPreview extends StatelessWidget {
+  const _SubscriptionsPreview({
+    required this.subscriptions,
+    required this.currencySymbol,
+    required this.onEdit,
+    required this.onToggle,
+  });
 
+  final List<SubscriptionEntry> subscriptions;
   final String currencySymbol;
-
-  static const _subscriptions = <_SubscriptionRowData>[
-    _SubscriptionRowData(
-      'Netflix',
-      229,
-      12,
-      LucideIcons.tv,
-      FinoCategoryColors.subDigital,
-    ),
-    _SubscriptionRowData(
-      'Spotify',
-      99,
-      29,
-      LucideIcons.music2,
-      FinoCategoryColors.subDigital,
-    ),
-    _SubscriptionRowData(
-      'ChatGPT Plus',
-      680,
-      4,
-      LucideIcons.brain,
-      FinoCategoryColors.subAi,
-    ),
-    _SubscriptionRowData(
-      'Spor Salonu',
-      1450,
-      1,
-      LucideIcons.dumbbell,
-      FinoCategoryColors.subSport,
-    ),
-    _SubscriptionRowData(
-      'Ev İnterneti',
-      520,
-      20,
-      LucideIcons.wifi,
-      FinoCategoryColors.subBill,
-    ),
-    _SubscriptionRowData(
-      'iCloud+',
-      49,
-      16,
-      LucideIcons.cloud,
-      FinoCategoryColors.subAi,
-    ),
-  ];
-
-  @override
-  State<_SubscriptionsPreview> createState() => _SubscriptionsPreviewState();
-}
-
-class _SubscriptionsPreviewState extends State<_SubscriptionsPreview> {
-  final Set<String> _pausedSubscriptions = {};
+  final ValueChanged<SubscriptionEntry> onEdit;
+  final ValueChanged<SubscriptionEntry> onToggle;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final colors = context.finoColors;
-    final activeSubscriptions = _SubscriptionsPreview._subscriptions
-        .where((item) => !_pausedSubscriptions.contains(item.name))
-        .toList(growable: false);
+    final activeSubscriptions = subscriptions.where((item) => item.active);
+    final activeCount = activeSubscriptions.length;
+    final pausedCount = subscriptions.length - activeCount;
     final monthlyTotal = activeSubscriptions.fold<double>(
       0,
-      (total, item) => total + item.amount,
+      (total, item) => total + item.monthlyEquivalent,
     );
     final monthlyLabel = CurrencyFormatter.format(
       monthlyTotal,
       locale: locale,
-      symbol: widget.currencySymbol,
+      symbol: currencySymbol,
     );
     final yearlyLabel = CurrencyFormatter.format(
       monthlyTotal * 12,
       locale: locale,
-      symbol: widget.currencySymbol,
+      symbol: currencySymbol,
     );
 
     return Column(
@@ -832,7 +859,7 @@ class _SubscriptionsPreviewState extends State<_SubscriptionsPreview> {
                       borderRadius: BorderRadius.circular(FinoRadius.pill),
                     ),
                     child: Text(
-                      '${activeSubscriptions.length} ${l10n.transactionsActive}',
+                      '$activeCount ${l10n.transactionsActive}',
                       style: context.finoText.labelSmall?.copyWith(
                         color: colors.ai,
                         fontWeight: FontWeight.w700,
@@ -875,7 +902,7 @@ class _SubscriptionsPreviewState extends State<_SubscriptionsPreview> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '${_pausedSubscriptions.length} ${l10n.transactionsPaused}',
+                    '$pausedCount ${l10n.transactionsPaused}',
                     style: context.finoText.labelSmall?.copyWith(
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w600,
@@ -896,29 +923,15 @@ class _SubscriptionsPreviewState extends State<_SubscriptionsPreview> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              for (
-                var index = 0;
-                index < _SubscriptionsPreview._subscriptions.length;
-                index++
-              ) ...[
+              for (var index = 0; index < subscriptions.length; index++) ...[
                 _SubscriptionRow(
-                  data: _SubscriptionsPreview._subscriptions[index],
+                  subscription: subscriptions[index],
                   locale: locale,
-                  currencySymbol: widget.currencySymbol,
-                  active: !_pausedSubscriptions.contains(
-                    _SubscriptionsPreview._subscriptions[index].name,
-                  ),
-                  onToggle: () {
-                    final name =
-                        _SubscriptionsPreview._subscriptions[index].name;
-                    setState(() {
-                      if (!_pausedSubscriptions.add(name)) {
-                        _pausedSubscriptions.remove(name);
-                      }
-                    });
-                  },
+                  currencySymbol: currencySymbol,
+                  onEdit: () => onEdit(subscriptions[index]),
+                  onToggle: () => onToggle(subscriptions[index]),
                 ),
-                if (index < _SubscriptionsPreview._subscriptions.length - 1)
+                if (index < subscriptions.length - 1)
                   Divider(height: 1, color: colors.cardBorder),
               ],
             ],
@@ -929,116 +942,129 @@ class _SubscriptionsPreviewState extends State<_SubscriptionsPreview> {
   }
 }
 
-class _SubscriptionRowData {
-  const _SubscriptionRowData(
-    this.name,
-    this.amount,
-    this.renewDay,
-    this.icon,
-    this.color,
-  );
-
-  final String name;
-  final double amount;
-  final int renewDay;
-  final IconData icon;
-  final Color color;
-}
-
 class _SubscriptionRow extends StatelessWidget {
   const _SubscriptionRow({
-    required this.data,
+    required this.subscription,
     required this.locale,
     required this.currencySymbol,
-    required this.active,
+    required this.onEdit,
     required this.onToggle,
   });
 
-  final _SubscriptionRowData data;
+  final SubscriptionEntry subscription;
   final Locale locale;
   final String currencySymbol;
-  final bool active;
+  final VoidCallback onEdit;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
+    final categoryColor = _subscriptionCategoryColor(subscription.category);
     final amount = CurrencyFormatter.format(
-      data.amount,
+      subscription.amount,
       locale: locale,
       symbol: currencySymbol,
     );
-    final dateLabel = DateFormat.MMMd(locale.toString())
-        .format(DateTime(2026, 11, data.renewDay.clamp(1, 28)));
+    final cycle = switch (subscription.cycle) {
+      SubscriptionBillingCycle.weekly => l10n.subscriptionCycleWeekly,
+      SubscriptionBillingCycle.monthly => l10n.subscriptionCycleMonthly,
+      SubscriptionBillingCycle.quarterly => l10n.subscriptionCycleQuarterly,
+      SubscriptionBillingCycle.yearly => l10n.subscriptionCycleYearly,
+    };
+    final renewal = l10n.subscriptionRenewalDay(subscription.renewDay);
+
     return Opacity(
-      opacity: active ? 1 : 0.55,
+      opacity: subscription.active ? 1 : 0.55,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: data.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(data.icon, size: 18, color: data.color),
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    data.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.finoText.bodyMedium?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
+              child: InkWell(
+                onTap: onEdit,
+                borderRadius: BorderRadius.circular(FinoRadius.subtle),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: categoryColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          _subscriptionCategoryIcon(subscription.category),
+                          size: 18,
+                          color: categoryColor,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              subscription.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.finoText.bodyMedium?.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '$renewal · $cycle · ${subscription.active ? l10n.transactionsActive : l10n.transactionsPaused}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.finoText.labelSmall?.copyWith(
+                                color: colors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${locale.languageCode == 'tr' ? 'Ayın ${data.renewDay}’i' : 'Renews $dateLabel'} · ${locale.languageCode == 'tr' ? 'Aylık' : 'Monthly'} · ${AppLocalizations.of(context).transactionsActive}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.finoText.labelSmall?.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      amount,
-                      style: context.finoText.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      locale.languageCode == 'tr' ? '/ay' : '/mo',
-                      style: context.finoText.labelSmall?.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                Text(
+                  amount,
+                  style: context.finoText.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-                const SizedBox(width: 10),
-                _SubscriptionToggle(active: active, onTap: onToggle),
+                Text(
+                  switch (subscription.cycle) {
+                    SubscriptionBillingCycle.weekly =>
+                      l10n.subscriptionCycleUnitWeekly,
+                    SubscriptionBillingCycle.monthly =>
+                      l10n.subscriptionCycleUnitMonthly,
+                    SubscriptionBillingCycle.quarterly =>
+                      l10n.subscriptionCycleUnitQuarterly,
+                    SubscriptionBillingCycle.yearly =>
+                      l10n.subscriptionCycleUnitYearly,
+                  },
+                  style: context.finoText.labelSmall?.copyWith(
+                    color: colors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
+            const SizedBox(width: 10),
+            _SubscriptionToggle(active: subscription.active, onTap: onToggle),
           ],
         ),
       ),
@@ -1098,3 +1124,21 @@ Color _categoryColor(TransactionCategory category) => switch (category) {
   TransactionCategory.salary => FinoCategoryColors.income,
   TransactionCategory.savings => FinoCategoryColors.savings,
 };
+
+Color _subscriptionCategoryColor(SubscriptionCategory category) =>
+    switch (category) {
+      SubscriptionCategory.digital => FinoCategoryColors.subDigital,
+      SubscriptionCategory.ai => FinoCategoryColors.subAi,
+      SubscriptionCategory.sport => FinoCategoryColors.subSport,
+      SubscriptionCategory.bill => FinoCategoryColors.subBill,
+      SubscriptionCategory.other => FinoCategoryColors.subOther,
+    };
+
+IconData _subscriptionCategoryIcon(SubscriptionCategory category) =>
+    switch (category) {
+      SubscriptionCategory.digital => LucideIcons.tv,
+      SubscriptionCategory.ai => LucideIcons.cpu,
+      SubscriptionCategory.sport => LucideIcons.dumbbell,
+      SubscriptionCategory.bill => LucideIcons.receipt,
+      SubscriptionCategory.other => LucideIcons.repeat,
+    };

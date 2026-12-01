@@ -9,18 +9,31 @@ import 'package:finmanage/features/home/presentation/widgets/monthly_summary_str
 import 'package:finmanage/features/home/presentation/widgets/recent_transactions_section.dart';
 import 'package:finmanage/features/home/presentation/widgets/savings_goals_card.dart';
 import 'package:finmanage/features/home/presentation/widgets/subscriptions_card.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onManageSubscriptionsTap});
+
+  final VoidCallback onManageSubscriptionsTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.finoColors;
     final data = ref.watch(homePreviewProvider);
+    final subscriptions = ref.watch(subscriptionProvider);
+    final monthlySubscriptionTotal = subscriptions
+        .where((subscription) => subscription.active)
+        .fold<double>(
+          0,
+          (total, subscription) => total + subscription.monthlyEquivalent,
+        );
+    final currentData = data.copyWith(
+      monthlySubscriptions: monthlySubscriptionTotal,
+    );
 
     void showPreviewOnlyMessage() {
       final l10n = AppLocalizations.of(context);
@@ -61,7 +74,7 @@ class HomeScreen extends ConsumerWidget {
                 onAdjustTap: () => showDailyLimitSheet(context, ref),
               ),
               const SizedBox(height: 14),
-              MonthlySummaryStrip(data: data),
+              MonthlySummaryStrip(data: currentData),
               const SizedBox(height: 14),
               SavingsGoalsCard(
                 data: data,
@@ -72,7 +85,8 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               SubscriptionsCard(
                 data: data,
-                onManageTap: showPreviewOnlyMessage,
+                subscriptions: subscriptions,
+                onManageTap: onManageSubscriptionsTap,
               ),
               const SizedBox(height: 14),
               RecentTransactionsSection(

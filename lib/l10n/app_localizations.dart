@@ -992,11 +992,209 @@ abstract class AppLocalizations {
   /// **'/ month'**
   String get transactionsPerMonth;
 
-  /// No description provided for @transactionsPreviewAdd.
+  /// No description provided for @subscriptionSheetAddTitle.
   ///
   /// In en, this message translates to:
-  /// **'Adding subscriptions will be connected in a later step.'**
-  String get transactionsPreviewAdd;
+  /// **'Add New Subscription'**
+  String get subscriptionSheetAddTitle;
+
+  /// No description provided for @subscriptionSheetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Name'**
+  String get subscriptionSheetName;
+
+  /// No description provided for @subscriptionSheetNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. YouTube Premium, Amazon Prime'**
+  String get subscriptionSheetNameHint;
+
+  /// No description provided for @subscriptionSheetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get subscriptionSheetAmount;
+
+  /// No description provided for @subscriptionSheetRenewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal Day'**
+  String get subscriptionSheetRenewDay;
+
+  /// No description provided for @subscriptionSheetCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Period'**
+  String get subscriptionSheetCycle;
+
+  /// No description provided for @subscriptionSheetCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get subscriptionSheetCategory;
+
+  /// No description provided for @subscriptionSheetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Subscription'**
+  String get subscriptionSheetSave;
+
+  /// No description provided for @subscriptionSheetUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get subscriptionSheetUpdate;
+
+  /// No description provided for @subscriptionSheetDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Subscription'**
+  String get subscriptionSheetDelete;
+
+  /// No description provided for @subscriptionSheetInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a subscription name.'**
+  String get subscriptionSheetInvalidName;
+
+  /// No description provided for @subscriptionSheetInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount greater than zero.'**
+  String get subscriptionSheetInvalidAmount;
+
+  /// No description provided for @subscriptionSheetInvalidRenewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal day must be between 1 and 31.'**
+  String get subscriptionSheetInvalidRenewDay;
+
+  /// No description provided for @subscriptionAddedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription added'**
+  String get subscriptionAddedToast;
+
+  /// No description provided for @subscriptionUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription updated'**
+  String get subscriptionUpdatedToast;
+
+  /// No description provided for @subscriptionDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription deleted'**
+  String get subscriptionDeletedToast;
+
+  /// No description provided for @subscriptionCycleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get subscriptionCycleWeekly;
+
+  /// No description provided for @subscriptionCycleMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get subscriptionCycleMonthly;
+
+  /// No description provided for @subscriptionCycleQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get subscriptionCycleQuarterly;
+
+  /// No description provided for @subscriptionCycleYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get subscriptionCycleYearly;
+
+  /// No description provided for @subscriptionCategoryDigital.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital'**
+  String get subscriptionCategoryDigital;
+
+  /// No description provided for @subscriptionCategoryAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud/AI'**
+  String get subscriptionCategoryAi;
+
+  /// No description provided for @subscriptionCategorySport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get subscriptionCategorySport;
+
+  /// No description provided for @subscriptionCategoryBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get subscriptionCategoryBill;
+
+  /// No description provided for @subscriptionCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get subscriptionCategoryOther;
+
+  /// No description provided for @subscriptionCycleUnitWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'/week'**
+  String get subscriptionCycleUnitWeekly;
+
+  /// No description provided for @subscriptionCycleUnitMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'/month'**
+  String get subscriptionCycleUnitMonthly;
+
+  /// No description provided for @subscriptionCycleUnitQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'/3 mo'**
+  String get subscriptionCycleUnitQuarterly;
+
+  /// No description provided for @subscriptionCycleUnitYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'/year'**
+  String get subscriptionCycleUnitYearly;
+
+  /// No description provided for @subscriptionRenewalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of month'**
+  String subscriptionRenewalDay(int day);
+
+  /// No description provided for @transactionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions yet.'**
+  String get transactionsEmpty;
+
+  /// No description provided for @subscriptionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have any subscriptions yet. Add your first subscription.'**
+  String get subscriptionsEmpty;
+
+  /// No description provided for @homeNoSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet'**
+  String get homeNoSubscriptions;
+
+  /// No description provided for @homeNoActiveSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscriptions'**
+  String get homeNoActiveSubscriptions;
 }
 
 class _AppLocalizationsDelegate

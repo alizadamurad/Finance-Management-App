@@ -16,7 +16,6 @@ class HomePreviewData {
     this.salaryAutoRepeat = true,
     required this.totalSavings,
     required this.unreadNotificationCount,
-    required this.nextSubscription,
     required List<SavingsGoalPreview> savingsGoals,
     required List<TransactionPreview> transactions,
   }) : savingsGoals = List.unmodifiable(savingsGoals),
@@ -35,11 +34,6 @@ class HomePreviewData {
     salaryAutoRepeat: true,
     totalSavings: 807500,
     unreadNotificationCount: 2,
-    nextSubscription: const SubscriptionPreview(
-      name: 'Spotify',
-      daysUntilRenewal: 2,
-      amount: 99,
-    ),
     savingsGoals: [
       SavingsGoalPreview(
         kind: SavingsGoalKind.car,
@@ -217,7 +211,6 @@ class HomePreviewData {
   final bool salaryAutoRepeat;
   final double totalSavings;
   final int unreadNotificationCount;
-  final SubscriptionPreview nextSubscription;
   final List<SavingsGoalPreview> savingsGoals;
   final List<TransactionPreview> transactions;
   List<TransactionPreview> get recentTransactions =>
@@ -233,6 +226,7 @@ class HomePreviewData {
     double? todaySpent,
     double? monthlyIncome,
     double? monthlyExpenses,
+    double? monthlySubscriptions,
     double? monthlySalary,
     int? salaryDay,
     bool? salaryAutoRepeat,
@@ -244,13 +238,12 @@ class HomePreviewData {
     todaySpent: todaySpent ?? this.todaySpent,
     monthlyIncome: monthlyIncome ?? this.monthlyIncome,
     monthlyExpenses: monthlyExpenses ?? this.monthlyExpenses,
-    monthlySubscriptions: monthlySubscriptions,
+    monthlySubscriptions: monthlySubscriptions ?? this.monthlySubscriptions,
     monthlySalary: monthlySalary ?? this.monthlySalary,
     salaryDay: salaryDay ?? this.salaryDay,
     salaryAutoRepeat: salaryAutoRepeat ?? this.salaryAutoRepeat,
     totalSavings: totalSavings,
     unreadNotificationCount: unreadNotificationCount,
-    nextSubscription: nextSubscription,
     savingsGoals: savingsGoals,
     transactions: transactions ?? this.transactions,
   );
@@ -278,19 +271,6 @@ class SavingsGoalPreview {
       target <= 0 ? 0 : ((saved / target) * 100).round().clamp(0, 100).toInt();
   double get progress =>
       target <= 0 ? 0 : (saved / target).clamp(0, 1).toDouble();
-}
-
-@immutable
-class SubscriptionPreview {
-  const SubscriptionPreview({
-    required this.name,
-    required this.daysUntilRenewal,
-    required this.amount,
-  });
-
-  final String name;
-  final int daysUntilRenewal;
-  final double amount;
 }
 
 enum TransactionPreviewTitle {

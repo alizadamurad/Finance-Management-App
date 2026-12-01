@@ -497,6 +497,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsPerMonth => '/ month';
 
   @override
-  String get transactionsPreviewAdd =>
-      'Adding subscriptions will be connected in a later step.';
+  String get subscriptionSheetAddTitle => 'Add New Subscription';
+
+  @override
+  String get subscriptionSheetName => 'Subscription Name';
+
+  @override
+  String get subscriptionSheetNameHint => 'e.g. YouTube Premium, Amazon Prime';
+
+  @override
+  String get subscriptionSheetAmount => 'Amount';
+
+  @override
+  String get subscriptionSheetRenewDay => 'Renewal Day';
+
+  @override
+  String get subscriptionSheetCycle => 'Billing Period';
+
+  @override
+  String get subscriptionSheetCategory => 'Category';
+
+  @override
+  String get subscriptionSheetSave => 'Save Subscription';
+
+  @override
+  String get subscriptionSheetUpdate => 'Update';
+
+  @override
+  String get subscriptionSheetDelete => 'Delete Subscription';
+
+  @override
+  String get subscriptionSheetInvalidName => 'Enter a subscription name.';
+
+  @override
+  String get subscriptionSheetInvalidAmount =>
+      'Enter a valid amount greater than zero.';
+
+  @override
+  String get subscriptionSheetInvalidRenewDay =>
+      'Renewal day must be between 1 and 31.';
+
+  @override
+  String get subscriptionAddedToast => 'Subscription added';
+
+  @override
+  String get subscriptionUpdatedToast => 'Subscription updated';
+
+  @override
+  String get subscriptionDeletedToast => 'Subscription deleted';
+
+  @override
+  String get subscriptionCycleWeekly => 'Weekly';
+
+  @override
+  String get subscriptionCycleMonthly => 'Monthly';
+
+  @override
+  String get subscriptionCycleQuarterly => 'Quarterly';
+
+  @override
+  String get subscriptionCycleYearly => 'Yearly';
+
+  @override
+  String get subscriptionCategoryDigital => 'Digital';
+
+  @override
+  String get subscriptionCategoryAi => 'Cloud/AI';
+
+  @override
+  String get subscriptionCategorySport => 'Sports';
+
+  @override
+  String get subscriptionCategoryBill => 'Bill';
+
+  @override
+  String get subscriptionCategoryOther => 'Other';
+
+  @override
+  String get subscriptionCycleUnitWeekly => '/week';
+
+  @override
+  String get subscriptionCycleUnitMonthly => '/month';
+
+  @override
+  String get subscriptionCycleUnitQuarterly => '/3 mo';
+
+  @override
+  String get subscriptionCycleUnitYearly => '/year';
+
+  @override
+  String subscriptionRenewalDay(int day) {
+    return 'Day $day of month';
+  }
+
+  @override
+  String get transactionsEmpty => 'There are no transactions yet.';
+
+  @override
+  String get subscriptionsEmpty =>
+      'You don\'t have any subscriptions yet. Add your first subscription.';
+
+  @override
+  String get homeNoSubscriptions => 'No subscriptions yet';
+
+  @override
+  String get homeNoActiveSubscriptions => 'No active subscriptions';
 }

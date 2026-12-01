@@ -18,13 +18,16 @@ class FinmanageShell extends ConsumerStatefulWidget {
 
 class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   int _selectedIndex = 0;
+  int _subscriptionsNavigationRequest = 0;
 
   @override
   Widget build(BuildContext context) {
     final currency = ref.watch(finoCurrencyProvider);
-    final pages = const [
-      HomeScreen(),
-      TransactionsScreen(),
+    final pages = [
+      HomeScreen(onManageSubscriptionsTap: _openSubscriptions),
+      TransactionsScreen(
+        subscriptionsNavigationRequest: _subscriptionsNavigationRequest,
+      ),
       StatisticsScreen(),
       ProfileScreen(),
     ];
@@ -48,5 +51,12 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
 
   void _selectTab(int index) {
     setState(() => _selectedIndex = index);
+  }
+
+  void _openSubscriptions() {
+    setState(() {
+      _selectedIndex = 1;
+      _subscriptionsNavigationRequest++;
+    });
   }
 }

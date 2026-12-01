@@ -3,6 +3,7 @@ import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
+import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_card.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_text_action.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
@@ -13,10 +14,12 @@ class SubscriptionsCard extends StatelessWidget {
   const SubscriptionsCard({
     super.key,
     required this.data,
+    required this.subscriptions,
     required this.onManageTap,
   });
 
   final HomePreviewData data;
+  final List<SubscriptionEntry> subscriptions;
   final VoidCallback onManageTap;
 
   @override
@@ -25,7 +28,15 @@ class SubscriptionsCard extends StatelessWidget {
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
     final currencySymbol = CurrencySymbolScope.of(context);
-    final subscription = data.nextSubscription;
+    final activeSubscriptions = subscriptions.where((item) => item.active);
+    final monthlyTotal = activeSubscriptions.fold<double>(
+      0,
+      (total, item) => total + item.monthlyEquivalent,
+    );
+    final upcoming = _nextUpcomingSubscription(
+      activeSubscriptions.toList(growable: false),
+      DateUtils.dateOnly(data.referenceDate),
+    );
 
     return HomeCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -48,7 +59,7 @@ class SubscriptionsCard extends StatelessWidget {
                 Text(
                   l10n.homeSubscriptionsTitle(
                     CurrencyFormatter.format(
-                      data.monthlySubscriptions,
+                      monthlyTotal,
                       locale: locale,
                       symbol: currencySymbol,
                     ),
@@ -63,15 +74,19 @@ class SubscriptionsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.homeSubscriptionUpcoming(
-                    subscription.name,
-                    subscription.daysUntilRenewal,
-                    CurrencyFormatter.format(
-                      subscription.amount,
-                      locale: locale,
-                      symbol: currencySymbol,
-                    ),
-                  ),
+                  upcoming == null
+                      ? (subscriptions.isEmpty
+                            ? l10n.homeNoSubscriptions
+                            : l10n.homeNoActiveSubscriptions)
+                      : l10n.homeSubscriptionUpcoming(
+                          upcoming.subscription.name,
+                          upcoming.daysUntil,
+                          CurrencyFormatter.format(
+                            upcoming.subscription.amount,
+                            locale: locale,
+                            symbol: currencySymbol,
+                          ),
+                        ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.finoText.labelSmall?.copyWith(
@@ -96,4 +111,34 @@ class SubscriptionsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+({SubscriptionEntry subscription, int daysUntil})? _nextUpcomingSubscription(
+  List<SubscriptionEntry> subscriptions,
+  DateTime referenceDate,
+) {
+  ({SubscriptionEntry subscription, int daysUntil})? closest;
+  for (final subscription in subscriptions) {
+    var year = referenceDate.year;
+    var month = referenceDate.month;
+    var renewal = _renewalDate(year, month, subscription.renewDay);
+    if (renewal.isBefore(referenceDate)) {
+      month++;
+      if (month > 12) {
+        month = 1;
+        year++;
+      }
+      renewal = _renewalDate(year, month, subscription.renewDay);
+    }
+    final daysUntil = renewal.difference(referenceDate).inDays;
+    if (closest == null || daysUntil < closest.daysUntil) {
+      closest = (subscription: subscription, daysUntil: daysUntil);
+    }
+  }
+  return closest;
+}
+
+DateTime _renewalDate(int year, int month, int day) {
+  final lastDay = DateUtils.getDaysInMonth(year, month);
+  return DateTime(year, month, day.clamp(1, lastDay).toInt());
 }

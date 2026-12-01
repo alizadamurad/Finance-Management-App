@@ -1,4 +1,5 @@
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
@@ -59,6 +60,7 @@ Future<void> showTransactionDetailSheet(
         content: Text(l10n.transactionDeletedToast),
         action: SnackBarAction(
           label: l10n.actionUndo,
+          textColor: Theme.of(context).extension<FinoColors>()!.safe,
           onPressed: () =>
               controller.restoreTransaction(transaction, removedIndex),
         ),

@@ -9,6 +9,7 @@ import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
 import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final colors = context.finoColors;
     final theme = ref.watch(finoThemeProvider);
     final data = ref.watch(homePreviewProvider);
+    final subscriptionEntries = ref.watch(subscriptionProvider);
+    final activeSubscriptionCount = subscriptionEntries
+        .where((subscription) => subscription.active)
+        .length;
     final locale = Localizations.localeOf(context);
     final symbol = CurrencySymbolScope.of(context);
     final initials = _name
@@ -56,7 +61,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       symbol: symbol,
     );
     final subscriptions = CurrencyFormatter.format(
-      data.monthlySubscriptions,
+      subscriptionEntries
+          .where((subscription) => subscription.active)
+          .fold<double>(
+            0,
+            (total, subscription) => total + subscription.monthlyEquivalent,
+          ),
       locale: locale,
       symbol: symbol,
     );
@@ -117,7 +127,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: LucideIcons.repeat,
                   title: l10n.profileSubscriptions,
-                  subtitle: l10n.profileSubscriptionValue(4, subscriptions),
+                  subtitle: l10n.profileSubscriptionValue(
+                    activeSubscriptionCount,
+                    subscriptions,
+                  ),
                   onTap: _showPreviewMessage,
                 ),
                 _ProfileMenuItem(

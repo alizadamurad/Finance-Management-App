@@ -497,6 +497,109 @@ class AppLocalizationsTr extends AppLocalizations {
   String get transactionsPerMonth => '/ ay';
 
   @override
-  String get transactionsPreviewAdd =>
-      'Abonelik ekleme sonraki aşamada bağlanacak.';
+  String get subscriptionSheetAddTitle => 'Yeni Abonelik Ekle';
+
+  @override
+  String get subscriptionSheetName => 'Abonelik Adı';
+
+  @override
+  String get subscriptionSheetNameHint => 'Örn: YouTube Premium, Amazon Prime';
+
+  @override
+  String get subscriptionSheetAmount => 'Tutar';
+
+  @override
+  String get subscriptionSheetRenewDay => 'Yenileme Günü';
+
+  @override
+  String get subscriptionSheetCycle => 'Dönem';
+
+  @override
+  String get subscriptionSheetCategory => 'Kategori';
+
+  @override
+  String get subscriptionSheetSave => 'Aboneliği Kaydet';
+
+  @override
+  String get subscriptionSheetUpdate => 'Güncelle';
+
+  @override
+  String get subscriptionSheetDelete => 'Aboneliği Sil';
+
+  @override
+  String get subscriptionSheetInvalidName => 'Abonelik adı girin.';
+
+  @override
+  String get subscriptionSheetInvalidAmount =>
+      'Sıfırdan büyük geçerli bir tutar girin.';
+
+  @override
+  String get subscriptionSheetInvalidRenewDay =>
+      'Yenileme günü 1 ile 31 arasında olmalı.';
+
+  @override
+  String get subscriptionAddedToast => 'Abonelik eklendi';
+
+  @override
+  String get subscriptionUpdatedToast => 'Abonelik güncellendi';
+
+  @override
+  String get subscriptionDeletedToast => 'Abonelik silindi';
+
+  @override
+  String get subscriptionCycleWeekly => 'Haftalık';
+
+  @override
+  String get subscriptionCycleMonthly => 'Aylık';
+
+  @override
+  String get subscriptionCycleQuarterly => '3 Aylık';
+
+  @override
+  String get subscriptionCycleYearly => 'Yıllık';
+
+  @override
+  String get subscriptionCategoryDigital => 'Dijital';
+
+  @override
+  String get subscriptionCategoryAi => 'Bulut/AI';
+
+  @override
+  String get subscriptionCategorySport => 'Spor';
+
+  @override
+  String get subscriptionCategoryBill => 'Fatura';
+
+  @override
+  String get subscriptionCategoryOther => 'Diğer';
+
+  @override
+  String get subscriptionCycleUnitWeekly => '/hafta';
+
+  @override
+  String get subscriptionCycleUnitMonthly => '/ay';
+
+  @override
+  String get subscriptionCycleUnitQuarterly => '/3 ay';
+
+  @override
+  String get subscriptionCycleUnitYearly => '/yıl';
+
+  @override
+  String subscriptionRenewalDay(int day) {
+    return 'Ayın $day’i';
+  }
+
+  @override
+  String get transactionsEmpty => 'Henüz işlem kaydı bulunmuyor.';
+
+  @override
+  String get subscriptionsEmpty =>
+      'Henüz aboneliğiniz yok. İlk aboneliğinizi ekleyebilirsiniz.';
+
+  @override
+  String get homeNoSubscriptions => 'Henüz aboneliğiniz yok';
+
+  @override
+  String get homeNoActiveSubscriptions => 'Aktif abonelik yok';
 }

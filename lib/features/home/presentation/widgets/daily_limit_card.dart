@@ -108,7 +108,7 @@ class DailyLimitCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.finoText.labelSmall?.copyWith(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: statusColor,
                             fontWeight: FontWeight.w700,
                           ),
@@ -144,7 +144,7 @@ class DailyLimitCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.finoText.labelSmall?.copyWith(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: colors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -186,7 +186,7 @@ class DailyLimitCard extends StatelessWidget {
                   Text(
                     spentAndLimitLabel,
                     style: context.finoText.labelSmall?.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 12,
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],

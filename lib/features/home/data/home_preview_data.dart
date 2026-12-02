@@ -23,7 +23,7 @@ class HomePreviewData {
 
   static final prototype = HomePreviewData(
     firstName: 'Mert',
-    referenceDate: DateTime(2026, 11, 27),
+    referenceDate: DateTime.now(),
     dailyLimit: 850,
     todaySpent: 530,
     monthlyIncome: 64500,

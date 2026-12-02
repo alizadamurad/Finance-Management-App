@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'fino_colors.dart';
 import 'fino_design_tokens.dart';
@@ -11,9 +10,13 @@ abstract final class FinoTheme {
     final colors = FinoColors.fromType(type);
     final isDark = type.isDark;
 
-    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(
-      isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
-    ).apply(bodyColor: colors.textPrimary, displayColor: colors.textPrimary);
+    final baseTextTheme =
+        (isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme)
+            .apply(
+              fontFamily: 'PlusJakartaSans',
+              bodyColor: colors.textPrimary,
+              displayColor: colors.textPrimary,
+            );
 
     final colorScheme = ColorScheme(
       brightness: type.brightness,
@@ -37,12 +40,12 @@ abstract final class FinoTheme {
       scaffoldBackgroundColor: colors.bg,
       textTheme: baseTextTheme.copyWith(
         headlineMedium: baseTextTheme.headlineMedium?.copyWith(
-          fontSize: 26,
+          fontSize: 28,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.5,
         ),
         titleLarge: baseTextTheme.titleLarge?.copyWith(
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.3,
         ),
@@ -54,8 +57,12 @@ abstract final class FinoTheme {
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
+        bodyLarge: baseTextTheme.bodyLarge?.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
         bodyMedium: baseTextTheme.bodyMedium?.copyWith(
-          fontSize: 13.5,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
         bodySmall: baseTextTheme.bodySmall?.copyWith(
@@ -63,9 +70,17 @@ abstract final class FinoTheme {
           fontWeight: FontWeight.w500,
           color: colors.textSecondary,
         ),
-        labelMedium: baseTextTheme.labelMedium?.copyWith(
-          fontSize: 11.5,
+        labelLarge: baseTextTheme.labelLarge?.copyWith(
+          fontSize: 14,
           fontWeight: FontWeight.w700,
+        ),
+        labelMedium: baseTextTheme.labelMedium?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+        labelSmall: baseTextTheme.labelSmall?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
       appBarTheme: AppBarTheme(

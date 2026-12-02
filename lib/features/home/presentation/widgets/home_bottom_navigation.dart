@@ -113,7 +113,7 @@ class _NavigationItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.finoText.labelMedium?.copyWith(
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: color,
                   fontWeight: FontWeight.w600,
                 ),

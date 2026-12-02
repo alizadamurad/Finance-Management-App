@@ -30,7 +30,7 @@ class HomeHeader extends StatelessWidget {
     final date = DateFormat.yMMMMd(localeName).format(data.referenceDate);
 
     return SizedBox(
-      height: 38,
+      height: 45,
       child: Row(
         children: [
           Expanded(
@@ -41,7 +41,7 @@ class HomeHeader extends StatelessWidget {
                 Text(
                   date,
                   style: textTheme.labelMedium?.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: colors.textSecondary,
                   ),
@@ -51,7 +51,7 @@ class HomeHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
-                    fontSize: 19,
+                    fontSize: 24,
                     height: 1.15,
                     letterSpacing: -0.45,
                     fontWeight: FontWeight.w800,

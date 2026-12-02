@@ -67,7 +67,7 @@ class SubscriptionsCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.finoText.labelLarge?.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -90,7 +90,7 @@ class SubscriptionsCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.finoText.labelSmall?.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: colors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),

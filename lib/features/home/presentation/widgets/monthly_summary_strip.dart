@@ -85,7 +85,7 @@ class _SummaryCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.finoText.labelSmall?.copyWith(
-              fontSize: 10.5,
+              fontSize: 12,
               color: colors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -98,7 +98,7 @@ class _SummaryCard extends StatelessWidget {
               value,
               maxLines: 1,
               style: context.finoText.titleSmall?.copyWith(
-                fontSize: 13,
+                fontSize: 14,
                 color: valueColor ?? colors.textPrimary,
                 fontWeight: FontWeight.w800,
                 fontFeatures: const [FontFeature.tabularFigures()],

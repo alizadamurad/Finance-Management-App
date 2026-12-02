@@ -61,7 +61,7 @@ class SavingsGoalsCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.finoText.labelSmall?.copyWith(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: colors.textSecondary,
                         fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -154,7 +154,7 @@ class _SavingsGoalTile extends StatelessWidget {
                       locale: locale,
                     ),
                     style: context.finoText.labelMedium?.copyWith(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: colors.safe,
                       fontWeight: FontWeight.w800,
                       fontFeatures: const [FontFeature.tabularFigures()],

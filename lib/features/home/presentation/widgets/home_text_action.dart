@@ -40,7 +40,7 @@ class HomeTextAction extends StatelessWidget {
               Text(
                 label,
                 style: context.finoText.labelMedium?.copyWith(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: color,
                   fontWeight: FontWeight.w700,
                 ),

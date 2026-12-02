@@ -145,7 +145,7 @@ class _TransactionRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.bodyMedium?.copyWith(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -155,7 +155,7 @@ class _TransactionRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.labelSmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -169,7 +169,7 @@ class _TransactionRow extends StatelessWidget {
                   ? l10n.homeTransactionIncome(amount)
                   : l10n.homeTransactionExpense(amount),
               style: context.finoText.titleSmall?.copyWith(
-                fontSize: 13.5,
+                fontSize: 14,
                 color: isIncome ? colors.safe : null,
                 fontWeight: FontWeight.w800,
                 fontFeatures: const [FontFeature.tabularFigures()],

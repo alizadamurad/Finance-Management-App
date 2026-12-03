@@ -127,6 +127,7 @@ class _TransactionDetailSheetState
             TransactionCategory.shopping,
             TransactionCategory.bills,
             TransactionCategory.other,
+            TransactionCategory.savings,
           ];
     final referenceDate = ref.watch(homePreviewProvider).referenceDate;
 

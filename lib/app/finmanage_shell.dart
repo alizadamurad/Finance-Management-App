@@ -1,6 +1,7 @@
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/home/presentation/screens/home_screen.dart';
+import 'package:finmanage/features/home/presentation/screens/savings_screen.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_bottom_navigation.dart';
 import 'package:finmanage/features/finance/presentation/sheets/quick_add_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_screen.dart';
@@ -29,7 +30,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
         subscriptionsNavigationRequest: _subscriptionsNavigationRequest,
       ),
       StatisticsScreen(),
-      ProfileScreen(),
+      ProfileScreen(onOpenSavingsTap: _openSavings),
     ];
 
     return Scaffold(
@@ -58,5 +59,16 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
       _selectedIndex = 1;
       _subscriptionsNavigationRequest++;
     });
+  }
+
+  void _openSavings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SavingsScreen(
+          onBack: () => Navigator.of(context).pop(),
+          currencySymbol: ref.read(finoCurrencyProvider).symbol,
+        ),
+      ),
+    );
   }
 }

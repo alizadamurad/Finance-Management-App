@@ -248,6 +248,222 @@ abstract class AppLocalizations {
   /// **'Home Down Payment'**
   String get homeGoalHomeDownPayment;
 
+  /// No description provided for @savingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings Accounts'**
+  String get savingsTitle;
+
+  /// No description provided for @savingsCreateGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get savingsCreateGoal;
+
+  /// No description provided for @savingsTotalBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Savings Balance'**
+  String get savingsTotalBalance;
+
+  /// No description provided for @savingsActiveGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active goal accounts'**
+  String savingsActiveGoals(int count);
+
+  /// No description provided for @savingsOverallTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall target: {amount}'**
+  String savingsOverallTarget(String amount);
+
+  /// No description provided for @savingsNoGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a savings goal yet'**
+  String get savingsNoGoalsTitle;
+
+  /// No description provided for @savingsNoGoalsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first account for a car, a trip, a home or another goal.'**
+  String get savingsNoGoalsBody;
+
+  /// No description provided for @savingsFirstGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first goal'**
+  String get savingsFirstGoal;
+
+  /// No description provided for @savingsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get savingsEditTitle;
+
+  /// No description provided for @savingsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Savings Goal'**
+  String get savingsNewTitle;
+
+  /// No description provided for @savingsGoalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal Name'**
+  String get savingsGoalName;
+
+  /// No description provided for @savingsGoalNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Summer holiday'**
+  String get savingsGoalNameHint;
+
+  /// No description provided for @savingsTargetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount ({currency})'**
+  String savingsTargetAmount(String currency);
+
+  /// No description provided for @savingsStartingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance'**
+  String get savingsStartingBalance;
+
+  /// No description provided for @savingsCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Savings Account'**
+  String get savingsCreateAccount;
+
+  /// No description provided for @savingsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get savingsUpdate;
+
+  /// No description provided for @savingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Savings Account'**
+  String get savingsDeleteAccount;
+
+  /// No description provided for @savingsGoalCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal completed!'**
+  String get savingsGoalCompleted;
+
+  /// No description provided for @savingsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount} · about {months} months'**
+  String savingsRemaining(String amount, int months);
+
+  /// No description provided for @savingsAddBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add funds'**
+  String get savingsAddBudget;
+
+  /// No description provided for @savingsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Savings Account'**
+  String get savingsDeleteTitle;
+
+  /// No description provided for @savingsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\" and its {amount} balance?'**
+  String savingsDeleteConfirm(String name, String amount);
+
+  /// No description provided for @savingsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get savingsCancel;
+
+  /// No description provided for @savingsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get savingsDelete;
+
+  /// No description provided for @savingsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings account deleted'**
+  String get savingsDeleted;
+
+  /// No description provided for @savingsInvalidValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name and a valid target amount.'**
+  String get savingsInvalidValues;
+
+  /// No description provided for @savingsInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get savingsInvalidAmount;
+
+  /// No description provided for @savingsTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to savings'**
+  String get savingsTransfer;
+
+  /// No description provided for @savingsCurrentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {current} / {target}'**
+  String savingsCurrentBalance(String current, String target);
+
+  /// No description provided for @savingsPresetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get savingsPresetHome;
+
+  /// No description provided for @savingsPresetTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get savingsPresetTrip;
+
+  /// No description provided for @savingsPresetEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get savingsPresetEmergency;
+
+  /// No description provided for @savingsCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} savings goal created'**
+  String savingsCreated(String name);
+
+  /// No description provided for @savingsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} savings goal updated'**
+  String savingsUpdated(String name);
+
+  /// No description provided for @savingsBudgetAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} added to {name}'**
+  String savingsBudgetAdded(String name, String amount);
+
+  /// No description provided for @savingsTransferNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings account transfer'**
+  String get savingsTransferNote;
+
   /// No description provided for @homeNew.
   ///
   /// In en, this message translates to:

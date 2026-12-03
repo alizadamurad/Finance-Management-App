@@ -17,6 +17,70 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     state = state.copyWith(dailyLimit: dailyLimit);
   }
 
+  void addSavingsGoal(SavingsGoalPreview goal) {
+    final goals = [goal, ...state.savingsGoals];
+    state = state.copyWith(
+      savingsGoals: goals,
+      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
+    );
+  }
+
+  void updateSavingsGoal(SavingsGoalPreview updated) {
+    final goals = [
+      for (final goal in state.savingsGoals)
+        if (goal.id == updated.id) updated else goal,
+    ];
+    state = state.copyWith(
+      savingsGoals: goals,
+      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
+    );
+  }
+
+  void removeSavingsGoal(String id) {
+    final goals = state.savingsGoals.where((goal) => goal.id != id).toList();
+    state = state.copyWith(
+      savingsGoals: goals,
+      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
+    );
+  }
+
+  void addSavingsToGoal({
+    required String id,
+    required double amount,
+    required String transactionTitle,
+    required String note,
+  }) {
+    final goalIndex = state.savingsGoals.indexWhere((item) => item.id == id);
+    if (goalIndex < 0) return;
+    final goals = [
+      for (final goal in state.savingsGoals)
+        if (goal.id == id) goal.copyWith(saved: goal.saved + amount) else goal,
+    ];
+    final now = DateTime.now();
+    final isToday = DateUtils.isSameDay(state.referenceDate, now);
+    final isCurrentMonth = _isCurrentMonth(state.referenceDate);
+    final transaction = TransactionPreview(
+      title: TransactionPreviewTitle.custom,
+      customTitle: transactionTitle,
+      category: TransactionCategory.savings,
+      kind: TransactionKind.expense,
+      amount: amount,
+      date: state.referenceDate,
+      time:
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+      note: note,
+    );
+    state = state.copyWith(
+      savingsGoals: goals,
+      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
+      monthlyExpenses: isCurrentMonth
+          ? state.monthlyExpenses + amount
+          : state.monthlyExpenses,
+      todaySpent: isToday ? state.todaySpent + amount : state.todaySpent,
+      transactions: [transaction, ...state.transactions],
+    );
+  }
+
   void updateTransaction({
     required TransactionPreview original,
     required TransactionPreview updated,

@@ -138,7 +138,7 @@ class _SavingsGoalTile extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      savingsGoalLabel(l10n, goal.kind),
+                      savingsGoalLabel(l10n, goal),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.finoText.labelLarge?.copyWith(

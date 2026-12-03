@@ -4,8 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../data/home_preview_data.dart';
 
-String savingsGoalLabel(AppLocalizations l10n, SavingsGoalKind kind) =>
-    switch (kind) {
+String savingsGoalLabel(AppLocalizations l10n, SavingsGoalPreview goal) =>
+    goal.customName ??
+    switch (goal.kind) {
       SavingsGoalKind.car => l10n.homeGoalCar,
       SavingsGoalKind.phone => l10n.homeGoalPhone,
       SavingsGoalKind.land => l10n.homeGoalLand,

@@ -8,6 +8,7 @@ import 'package:finmanage/features/home/presentation/widgets/home_header.dart';
 import 'package:finmanage/features/home/presentation/widgets/monthly_summary_strip.dart';
 import 'package:finmanage/features/home/presentation/widgets/recent_transactions_section.dart';
 import 'package:finmanage/features/home/presentation/widgets/savings_goals_card.dart';
+import 'package:finmanage/features/home/presentation/screens/savings_screen.dart';
 import 'package:finmanage/features/home/presentation/widgets/subscriptions_card.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
@@ -78,9 +79,27 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               SavingsGoalsCard(
                 data: data,
-                onCreateTap: showPreviewOnlyMessage,
-                onSeeAllTap: showPreviewOnlyMessage,
-                onGoalTap: (_) => showPreviewOnlyMessage(),
+                onCreateTap: () => showSavingsGoalEditor(
+                  context,
+                  ref,
+                  currencySymbol: CurrencySymbolScope.of(context),
+                ),
+                onSeeAllTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SavingsScreen(
+                      onBack: () => Navigator.of(context).pop(),
+                      currencySymbol: CurrencySymbolScope.of(context),
+                    ),
+                  ),
+                ),
+                onGoalTap: (_) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SavingsScreen(
+                      onBack: () => Navigator.of(context).pop(),
+                      currencySymbol: CurrencySymbolScope.of(context),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
               SubscriptionsCard(

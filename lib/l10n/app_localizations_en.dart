@@ -93,6 +93,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGoalHomeDownPayment => 'Home Down Payment';
 
   @override
+  String get savingsTitle => 'Savings Accounts';
+
+  @override
+  String get savingsCreateGoal => 'New Goal';
+
+  @override
+  String get savingsTotalBalance => 'Total Savings Balance';
+
+  @override
+  String savingsActiveGoals(int count) {
+    return '$count active goal accounts';
+  }
+
+  @override
+  String savingsOverallTarget(String amount) {
+    return 'Overall target: $amount';
+  }
+
+  @override
+  String get savingsNoGoalsTitle => 'You don\'t have a savings goal yet';
+
+  @override
+  String get savingsNoGoalsBody =>
+      'Create your first account for a car, a trip, a home or another goal.';
+
+  @override
+  String get savingsFirstGoal => 'Create your first goal';
+
+  @override
+  String get savingsEditTitle => 'Edit Goal';
+
+  @override
+  String get savingsNewTitle => 'New Savings Goal';
+
+  @override
+  String get savingsGoalName => 'Goal Name';
+
+  @override
+  String get savingsGoalNameHint => 'For example: Summer holiday';
+
+  @override
+  String savingsTargetAmount(String currency) {
+    return 'Target amount ($currency)';
+  }
+
+  @override
+  String get savingsStartingBalance => 'Starting balance';
+
+  @override
+  String get savingsCreateAccount => 'Create Savings Account';
+
+  @override
+  String get savingsUpdate => 'Update';
+
+  @override
+  String get savingsDeleteAccount => 'Delete Savings Account';
+
+  @override
+  String get savingsGoalCompleted => 'Goal completed!';
+
+  @override
+  String savingsRemaining(String amount, int months) {
+    return 'Remaining: $amount · about $months months';
+  }
+
+  @override
+  String get savingsAddBudget => 'Add funds';
+
+  @override
+  String get savingsDeleteTitle => 'Delete Savings Account';
+
+  @override
+  String savingsDeleteConfirm(String name, String amount) {
+    return 'Are you sure you want to delete \"$name\" and its $amount balance?';
+  }
+
+  @override
+  String get savingsCancel => 'Cancel';
+
+  @override
+  String get savingsDelete => 'Delete';
+
+  @override
+  String get savingsDeleted => 'Savings account deleted';
+
+  @override
+  String get savingsInvalidValues => 'Enter a name and a valid target amount.';
+
+  @override
+  String get savingsInvalidAmount => 'Enter an amount greater than zero.';
+
+  @override
+  String get savingsTransfer => 'Add to savings';
+
+  @override
+  String savingsCurrentBalance(String current, String target) {
+    return 'Current: $current / $target';
+  }
+
+  @override
+  String get savingsPresetHome => 'Home';
+
+  @override
+  String get savingsPresetTrip => 'Holiday';
+
+  @override
+  String get savingsPresetEmergency => 'Emergency';
+
+  @override
+  String savingsCreated(String name) {
+    return '$name savings goal created';
+  }
+
+  @override
+  String savingsUpdated(String name) {
+    return '$name savings goal updated';
+  }
+
+  @override
+  String savingsBudgetAdded(String name, String amount) {
+    return '$amount added to $name';
+  }
+
+  @override
+  String get savingsTransferNote => 'Savings account transfer';
+
+  @override
   String get homeNew => '+ New';
 
   @override

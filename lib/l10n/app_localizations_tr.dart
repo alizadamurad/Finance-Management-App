@@ -93,6 +93,134 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeGoalHomeDownPayment => 'Ev Peşinatı';
 
   @override
+  String get savingsTitle => 'Birikim Hesapları';
+
+  @override
+  String get savingsCreateGoal => 'Yeni Hedef';
+
+  @override
+  String get savingsTotalBalance => 'Toplam Birikim Bakiyesi';
+
+  @override
+  String savingsActiveGoals(int count) {
+    return '$count aktif hedef hesabı';
+  }
+
+  @override
+  String savingsOverallTarget(String amount) {
+    return 'Genel Hedef: $amount';
+  }
+
+  @override
+  String get savingsNoGoalsTitle => 'Henüz birikim hedefin yok';
+
+  @override
+  String get savingsNoGoalsBody =>
+      'Araba, tatil, ev veya başka bir hedef için ilk birikim hesabını oluştur.';
+
+  @override
+  String get savingsFirstGoal => 'İlk Hedefi Oluştur';
+
+  @override
+  String get savingsEditTitle => 'Hedefi Düzenle';
+
+  @override
+  String get savingsNewTitle => 'Yeni Birikim Hedefi';
+
+  @override
+  String get savingsGoalName => 'Hedef Adı';
+
+  @override
+  String get savingsGoalNameHint => 'Örn: Yaz Tatili';
+
+  @override
+  String savingsTargetAmount(String currency) {
+    return 'Hedef Tutar ($currency)';
+  }
+
+  @override
+  String get savingsStartingBalance => 'Başlangıç Bakiyesi';
+
+  @override
+  String get savingsCreateAccount => 'Birikim Hesabı Oluştur';
+
+  @override
+  String get savingsUpdate => 'Güncelle';
+
+  @override
+  String get savingsDeleteAccount => 'Birikim Hesabını Sil';
+
+  @override
+  String get savingsGoalCompleted => 'Hedef tamamlandı!';
+
+  @override
+  String savingsRemaining(String amount, int months) {
+    return 'Kalan: $amount · ~$months ay';
+  }
+
+  @override
+  String get savingsAddBudget => 'Bütçe Ekle';
+
+  @override
+  String get savingsDeleteTitle => 'Birikim Hesabını Sil';
+
+  @override
+  String savingsDeleteConfirm(String name, String amount) {
+    return '\"$name\" hesabını ($amount) silmek istediğine emin misin?';
+  }
+
+  @override
+  String get savingsCancel => 'Vazgeç';
+
+  @override
+  String get savingsDelete => 'Sil';
+
+  @override
+  String get savingsDeleted => 'Birikim hesabı silindi';
+
+  @override
+  String get savingsInvalidValues =>
+      'Hedef adı ve geçerli bir hedef tutar girin.';
+
+  @override
+  String get savingsInvalidAmount => 'Sıfırdan büyük bir tutar girin.';
+
+  @override
+  String get savingsTransfer => 'Birikime Aktar';
+
+  @override
+  String savingsCurrentBalance(String current, String target) {
+    return 'Mevcut: $current / $target';
+  }
+
+  @override
+  String get savingsPresetHome => 'Ev';
+
+  @override
+  String get savingsPresetTrip => 'Tatil';
+
+  @override
+  String get savingsPresetEmergency => 'Acil Durum';
+
+  @override
+  String savingsCreated(String name) {
+    return '$name birikim hedefi oluşturuldu';
+  }
+
+  @override
+  String savingsUpdated(String name) {
+    return '$name birikim hedefi güncellendi';
+  }
+
+  @override
+  String savingsBudgetAdded(String name, String amount) {
+    return '$amount, $name hedefine eklendi';
+  }
+
+  @override
+  String get savingsTransferNote => 'Birikim hesabına aktarım';
+
+  @override
   String get homeNew => '+ Yeni';
 
   @override

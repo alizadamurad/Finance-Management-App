@@ -16,7 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, required this.onOpenSavingsTap});
+
+  final VoidCallback onOpenSavingsTap;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -140,7 +142,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     data.savingsGoals.length,
                     savings,
                   ),
-                  onTap: _showPreviewMessage,
+                  onTap: widget.onOpenSavingsTap,
                 ),
                 _ProfileCoachTone(
                   selectedTone: _coachTone,

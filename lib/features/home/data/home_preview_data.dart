@@ -36,6 +36,7 @@ class HomePreviewData {
     unreadNotificationCount: 2,
     savingsGoals: [
       SavingsGoalPreview(
+        id: 'g1',
         kind: SavingsGoalKind.car,
         icon: LucideIcons.car,
         color: Color(0xFF2563EB),
@@ -43,6 +44,7 @@ class HomePreviewData {
         target: 850000,
       ),
       SavingsGoalPreview(
+        id: 'g2',
         kind: SavingsGoalKind.phone,
         icon: LucideIcons.smartphone,
         color: Color(0xFF6366F1),
@@ -50,6 +52,7 @@ class HomePreviewData {
         target: 95000,
       ),
       SavingsGoalPreview(
+        id: 'g3',
         kind: SavingsGoalKind.land,
         icon: LucideIcons.mapPin,
         color: Color(0xFFD97706),
@@ -57,6 +60,7 @@ class HomePreviewData {
         target: 600000,
       ),
       SavingsGoalPreview(
+        id: 'g4',
         kind: SavingsGoalKind.homeDownPayment,
         icon: LucideIcons.house,
         color: Color(0xFF059669),
@@ -230,6 +234,8 @@ class HomePreviewData {
     double? monthlySalary,
     int? salaryDay,
     bool? salaryAutoRepeat,
+    double? totalSavings,
+    List<SavingsGoalPreview>? savingsGoals,
     List<TransactionPreview>? transactions,
   }) => HomePreviewData(
     firstName: firstName,
@@ -242,9 +248,9 @@ class HomePreviewData {
     monthlySalary: monthlySalary ?? this.monthlySalary,
     salaryDay: salaryDay ?? this.salaryDay,
     salaryAutoRepeat: salaryAutoRepeat ?? this.salaryAutoRepeat,
-    totalSavings: totalSavings,
+    totalSavings: totalSavings ?? this.totalSavings,
     unreadNotificationCount: unreadNotificationCount,
-    savingsGoals: savingsGoals,
+    savingsGoals: savingsGoals ?? this.savingsGoals,
     transactions: transactions ?? this.transactions,
   );
 }
@@ -254,18 +260,39 @@ enum SavingsGoalKind { car, phone, land, homeDownPayment }
 @immutable
 class SavingsGoalPreview {
   const SavingsGoalPreview({
+    required this.id,
     required this.kind,
     required this.icon,
     required this.color,
     required this.saved,
     required this.target,
+    this.customName,
+    this.monthlyPace = 5000,
   });
 
+  final String id;
   final SavingsGoalKind kind;
   final IconData icon;
   final Color color;
-  final int saved;
-  final int target;
+  final double saved;
+  final double target;
+  final String? customName;
+  final double monthlyPace;
+
+  SavingsGoalPreview copyWith({
+    double? saved,
+    double? target,
+    String? customName,
+  }) => SavingsGoalPreview(
+    id: id,
+    kind: kind,
+    icon: icon,
+    color: color,
+    saved: saved ?? this.saved,
+    target: target ?? this.target,
+    customName: customName ?? this.customName,
+    monthlyPace: monthlyPace,
+  );
 
   int get progressPercent =>
       target <= 0 ? 0 : ((saved / target) * 100).round().clamp(0, 100).toInt();

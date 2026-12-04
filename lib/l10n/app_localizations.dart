@@ -248,6 +248,378 @@ abstract class AppLocalizations {
   /// **'Home Down Payment'**
   String get homeGoalHomeDownPayment;
 
+  /// No description provided for @homeDailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day streak'**
+  String homeDailyStreak(int count);
+
+  /// No description provided for @homeDailyStreakBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak reset'**
+  String get homeDailyStreakBroken;
+
+  /// No description provided for @homeStreakContinues.
+  ///
+  /// In en, this message translates to:
+  /// **'· Within limit today'**
+  String get homeStreakContinues;
+
+  /// No description provided for @homeStreakRestartTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'· Start again tomorrow'**
+  String get homeStreakRestartTomorrow;
+
+  /// No description provided for @homeStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get homeStatistics;
+
+  /// No description provided for @homeTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeTodayShort;
+
+  /// No description provided for @weekdayMondayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMondayShort;
+
+  /// No description provided for @weekdayTuesdayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTuesdayShort;
+
+  /// No description provided for @weekdayWednesdayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWednesdayShort;
+
+  /// No description provided for @weekdayThursdayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThursdayShort;
+
+  /// No description provided for @weekdayFridayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFridayShort;
+
+  /// No description provided for @weekdaySaturdayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySaturdayShort;
+
+  /// No description provided for @weekdaySundayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySundayShort;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · Financial clarity and discipline'**
+  String statsSubtitle(String month);
+
+  /// No description provided for @statsOverviewTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get statsOverviewTab;
+
+  /// No description provided for @statsAiTab.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Analysis'**
+  String get statsAiTab;
+
+  /// No description provided for @statsWrappedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Wrapped is ready'**
+  String get statsWrappedLabel;
+
+  /// No description provided for @statsWrappedHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'82/100 Financial Health Score — view your spending story'**
+  String get statsWrappedHeadline;
+
+  /// No description provided for @statsSafeToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe-to-Spend'**
+  String get statsSafeToSpend;
+
+  /// No description provided for @statsNetSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get statsNetSafe;
+
+  /// No description provided for @statsBudgetExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get statsBudgetExceeded;
+
+  /// No description provided for @statsRemainingThreeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily for 3 days'**
+  String get statsRemainingThreeDays;
+
+  /// No description provided for @statsPerDaySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'/day'**
+  String get statsPerDaySuffix;
+
+  /// No description provided for @statsCashBurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending pace'**
+  String get statsCashBurn;
+
+  /// No description provided for @statsControlledPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Controlled · {percent}% ahead'**
+  String statsControlledPace(int percent);
+
+  /// No description provided for @statsFastPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending fast · {percent}% ahead'**
+  String statsFastPace(int percent);
+
+  /// No description provided for @statsCalendarElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the month elapsed'**
+  String statsCalendarElapsed(int percent);
+
+  /// No description provided for @statsBudgetUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of budget spent'**
+  String statsBudgetUsed(int percent);
+
+  /// No description provided for @statsCalculationBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation breakdown'**
+  String get statsCalculationBreakdown;
+
+  /// No description provided for @statsHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get statsHide;
+
+  /// No description provided for @statsViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get statsViewDetails;
+
+  /// No description provided for @statsMonthlyIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Total monthly income'**
+  String get statsMonthlyIncome;
+
+  /// No description provided for @statsCurrentExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Current expenses'**
+  String get statsCurrentExpenses;
+
+  /// No description provided for @statsUpcomingFixedBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming subscriptions and fixed bills'**
+  String get statsUpcomingFixedBills;
+
+  /// No description provided for @statsPlannedSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned savings contributions'**
+  String get statsPlannedSavings;
+
+  /// No description provided for @statsNetAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe-to-Spend total'**
+  String get statsNetAvailable;
+
+  /// No description provided for @statsDailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day limit streak'**
+  String statsDailyStreak(int count);
+
+  /// No description provided for @statsStreakBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak broken'**
+  String get statsStreakBroken;
+
+  /// No description provided for @statsZeroSpendDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days without spending automatically count toward your streak'**
+  String get statsZeroSpendDays;
+
+  /// No description provided for @statsBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {count} days'**
+  String statsBestStreak(int count);
+
+  /// No description provided for @statsNoSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'No spend'**
+  String get statsNoSpend;
+
+  /// No description provided for @statsWithinLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Within limit'**
+  String get statsWithinLimit;
+
+  /// No description provided for @statsOverLimitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get statsOverLimitShort;
+
+  /// No description provided for @statsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statsWaiting;
+
+  /// No description provided for @statsStreakCompliance.
+  ///
+  /// In en, this message translates to:
+  /// **'You stayed under your daily {limit} limit on {days} days in the last 30 ({percent}% compliance).'**
+  String statsStreakCompliance(int days, String limit, int percent);
+
+  /// No description provided for @statsSavingsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings rate and spending balance'**
+  String get statsSavingsBalance;
+
+  /// No description provided for @statsAboveRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Above 50/30/20 rule'**
+  String get statsAboveRule;
+
+  /// No description provided for @statsBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced allocation'**
+  String get statsBalanced;
+
+  /// No description provided for @statsFixedLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get statsFixedLoad;
+
+  /// No description provided for @statsVariableExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable'**
+  String get statsVariableExpenses;
+
+  /// No description provided for @statsSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get statsSavings;
+
+  /// No description provided for @statsWeeklyPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly spending rhythm'**
+  String get statsWeeklyPeak;
+
+  /// No description provided for @statsLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get statsLimitLabel;
+
+  /// No description provided for @statsPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get statsPeak;
+
+  /// No description provided for @statsDailySpendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'spent'**
+  String get statsDailySpendLabel;
+
+  /// No description provided for @statsCategoryChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Category changes vs previous month'**
+  String get statsCategoryChanges;
+
+  /// No description provided for @statsCompareMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} vs {previous} · Tap a row to set a cap'**
+  String statsCompareMonths(String current, String previous);
+
+  /// No description provided for @statsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get statsFilterAll;
+
+  /// No description provided for @statsFilterIncreasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Increasing'**
+  String get statsFilterIncreasing;
+
+  /// No description provided for @statsFilterDecreasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Decreasing'**
+  String get statsFilterDecreasing;
+
+  /// No description provided for @statsCapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap: {amount}'**
+  String statsCapLabel(String amount);
+
   /// No description provided for @savingsTitle.
   ///
   /// In en, this message translates to:

@@ -34,6 +34,8 @@ docs/adr/
 
 Feature alt dizinleri ihtiyaç oldukça `presentation/screens`, `presentation/widgets`, `domain/models`, `domain/services`, `data/repositories` gibi parçalara ayrılır. Bu şema hedef yapıdır; henüz boş özellik modülleri oluşturulmamıştır.
 
+`SavingsScreen`, `features/savings/presentation/screens` altında tutulur. Ana sayfa birikim kartı hedef oluşturma sheet'ini açar veya bu feature ekranına yönlendirir; ekranın uygulaması `home` feature'ına taşınmaz.
+
 ## Bağımlılık yönü
 
 - Presentation, domain kavramlarını kullanır ve uygulama durumunu gösterir.

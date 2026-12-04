@@ -1,7 +1,7 @@
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/home/presentation/screens/home_screen.dart';
-import 'package:finmanage/features/home/presentation/screens/savings_screen.dart';
+import 'package:finmanage/features/savings/presentation/screens/savings_screen.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_bottom_navigation.dart';
 import 'package:finmanage/features/finance/presentation/sheets/quick_add_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_screen.dart';
@@ -25,7 +25,10 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   Widget build(BuildContext context) {
     final currency = ref.watch(finoCurrencyProvider);
     final pages = [
-      HomeScreen(onManageSubscriptionsTap: _openSubscriptions),
+      HomeScreen(
+        onManageSubscriptionsTap: _openSubscriptions,
+        onStatisticsTap: () => _selectTab(2),
+      ),
       TransactionsScreen(
         subscriptionsNavigationRequest: _subscriptionsNavigationRequest,
       ),

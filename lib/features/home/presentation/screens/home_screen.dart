@@ -8,7 +8,7 @@ import 'package:finmanage/features/home/presentation/widgets/home_header.dart';
 import 'package:finmanage/features/home/presentation/widgets/monthly_summary_strip.dart';
 import 'package:finmanage/features/home/presentation/widgets/recent_transactions_section.dart';
 import 'package:finmanage/features/home/presentation/widgets/savings_goals_card.dart';
-import 'package:finmanage/features/home/presentation/screens/savings_screen.dart';
+import 'package:finmanage/features/savings/presentation/screens/savings_screen.dart';
 import 'package:finmanage/features/home/presentation/widgets/subscriptions_card.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
@@ -17,9 +17,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, required this.onManageSubscriptionsTap});
+  const HomeScreen({
+    super.key,
+    required this.onManageSubscriptionsTap,
+    required this.onStatisticsTap,
+  });
 
   final VoidCallback onManageSubscriptionsTap;
+  final VoidCallback onStatisticsTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,6 +78,7 @@ class HomeScreen extends ConsumerWidget {
               DailyLimitCard(
                 data: data,
                 onAdjustTap: () => showDailyLimitSheet(context, ref),
+                onStatisticsTap: onStatisticsTap,
               ),
               const SizedBox(height: 14),
               MonthlySummaryStrip(data: currentData),

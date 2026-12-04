@@ -14,6 +14,8 @@ class HomePreviewData {
     this.monthlySalary = 58000,
     this.salaryDay = 1,
     this.salaryAutoRepeat = true,
+    this.dailyStreakBeforeToday = 6,
+    this.bestDailyStreak = 12,
     required this.totalSavings,
     required this.unreadNotificationCount,
     required List<SavingsGoalPreview> savingsGoals,
@@ -213,6 +215,8 @@ class HomePreviewData {
   final double monthlySalary;
   final int salaryDay;
   final bool salaryAutoRepeat;
+  final int dailyStreakBeforeToday;
+  final int bestDailyStreak;
   final double totalSavings;
   final int unreadNotificationCount;
   final List<SavingsGoalPreview> savingsGoals;
@@ -225,6 +229,19 @@ class HomePreviewData {
   double get dailyLimitRatio => dailyLimit <= 0 ? 0 : todaySpent / dailyLimit;
   double get remainingDailyAmount => dailyLimit - todaySpent;
 
+  DateTime get weekStartDate {
+    final today = DateUtils.dateOnly(referenceDate);
+    return today.subtract(Duration(days: today.weekday - 1));
+  }
+
+  List<double?> get weeklySpending => List.generate(7, (index) {
+    final date = weekStartDate.add(Duration(days: index));
+    final today = DateUtils.dateOnly(referenceDate);
+    if (DateUtils.isSameDay(date, today)) return todaySpent;
+    if (date.isAfter(today)) return null;
+    return [480.0, 0.0, 640.0, 590.0, 530.0, 1120.0, 0.0][index];
+  });
+
   HomePreviewData copyWith({
     double? dailyLimit,
     double? todaySpent,
@@ -234,6 +251,8 @@ class HomePreviewData {
     double? monthlySalary,
     int? salaryDay,
     bool? salaryAutoRepeat,
+    int? dailyStreakBeforeToday,
+    int? bestDailyStreak,
     double? totalSavings,
     List<SavingsGoalPreview>? savingsGoals,
     List<TransactionPreview>? transactions,
@@ -248,6 +267,9 @@ class HomePreviewData {
     monthlySalary: monthlySalary ?? this.monthlySalary,
     salaryDay: salaryDay ?? this.salaryDay,
     salaryAutoRepeat: salaryAutoRepeat ?? this.salaryAutoRepeat,
+    dailyStreakBeforeToday:
+        dailyStreakBeforeToday ?? this.dailyStreakBeforeToday,
+    bestDailyStreak: bestDailyStreak ?? this.bestDailyStreak,
     totalSavings: totalSavings ?? this.totalSavings,
     unreadNotificationCount: unreadNotificationCount,
     savingsGoals: savingsGoals ?? this.savingsGoals,

@@ -12,6 +12,8 @@
 - [x] Eski projedeki tema paletleri ve tasarım token'ları yeni projeye taşındı.
 - [x] Başlangıç ThemeData'sı ve prototipteki zümrüt teması ana sayfaya bağlandı.
 - [x] Ana sayfanın kart sırası, demo verisi ve alt gezinme iskeleti oluşturuldu.
+- [x] V3 prototipindeki günlük seri şeridi ana sayfa günlük limit kartına eklendi.
+- [x] İstatistikler Genel Bakış ekranı prototip verileriyle uygulandı; AI Analiz sekmesi şimdilik boş.
 - [x] Riverpod state management ve İngilizce/Türkçe ARB yerelleştirme temeli eklendi.
 - [ ] Üç tema aynı referans görüntüyle karşılaştırılır.
 - [x] Prototipteki 11 ekranın envanteri çıkarıldı; her ekranın görsel eşleştirmesi sırayla yapılacak.

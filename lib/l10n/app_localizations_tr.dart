@@ -93,6 +93,217 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeGoalHomeDownPayment => 'Ev Peşinatı';
 
   @override
+  String homeDailyStreak(int count) {
+    return '$count Günlük Seri';
+  }
+
+  @override
+  String get homeDailyStreakBroken => 'Seri Sıfırlandı';
+
+  @override
+  String get homeStreakContinues => '· Bugün limit içindesin';
+
+  @override
+  String get homeStreakRestartTomorrow => '· Yarın yeniden başla';
+
+  @override
+  String get homeStatistics => 'İstatistik';
+
+  @override
+  String get homeTodayShort => 'Bugün';
+
+  @override
+  String get weekdayMondayShort => 'Pzt';
+
+  @override
+  String get weekdayTuesdayShort => 'Sal';
+
+  @override
+  String get weekdayWednesdayShort => 'Çar';
+
+  @override
+  String get weekdayThursdayShort => 'Per';
+
+  @override
+  String get weekdayFridayShort => 'Cum';
+
+  @override
+  String get weekdaySaturdayShort => 'Cmt';
+
+  @override
+  String get weekdaySundayShort => 'Paz';
+
+  @override
+  String get statsTitle => 'İstatistikler';
+
+  @override
+  String statsSubtitle(String month) {
+    return '$month · Finansal netlik ve disiplin';
+  }
+
+  @override
+  String get statsOverviewTab => 'Genel Bakış';
+
+  @override
+  String get statsAiTab => 'AI Analiz';
+
+  @override
+  String get statsWrappedLabel => 'Aylık Wrapped hazır';
+
+  @override
+  String get statsWrappedHeadline =>
+      '82/100 Finansal Sağlık Skoru — harcama hikayeni gör';
+
+  @override
+  String get statsSafeToSpend => 'Gerçek Harcanabilir Alan';
+
+  @override
+  String get statsNetSafe => 'Net Güvenli Alan';
+
+  @override
+  String get statsBudgetExceeded => 'Bütçe Aşımı';
+
+  @override
+  String get statsRemainingThreeDays => 'Kalan 3 günlük';
+
+  @override
+  String get statsPerDaySuffix => '/gün';
+
+  @override
+  String get statsCashBurn => 'Nakit Yakım Hızı';
+
+  @override
+  String statsControlledPace(int percent) {
+    return 'Kontrollü Hız · %$percent avantaj';
+  }
+
+  @override
+  String statsFastPace(int percent) {
+    return 'Hızlı Tüketim · %$percent önde';
+  }
+
+  @override
+  String statsCalendarElapsed(int percent) {
+    return 'Ayın %$percent\'si geçti';
+  }
+
+  @override
+  String statsBudgetUsed(int percent) {
+    return 'Bütçenin %$percent\'ü harcandı';
+  }
+
+  @override
+  String get statsCalculationBreakdown => 'Hesaplama Dökümü';
+
+  @override
+  String get statsHide => 'Gizle';
+
+  @override
+  String get statsViewDetails => 'Detayı Gör';
+
+  @override
+  String get statsMonthlyIncome => 'Toplam Aylık Gelir';
+
+  @override
+  String get statsCurrentExpenses => 'Mevcut Harcamalar';
+
+  @override
+  String get statsUpcomingFixedBills =>
+      'Yaklaşan abonelikler ve sabit faturalar';
+
+  @override
+  String get statsPlannedSavings => 'Planlı birikim hedef payı';
+
+  @override
+  String get statsNetAvailable => 'Gerçek Harcanabilir Alan';
+
+  @override
+  String statsDailyStreak(int count) {
+    return '$count Günlük Limit Serisi';
+  }
+
+  @override
+  String get statsStreakBroken => 'Limit Serisi Kesildi';
+
+  @override
+  String get statsZeroSpendDays =>
+      '0 ₺ harcanan günler otomatik Harcamasız sayılır';
+
+  @override
+  String statsBestStreak(int count) {
+    return 'En İyi: $count Gün';
+  }
+
+  @override
+  String get statsNoSpend => 'Harcamasız';
+
+  @override
+  String get statsWithinLimit => 'Limit İçi';
+
+  @override
+  String get statsOverLimitShort => 'Aşım';
+
+  @override
+  String get statsWaiting => 'Bekliyor';
+
+  @override
+  String statsStreakCompliance(int days, String limit, int percent) {
+    return 'Son 30 günün $days gününde günlük $limit limitinin altında kaldın (%$percent uyum).';
+  }
+
+  @override
+  String get statsSavingsBalance => 'Tasarruf Oranı ve Gider Dengesi';
+
+  @override
+  String get statsAboveRule => '50/30/20 kuralı üstünde';
+
+  @override
+  String get statsBalanced => 'Dengeli Dağılım';
+
+  @override
+  String get statsFixedLoad => 'Sabit Yük';
+
+  @override
+  String get statsVariableExpenses => 'Değişken';
+
+  @override
+  String get statsSavings => 'Tasarruf';
+
+  @override
+  String get statsWeeklyPeak => 'Haftalık Zirve Harcama Ritmi';
+
+  @override
+  String get statsLimitLabel => 'Limit';
+
+  @override
+  String get statsPeak => 'Zirve';
+
+  @override
+  String get statsDailySpendLabel => 'harcandı';
+
+  @override
+  String get statsCategoryChanges => 'Önceki Aya Göre Kategori Farkları';
+
+  @override
+  String statsCompareMonths(String current, String previous) {
+    return '$current vs $previous · Tavan için satıra dokun';
+  }
+
+  @override
+  String get statsFilterAll => 'Tümü';
+
+  @override
+  String get statsFilterIncreasing => 'Artanlar';
+
+  @override
+  String get statsFilterDecreasing => 'Azalanlar';
+
+  @override
+  String statsCapLabel(String amount) {
+    return 'Tavan: $amount';
+  }
+
+  @override
   String get savingsTitle => 'Birikim Hesapları';
 
   @override

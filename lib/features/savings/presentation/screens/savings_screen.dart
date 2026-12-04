@@ -854,21 +854,46 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.savingsDeleteTitle),
+        title: Text(
+          l10n.savingsDeleteTitle,
+          style: context.finoText.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         content: Text(
           l10n.savingsDeleteConfirm(savingsGoalLabel(l10n, goal), amount),
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.savingsCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: context.finoColors.danger,
-            ),
-            child: Text(l10n.savingsDelete),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: FinoRadius.all(FinoRadius.buttonPrimary),
+                    ),
+                    backgroundColor: context.finoColors.subtleBg,
+                    foregroundColor: context.finoColors.textPrimary,
+                  ),
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(l10n.savingsCancel),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: FinoRadius.all(FinoRadius.buttonPrimary),
+                    ),
+                    backgroundColor: context.finoColors.danger,
+                  ),
+                  child: Text(l10n.savingsDelete),
+                ),
+              ),
+            ],
           ),
         ],
       ),

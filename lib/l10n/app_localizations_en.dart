@@ -93,6 +93,217 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGoalHomeDownPayment => 'Home Down Payment';
 
   @override
+  String homeDailyStreak(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String get homeDailyStreakBroken => 'Streak reset';
+
+  @override
+  String get homeStreakContinues => '· Within limit today';
+
+  @override
+  String get homeStreakRestartTomorrow => '· Start again tomorrow';
+
+  @override
+  String get homeStatistics => 'Statistics';
+
+  @override
+  String get homeTodayShort => 'Today';
+
+  @override
+  String get weekdayMondayShort => 'Mon';
+
+  @override
+  String get weekdayTuesdayShort => 'Tue';
+
+  @override
+  String get weekdayWednesdayShort => 'Wed';
+
+  @override
+  String get weekdayThursdayShort => 'Thu';
+
+  @override
+  String get weekdayFridayShort => 'Fri';
+
+  @override
+  String get weekdaySaturdayShort => 'Sat';
+
+  @override
+  String get weekdaySundayShort => 'Sun';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String statsSubtitle(String month) {
+    return '$month · Financial clarity and discipline';
+  }
+
+  @override
+  String get statsOverviewTab => 'Overview';
+
+  @override
+  String get statsAiTab => 'AI Analysis';
+
+  @override
+  String get statsWrappedLabel => 'Monthly Wrapped is ready';
+
+  @override
+  String get statsWrappedHeadline =>
+      '82/100 Financial Health Score — view your spending story';
+
+  @override
+  String get statsSafeToSpend => 'Safe-to-Spend';
+
+  @override
+  String get statsNetSafe => 'Safe to spend';
+
+  @override
+  String get statsBudgetExceeded => 'Over budget';
+
+  @override
+  String get statsRemainingThreeDays => 'Daily for 3 days';
+
+  @override
+  String get statsPerDaySuffix => '/day';
+
+  @override
+  String get statsCashBurn => 'Spending pace';
+
+  @override
+  String statsControlledPace(int percent) {
+    return 'Controlled · $percent% ahead';
+  }
+
+  @override
+  String statsFastPace(int percent) {
+    return 'Spending fast · $percent% ahead';
+  }
+
+  @override
+  String statsCalendarElapsed(int percent) {
+    return '$percent% of the month elapsed';
+  }
+
+  @override
+  String statsBudgetUsed(int percent) {
+    return '$percent% of budget spent';
+  }
+
+  @override
+  String get statsCalculationBreakdown => 'Calculation breakdown';
+
+  @override
+  String get statsHide => 'Hide';
+
+  @override
+  String get statsViewDetails => 'See details';
+
+  @override
+  String get statsMonthlyIncome => 'Total monthly income';
+
+  @override
+  String get statsCurrentExpenses => 'Current expenses';
+
+  @override
+  String get statsUpcomingFixedBills =>
+      'Upcoming subscriptions and fixed bills';
+
+  @override
+  String get statsPlannedSavings => 'Planned savings contributions';
+
+  @override
+  String get statsNetAvailable => 'Safe-to-Spend total';
+
+  @override
+  String statsDailyStreak(int count) {
+    return '$count-day limit streak';
+  }
+
+  @override
+  String get statsStreakBroken => 'Streak broken';
+
+  @override
+  String get statsZeroSpendDays =>
+      'Days without spending automatically count toward your streak';
+
+  @override
+  String statsBestStreak(int count) {
+    return 'Best: $count days';
+  }
+
+  @override
+  String get statsNoSpend => 'No spend';
+
+  @override
+  String get statsWithinLimit => 'Within limit';
+
+  @override
+  String get statsOverLimitShort => 'Over';
+
+  @override
+  String get statsWaiting => 'Pending';
+
+  @override
+  String statsStreakCompliance(int days, String limit, int percent) {
+    return 'You stayed under your daily $limit limit on $days days in the last 30 ($percent% compliance).';
+  }
+
+  @override
+  String get statsSavingsBalance => 'Savings rate and spending balance';
+
+  @override
+  String get statsAboveRule => 'Above 50/30/20 rule';
+
+  @override
+  String get statsBalanced => 'Balanced allocation';
+
+  @override
+  String get statsFixedLoad => 'Fixed';
+
+  @override
+  String get statsVariableExpenses => 'Variable';
+
+  @override
+  String get statsSavings => 'Savings';
+
+  @override
+  String get statsWeeklyPeak => 'Weekly spending rhythm';
+
+  @override
+  String get statsLimitLabel => 'Limit';
+
+  @override
+  String get statsPeak => 'Peak';
+
+  @override
+  String get statsDailySpendLabel => 'spent';
+
+  @override
+  String get statsCategoryChanges => 'Category changes vs previous month';
+
+  @override
+  String statsCompareMonths(String current, String previous) {
+    return '$current vs $previous · Tap a row to set a cap';
+  }
+
+  @override
+  String get statsFilterAll => 'All';
+
+  @override
+  String get statsFilterIncreasing => 'Increasing';
+
+  @override
+  String get statsFilterDecreasing => 'Decreasing';
+
+  @override
+  String statsCapLabel(String amount) {
+    return 'Cap: $amount';
+  }
+
+  @override
   String get savingsTitle => 'Savings Accounts';
 
   @override

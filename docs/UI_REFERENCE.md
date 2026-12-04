@@ -4,6 +4,8 @@
 
 Birincil görsel kaynak, kullanıcının paylaştığı Fino HTML mobil prototipidir. Prototip; telefon çerçevesi içinde 390×844 px iç ekran, tema/plan/sayfa kontrol çubuğu ve etkileşimli ekran örnekleri içerir. Kontrol çubuğu ile telefon kasası uygulamanın parçası değildir.
 
+En güncel referans `v3` olarak adlandırılır. Ana sayfadaki günlük limit kartı ve günlük seri şeridi ile İstatistikler ekranı için v3 kullanılır. Önceki ekranlarda ilk prototip referansı geçerliliğini korur.
+
 ## Eşleşme yaklaşımı
 
 - 390×844 px referans görüntü, Flutter'da mantıksal piksel olarak başlangıç karşılaştırma ölçüsüdür; farklı cihazlarda bu boyut zorla sabitlenmez.
@@ -26,6 +28,13 @@ Birincil görsel kaynak, kullanıcının paylaştığı Fino HTML mobil prototip
 9. AI Koç
 10. Bildirimler
 11. Profil
+
+## V3 kapsamı
+
+- Ana sayfa günlük limit kartının altına haftanın günlerini, limit uyumunu ve serinin durumunu gösteren şerit eklenir. Şeride dokunmak İstatistikler sekmesinin Genel Bakış ekranına gider.
+- İstatistikler Genel Bakış ekranında harcanabilir alan ve hesap dökümü, günlük limit serisi, gider dağılımı, haftalık harcama grafiği ve aylık kategori karşılaştırması bulunur.
+- AI Analiz sekmesinin başlığı ve sekme durumu vardır; içerik sonraki aşamaya kadar boş bırakılır.
+- Bu ekranların sunum verileri prototip verisidir. Supabase bağlantısı kapsam dışıdır.
 
 Prototipteki ücretsiz/premium kontrolü bazı ekranların içerik ve özellik varyantlarını etkileyebilir. Görsel karşılaştırmalarda tema, plan, dil, cihaz ve uygulama durumu sabitlenmelidir.
 

@@ -281,38 +281,44 @@ class SafeToSpendCard extends StatelessWidget {
               ),
             ),
           ),
-          if (expanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 3, 16, 14),
-              child: Column(
-                children: [
-                  _BreakdownLine(
-                    label: l10n.statsMonthlyIncome,
-                    amount: money(income),
-                    color: colors.safe,
-                  ),
-                  _BreakdownLine(
-                    label: l10n.statsCurrentExpenses,
-                    amount: '−${money(expenses)}',
-                  ),
-                  _BreakdownLine(
-                    label: l10n.statsUpcomingFixedBills,
-                    amount: '−${money(upcoming + preview.fixedBills)}',
-                  ),
-                  _BreakdownLine(
-                    label: l10n.statsPlannedSavings,
-                    amount: '−${money(preview.plannedSavings)}',
-                    color: colors.ai,
-                  ),
-                  Divider(color: colors.cardBorder),
-                  _BreakdownLine(
-                    label: l10n.statsNetAvailable,
-                    amount: money(safeToSpend),
-                    bold: true,
-                  ),
-                ],
-              ),
-            ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOutCubic,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 3, 16, 14),
+                    child: Column(
+                      children: [
+                        _BreakdownLine(
+                          label: l10n.statsMonthlyIncome,
+                          amount: money(income),
+                          color: colors.safe,
+                        ),
+                        _BreakdownLine(
+                          label: l10n.statsCurrentExpenses,
+                          amount: '−${money(expenses)}',
+                        ),
+                        _BreakdownLine(
+                          label: l10n.statsUpcomingFixedBills,
+                          amount: '−${money(upcoming + preview.fixedBills)}',
+                        ),
+                        _BreakdownLine(
+                          label: l10n.statsPlannedSavings,
+                          amount: '−${money(preview.plannedSavings)}',
+                          color: colors.ai,
+                        ),
+                        Divider(color: colors.cardBorder),
+                        _BreakdownLine(
+                          label: l10n.statsNetAvailable,
+                          amount: money(safeToSpend),
+                          bold: true,
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );
@@ -517,41 +523,54 @@ class StreakOverviewCard extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        today
-                            ? l10n.homeTodayShort
-                            : _weekdayLabel(l10n, index + 1),
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: context.finoText.labelSmall?.copyWith(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w800,
+                      SizedBox(
+                        width: double.infinity,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            today
+                                ? l10n.homeTodayShort
+                                : _weekdayLabel(l10n, index + 1),
+                            style: context.finoText.labelSmall?.copyWith(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 5),
-                      Icon(
-                        noSpend
-                            ? LucideIcons.sparkles
-                            : withinLimit
-                            ? LucideIcons.check
-                            : over
-                            ? LucideIcons.x
-                            : LucideIcons.minus,
-                        size: 13,
-                        color: noSpend
-                            ? colors.ai
-                            : withinLimit
-                            ? colors.safe
-                            : over
-                            ? colors.danger
-                            : colors.textSecondary,
-                      ),
+                      if (noSpend)
+                        Text(
+                          '0',
+                          style: context.finoText.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.ai,
+                          ),
+                        )
+                      else
+                        Icon(
+                          noSpend
+                              ? LucideIcons.sparkles
+                              : withinLimit
+                              ? LucideIcons.check
+                              : over
+                              ? LucideIcons.x
+                              : LucideIcons.minus,
+                          size: 13,
+                          color: noSpend
+                              ? colors.ai
+                              : withinLimit
+                              ? colors.safe
+                              : over
+                              ? colors.danger
+                              : colors.textSecondary,
+                        ),
                       const SizedBox(height: 3),
                       Text(
                         future
                             ? l10n.statsWaiting
                             : noSpend
-                            ? l10n.statsNoSpend
+                            ? CurrencySymbolScope.of(context)
                             : withinLimit
                             ? today
                                   ? l10n.statsWithinLimit
@@ -628,8 +647,12 @@ class SavingsRateCard extends StatelessWidget {
     final saved = (home.monthlyIncome - fixed - variable)
         .clamp(0, double.infinity)
         .toDouble();
-    final fixedPercent = (fixed / home.monthlyIncome * 100).round();
-    final variablePercent = (variable / home.monthlyIncome * 100).round();
+    final income = home.monthlyIncome <= 0 ? 1 : home.monthlyIncome;
+    final fixedPercent = (fixed / income * 100).round().clamp(0, 100);
+    final variablePercent = (variable / income * 100).round().clamp(
+      0,
+      100 - fixedPercent,
+    );
     final savedPercent = (100 - fixedPercent - variablePercent).clamp(0, 100);
     final locale = Localizations.localeOf(context);
     String money(double amount) => CurrencyFormatter.format(
@@ -638,86 +661,102 @@ class SavingsRateCard extends StatelessWidget {
       symbol: currencySymbol,
     );
     return _StatisticsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.statsSavingsBalance,
-                  style: context.finoText.titleSmall?.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeInOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.statsSavingsBalance,
+                    style: context.finoText.titleSmall?.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              _StatusBadge(
-                label: savedPercent >= 20
-                    ? l10n.statsAboveRule
-                    : l10n.statsBalanced,
-                color: savedPercent >= 20 ? colors.safe : colors.warn,
-                background: savedPercent >= 20 ? colors.safeBg : colors.warnBg,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: FinoRadius.all(FinoRadius.pill),
-            child: SizedBox(
-              height: 13,
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: fixedPercent,
-                    child: ColoredBox(color: colors.ai),
-                  ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    flex: variablePercent,
-                    child: ColoredBox(color: colors.warn),
-                  ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    flex: savedPercent,
-                    child: ColoredBox(color: colors.safe),
-                  ),
-                ],
+                _StatusBadge(
+                  label: savedPercent >= 20
+                      ? l10n.statsAboveRule
+                      : l10n.statsBalanced,
+                  color: savedPercent >= 20 ? colors.safe : colors.warn,
+                  background: savedPercent >= 20
+                      ? colors.safeBg
+                      : colors.warnBg,
+                ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            Text(
+              l10n.statsAllocationHint,
+              style: context.finoText.labelSmall?.copyWith(
+                color: colors.textSecondary,
+                height: 1.3,
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _AllocationLegend(
-                  label: l10n.statsFixedLoad,
-                  percent: fixedPercent,
-                  amount: money(fixed),
-                  color: colors.ai,
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: FinoRadius.all(FinoRadius.pill),
+              child: SizedBox(
+                height: 13,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      flex: fixedPercent,
+                      child: ColoredBox(color: colors.ai),
+                    ),
+                    const SizedBox(width: 2),
+                    Expanded(
+                      flex: variablePercent,
+                      child: ColoredBox(color: colors.warn),
+                    ),
+                    const SizedBox(width: 2),
+                    Expanded(
+                      flex: savedPercent,
+                      child: ColoredBox(color: colors.safe),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: _AllocationLegend(
-                  label: l10n.statsVariableExpenses,
-                  percent: variablePercent,
-                  amount: money(variable),
-                  color: colors.warn,
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _AllocationLegend(
+                    label: l10n.statsFixedLoad,
+                    percent: fixedPercent,
+                    amount: money(fixed),
+                    color: colors.ai,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: _AllocationLegend(
-                  label: l10n.statsSavings,
-                  percent: savedPercent,
-                  amount: money(saved),
-                  color: colors.safe,
+                const SizedBox(width: 5),
+                Expanded(
+                  child: _AllocationLegend(
+                    label: l10n.statsVariableExpenses,
+                    percent: variablePercent,
+                    amount: money(variable),
+                    color: colors.warn,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 5),
+                Expanded(
+                  child: _AllocationLegend(
+                    label: l10n.statsSavings,
+                    percent: savedPercent,
+                    amount: money(saved),
+                    color: colors.safe,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -810,6 +849,29 @@ class WeeklyPeakCard extends StatelessWidget {
       (a, b) => a > b ? a : b,
     );
     final selected = spends[selectedDay] ?? 0;
+    const peakCategories = [
+      'Migros Jet',
+      'Harcamasız',
+      'Kitap & Kırtasiye',
+      'Öğle Yemeği & Kahve',
+      'Kahve Dünyası & Öğle',
+      'Macrocenter & Yemek',
+      'Harcamasız',
+    ];
+    const peakCategoriesEn = [
+      'Migros Jet',
+      'No spend',
+      'Books & Stationery',
+      'Lunch & Coffee',
+      'Coffee & Lunch',
+      'Macrocenter & Dining',
+      'No spend',
+    ];
+    const peakAmounts = [310.0, 0.0, 420.0, 340.0, 345.0, 860.0, 0.0];
+    final peakSpend = spends.whereType<double>().fold<double>(
+      0,
+      (a, b) => a > b ? a : b,
+    );
     final locale = Localizations.localeOf(context);
     String money(double amount) => CurrencyFormatter.format(
       amount,
@@ -855,7 +917,11 @@ class WeeklyPeakCard extends StatelessWidget {
                 final maxHeight = (amount == null || amount == 0)
                     ? 6.0
                     : (amount / maxSpend * 76).clamp(14.0, 76.0);
-                final barColor = amount == null
+                final isPeak =
+                    amount != null && amount == peakSpend && peakSpend > 0;
+                final barColor = isPeak
+                    ? colors.danger
+                    : amount == null
                     ? colors.cardBorder
                     : amount > home.dailyLimit
                     ? colors.danger
@@ -946,7 +1012,7 @@ class WeeklyPeakCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${_weekdayLabel(l10n, selectedDay + 1)}: ${l10n.statsDailySpendLabel}',
+                    '${_weekdayLabel(l10n, selectedDay + 1)} · ${Localizations.localeOf(context).languageCode == 'tr' ? peakCategories[selectedDay] : peakCategoriesEn[selectedDay]}${peakAmounts[selectedDay] == 0 ? '' : ' (${money(peakAmounts[selectedDay])})'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.labelSmall?.copyWith(
@@ -958,7 +1024,9 @@ class WeeklyPeakCard extends StatelessWidget {
                 Text(
                   money(selected),
                   style: context.finoText.labelMedium?.copyWith(
-                    color: selected > home.dailyLimit
+                    color:
+                        selected == peakSpend && peakSpend > 0 ||
+                            selected > home.dailyLimit
                         ? colors.danger
                         : colors.safe,
                     fontWeight: FontWeight.w800,
@@ -1048,6 +1116,7 @@ class CategoryComparisonCard extends StatelessWidget {
                     selected: filter == item.$1,
                     onSelected: (_) => onFilterChanged(item.$1),
                     visualDensity: VisualDensity.compact,
+                    checkmarkColor: colors.safe,
                     labelStyle: context.finoText.labelSmall?.copyWith(
                       fontSize: 10.5,
                       color: filter == item.$1

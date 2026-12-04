@@ -85,6 +85,7 @@
   "statsStreakCompliance": "Son 30 günün {days} gününde günlük {limit} limitinin altında kaldın (%{percent} uyum).",
   "@statsStreakCompliance": { "placeholders": { "days": { "type": "int" }, "limit": { "type": "String" }, "percent": { "type": "int" } } },
   "statsSavingsBalance": "Tasarruf Oranı ve Gider Dengesi",
+  "statsAllocationHint": "Gelirinin sabit gider, değişken harcama ve tasarruf dağılımı.",
   "statsAboveRule": "50/30/20 kuralı üstünde",
   "statsBalanced": "Dengeli Dağılım",
   "statsFixedLoad": "Sabit Yük",

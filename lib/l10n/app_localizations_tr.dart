@@ -255,6 +255,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsSavingsBalance => 'Tasarruf Oranı ve Gider Dengesi';
 
   @override
+  String get statsAllocationHint =>
+      'Gelirinin sabit gider, değişken harcama ve tasarruf dağılımı.';
+
+  @override
   String get statsAboveRule => '50/30/20 kuralı üstünde';
 
   @override

@@ -85,6 +85,7 @@
   "statsStreakCompliance": "You stayed under your daily {limit} limit on {days} days in the last 30 ({percent}% compliance).",
   "@statsStreakCompliance": { "placeholders": { "days": { "type": "int" }, "limit": { "type": "String" }, "percent": { "type": "int" } } },
   "statsSavingsBalance": "Savings rate and spending balance",
+  "statsAllocationHint": "How your income is split across fixed costs, spending, and savings.",
   "statsAboveRule": "Above 50/30/20 rule",
   "statsBalanced": "Balanced allocation",
   "statsFixedLoad": "Fixed",

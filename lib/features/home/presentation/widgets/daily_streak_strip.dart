@@ -150,25 +150,29 @@ class DailyStreakStrip extends StatelessWidget {
                                   ? '!'
                                   : '·',
                               style: context.finoText.labelSmall?.copyWith(
-                                fontSize: 9,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 color: ink,
                               ),
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            isToday
-                                ? l10n.homeTodayShort
-                                : _weekdayLabel(l10n, date.weekday),
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: context.finoText.labelSmall?.copyWith(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              color: isToday
-                                  ? colors.textPrimary
-                                  : colors.textSecondary,
+                          SizedBox(
+                            width: double.infinity,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isToday
+                                    ? l10n.homeTodayShort
+                                    : _weekdayLabel(l10n, date.weekday),
+                                style: context.finoText.labelSmall?.copyWith(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: isToday
+                                      ? colors.textPrimary
+                                      : colors.textSecondary,
+                                ),
+                              ),
                             ),
                           ),
                         ],

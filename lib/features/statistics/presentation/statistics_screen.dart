@@ -23,7 +23,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   _StatisticsTab _tab = _StatisticsTab.overview;
   StatisticsCategoryFilter _categoryFilter = StatisticsCategoryFilter.all;
   bool _calculationExpanded = false;
-  int _selectedDay = 5;
+  int? _selectedDay;
+  final _categoryKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +44,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       backgroundColor: colors.bg,
       body: SafeArea(
         bottom: false,
-        child: Column(
+        child: ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 7, 16, 10),
@@ -108,58 +111,85 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               ),
             ),
             const SizedBox(height: 11),
-            Expanded(
-              child: _tab == _StatisticsTab.ai
-                  ? const SizedBox.expand()
-                  : ListView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                      children: [
-                        const StatisticsWrappedBanner(),
-                        const SizedBox(height: 12),
-                        SafeToSpendCard(
-                          home: home,
-                          preview: preview,
-                          currencySymbol: currencySymbol,
-                          expanded: _calculationExpanded,
-                          onToggle: () => setState(
-                            () => _calculationExpanded = !_calculationExpanded,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        StreakOverviewCard(home: home),
-                        const SizedBox(height: 12),
-                        SavingsRateCard(
-                          home: home,
-                          preview: preview,
-                          currencySymbol: currencySymbol,
-                        ),
-                        const SizedBox(height: 12),
-                        WeeklyPeakCard(
-                          home: home,
-                          currencySymbol: currencySymbol,
-                          selectedDay: _selectedDay,
-                          onSelectDay: (index) =>
-                              setState(() => _selectedDay = index),
-                        ),
-                        const SizedBox(height: 12),
-                        CategoryComparisonCard(
-                          preview: preview,
-                          currencySymbol: currencySymbol,
-                          currentMonth: monthLabel,
-                          previousMonth: previousMonth,
-                          filter: _categoryFilter,
-                          onFilterChanged: (filter) =>
-                              setState(() => _categoryFilter = filter),
-                        ),
-                      ],
+            if (_tab == _StatisticsTab.overview) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    const StatisticsWrappedBanner(),
+                    const SizedBox(height: 12),
+                    SafeToSpendCard(
+                      home: home,
+                      preview: preview,
+                      currencySymbol: currencySymbol,
+                      expanded: _calculationExpanded,
+                      onToggle: () => setState(
+                        () => _calculationExpanded = !_calculationExpanded,
+                      ),
                     ),
-            ),
+                    const SizedBox(height: 12),
+                    StreakOverviewCard(home: home),
+                    const SizedBox(height: 12),
+                    SavingsRateCard(
+                      home: home,
+                      preview: preview,
+                      currencySymbol: currencySymbol,
+                    ),
+                    const SizedBox(height: 12),
+                    WeeklyPeakCard(
+                      home: home,
+                      currencySymbol: currencySymbol,
+                      selectedDay:
+                          _selectedDay ??
+                          _highestSpendingDay(home.weeklySpending),
+                      onSelectDay: (index) =>
+                          setState(() => _selectedDay = index),
+                    ),
+                    const SizedBox(height: 12),
+                    CategoryComparisonCard(
+                      key: _categoryKey,
+                      preview: preview,
+                      currencySymbol: currencySymbol,
+                      currentMonth: monthLabel,
+                      previousMonth: previousMonth,
+                      filter: _categoryFilter,
+                      onFilterChanged: (filter) {
+                        setState(() => _categoryFilter = filter);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final cardContext = _categoryKey.currentContext;
+                          if (cardContext != null) {
+                            Scrollable.ensureVisible(
+                              cardContext,
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                              alignment: 1,
+                            );
+                          }
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+int _highestSpendingDay(List<double?> spending) {
+  var peakIndex = 0;
+  var peakAmount = 0.0;
+  for (var index = 0; index < spending.length; index++) {
+    final amount = spending[index] ?? 0;
+    if (amount > peakAmount) {
+      peakAmount = amount;
+      peakIndex = index;
+    }
+  }
+  return peakIndex;
 }
 
 class _StatisticsTabs extends StatelessWidget {

@@ -530,6 +530,12 @@ abstract class AppLocalizations {
   /// **'Savings rate and spending balance'**
   String get statsSavingsBalance;
 
+  /// No description provided for @statsAllocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How your income is split across fixed costs, spending, and savings.'**
+  String get statsAllocationHint;
+
   /// No description provided for @statsAboveRule.
   ///
   /// In en, this message translates to:

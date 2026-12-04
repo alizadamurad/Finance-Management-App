@@ -255,6 +255,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsSavingsBalance => 'Savings rate and spending balance';
 
   @override
+  String get statsAllocationHint =>
+      'How your income is split across fixed costs, spending, and savings.';
+
+  @override
   String get statsAboveRule => 'Above 50/30/20 rule';
 
   @override

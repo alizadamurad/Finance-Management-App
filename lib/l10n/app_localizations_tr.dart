@@ -30,6 +30,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeNotifications => 'Bildirimler';
 
   @override
+  String get notificationsMarkAllRead => 'Tümünü Oku';
+
+  @override
+  String get notificationsTestTitle => 'Limit Uyarısı Test Et';
+
+  @override
+  String get notificationsTestBody => 'Anlık bildirim banner\'ını önizle';
+
+  @override
+  String get notificationsFilterAll => 'Tümü';
+
+  @override
+  String get notificationsFilterLimit => 'Limit';
+
+  @override
+  String get notificationsFilterSubscription => 'Abonelik';
+
+  @override
+  String get notificationsFilterApp => 'Uygulama';
+
+  @override
+  String get notificationsEmpty => 'Bu kategoride bildirim bulunmuyor.';
+
+  @override
+  String get notificationsLimitTitle => 'Günlük harcama limitine ulaşıldı';
+
+  @override
+  String get notificationsLimitBody => 'Harcaman günlük limitini aştı.';
+
+  @override
+  String get notificationsSubscriptionTitle => 'Abonelik yenilemesi yaklaşıyor';
+
+  @override
+  String get notificationsSubscriptionBody =>
+      'Yaklaşan düzenli ödemenizi kontrol edin.';
+
+  @override
+  String get notificationsAppTitle => 'Fino\'ya hoş geldin';
+
+  @override
+  String get notificationsAppBody => 'Kişisel finans özetin hazır.';
+
+  @override
+  String get notificationsJustNow => 'Şimdi';
+
+  @override
+  String get notificationsYesterday => 'Dün';
+
+  @override
+  String get notificationsReadAllToast => 'Tüm bildirimler okundu işaretlendi';
+
+  @override
   String get homeDailyLimitTitle => 'Günlük Harcama Limiti';
 
   @override

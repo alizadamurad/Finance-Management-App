@@ -2,6 +2,7 @@ import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/finance/presentation/sheets/transaction_detail_sheet.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/notifications/presentation/notifications_screen.dart';
 import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
 import 'package:finmanage/features/home/presentation/widgets/daily_limit_card.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_header.dart';
@@ -21,10 +22,12 @@ class HomeScreen extends ConsumerWidget {
     super.key,
     required this.onManageSubscriptionsTap,
     required this.onStatisticsTap,
+    required this.onTransactionsTap,
   });
 
   final VoidCallback onManageSubscriptionsTap;
   final VoidCallback onStatisticsTap;
+  final VoidCallback onTransactionsTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,7 +75,11 @@ class HomeScreen extends ConsumerWidget {
                 data: data,
                 onProTap: showPreviewOnlyMessage,
                 onAiCoachTap: showPreviewOnlyMessage,
-                onNotificationsTap: showPreviewOnlyMessage,
+                onNotificationsTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NotificationsScreen(),
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
               DailyLimitCard(
@@ -116,7 +123,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               RecentTransactionsSection(
                 data: data,
-                onSeeAllTap: showPreviewOnlyMessage,
+                onSeeAllTap: onTransactionsTap,
                 onTransactionTap: (transaction) => showTransactionDetailSheet(
                   context,
                   ref,

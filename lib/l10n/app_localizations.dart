@@ -134,6 +134,108 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get homeNotifications;
 
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All as Read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Limit Alert'**
+  String get notificationsTestTitle;
+
+  /// No description provided for @notificationsTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the push notification banner'**
+  String get notificationsTestBody;
+
+  /// No description provided for @notificationsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notificationsFilterAll;
+
+  /// No description provided for @notificationsFilterLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get notificationsFilterLimit;
+
+  /// No description provided for @notificationsFilterSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get notificationsFilterSubscription;
+
+  /// No description provided for @notificationsFilterApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get notificationsFilterApp;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications in this category.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spending limit reached'**
+  String get notificationsLimitTitle;
+
+  /// No description provided for @notificationsLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spending has exceeded today\'s limit.'**
+  String get notificationsLimitBody;
+
+  /// No description provided for @notificationsSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription renewal coming up'**
+  String get notificationsSubscriptionTitle;
+
+  /// No description provided for @notificationsSubscriptionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your upcoming recurring payment.'**
+  String get notificationsSubscriptionBody;
+
+  /// No description provided for @notificationsAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Fino'**
+  String get notificationsAppTitle;
+
+  /// No description provided for @notificationsAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal finance overview is ready.'**
+  String get notificationsAppBody;
+
+  /// No description provided for @notificationsJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get notificationsJustNow;
+
+  /// No description provided for @notificationsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get notificationsYesterday;
+
+  /// No description provided for @notificationsReadAllToast.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read'**
+  String get notificationsReadAllToast;
+
   /// No description provided for @homeDailyLimitTitle.
   ///
   /// In en, this message translates to:

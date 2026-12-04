@@ -850,22 +850,13 @@ class WeeklyPeakCard extends StatelessWidget {
     );
     final selected = spends[selectedDay] ?? 0;
     const peakCategories = [
-      'Migros Jet',
-      'Harcamasız',
-      'Kitap & Kırtasiye',
-      'Öğle Yemeği & Kahve',
-      'Kahve Dünyası & Öğle',
-      'Macrocenter & Yemek',
-      'Harcamasız',
-    ];
-    const peakCategoriesEn = [
-      'Migros Jet',
-      'No spend',
-      'Books & Stationery',
-      'Lunch & Coffee',
-      'Coffee & Lunch',
-      'Macrocenter & Dining',
-      'No spend',
+      TransactionCategory.market,
+      TransactionCategory.other,
+      TransactionCategory.shopping,
+      TransactionCategory.dining,
+      TransactionCategory.dining,
+      TransactionCategory.dining,
+      TransactionCategory.other,
     ];
     const peakAmounts = [310.0, 0.0, 420.0, 340.0, 345.0, 860.0, 0.0];
     final peakSpend = spends.whereType<double>().fold<double>(
@@ -1012,7 +1003,7 @@ class WeeklyPeakCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${_weekdayLabel(l10n, selectedDay + 1)} · ${Localizations.localeOf(context).languageCode == 'tr' ? peakCategories[selectedDay] : peakCategoriesEn[selectedDay]}${peakAmounts[selectedDay] == 0 ? '' : ' (${money(peakAmounts[selectedDay])})'}',
+                    '${_weekdayLabel(l10n, selectedDay + 1)} · ${transactionCategoryLabel(l10n, peakCategories[selectedDay])}${peakAmounts[selectedDay] == 0 ? '' : ' (${money(peakAmounts[selectedDay])})'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.labelSmall?.copyWith(
@@ -1151,7 +1142,7 @@ class CategoryComparisonCard extends StatelessWidget {
   }
 }
 
-class _CategoryComparisonRow extends StatelessWidget {
+class _CategoryComparisonRow extends StatefulWidget {
   const _CategoryComparisonRow({
     required this.item,
     required this.maxAmount,
@@ -1166,71 +1157,176 @@ class _CategoryComparisonRow extends StatelessWidget {
   final String Function(double) money;
 
   @override
+  State<_CategoryComparisonRow> createState() => _CategoryComparisonRowState();
+}
+
+class _CategoryComparisonRowState extends State<_CategoryComparisonRow> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
+    final item = widget.item;
+    final money = widget.money;
+    final currentMonth = widget.currentMonth;
+    final previousMonth = widget.previousMonth;
+    final maxAmount = widget.maxAmount;
     final up = item.change > 0;
     final categoryColor = _categoryColor(item.category);
-    return Column(
-      children: [
-        Row(
+    return InkWell(
+      onTap: () => setState(() => _expanded = !_expanded),
+      borderRadius: FinoRadius.all(10),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: colors.subtleBg.withValues(alpha: 0.55),
+          borderRadius: FinoRadius.all(10),
+          border: Border.all(color: colors.cardBorder.withValues(alpha: 0.7)),
+        ),
+        child: Column(
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: categoryColor.withValues(alpha: 0.12),
-                borderRadius: FinoRadius.all(10),
-              ),
-              child: Icon(item.category.icon, size: 14, color: categoryColor),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    transactionCategoryLabel(l10n, item.category),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.finoText.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+            Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: categoryColor.withValues(alpha: 0.12),
+                    borderRadius: FinoRadius.all(10),
                   ),
-                  Text(
-                    '$previousMonth: ${money(item.previousAmount)}  →  $currentMonth: ${money(item.currentAmount)}${item.limit == null ? '' : '  ·  ${l10n.statsCapLabel(money(item.limit!))}'}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.finoText.labelSmall?.copyWith(
-                      fontSize: 9.5,
-                      color: colors.textSecondary,
-                    ),
+                  child: Icon(
+                    item.category.icon,
+                    size: 14,
+                    color: categoryColor,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        transactionCategoryLabel(l10n, item.category),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.finoText.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '$previousMonth: ${money(item.previousAmount)}  →  $currentMonth: ${money(item.currentAmount)}${item.limit == null ? '' : '  ·  ${l10n.statsCapLabel(money(item.limit!))}'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.finoText.labelSmall?.copyWith(
+                          fontSize: 9.5,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _StatusBadge(
+                  label:
+                      '${up ? '+' : ''}${item.changePercent.round()}% (${money(item.change)})',
+                  color: up ? colors.danger : colors.safe,
+                  background: up ? colors.dangerBg : colors.safeBg,
+                ),
+                const SizedBox(width: 5),
+                AnimatedRotation(
+                  turns: _expanded ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    LucideIcons.chevronRight,
+                    size: 15,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            _StatusBadge(
-              label:
-                  '${up ? '+' : ''}${item.changePercent.round()}% (${money(item.change)})',
+            const SizedBox(height: 6),
+            _ComparisonBar(
+              value: item.currentAmount / maxAmount,
               color: up ? colors.danger : colors.safe,
-              background: up ? colors.dangerBg : colors.safeBg,
+              height: 5,
+            ),
+            const SizedBox(height: 3),
+            _ComparisonBar(
+              value: item.previousAmount / maxAmount,
+              color: colors.textSecondary.withValues(alpha: 0.45),
+              height: 3,
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeInOutCubic,
+              alignment: Alignment.topCenter,
+              child: _expanded
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 9),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _MonthAmount(
+                              label: previousMonth,
+                              amount: money(item.previousAmount),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _MonthAmount(
+                              label: currentMonth,
+                              amount: money(item.currentAmount),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        _ComparisonBar(
-          value: item.currentAmount / maxAmount,
-          color: up ? colors.danger : colors.safe,
-          height: 5,
-        ),
-        const SizedBox(height: 3),
-        _ComparisonBar(
-          value: item.previousAmount / maxAmount,
-          color: colors.textSecondary.withValues(alpha: 0.45),
-          height: 3,
-        ),
-      ],
+      ),
+    );
+  }
+}
+
+class _MonthAmount extends StatelessWidget {
+  const _MonthAmount({required this.label, required this.amount});
+  final String label;
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.finoColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      decoration: BoxDecoration(
+        color: colors.subtleBg,
+        borderRadius: FinoRadius.all(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.finoText.labelSmall?.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            amount,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.finoText.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

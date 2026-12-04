@@ -30,6 +30,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNotifications => 'Notifications';
 
   @override
+  String get notificationsMarkAllRead => 'Mark All as Read';
+
+  @override
+  String get notificationsTestTitle => 'Test Limit Alert';
+
+  @override
+  String get notificationsTestBody => 'Preview the push notification banner';
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterLimit => 'Limit';
+
+  @override
+  String get notificationsFilterSubscription => 'Subscription';
+
+  @override
+  String get notificationsFilterApp => 'App';
+
+  @override
+  String get notificationsEmpty => 'No notifications in this category.';
+
+  @override
+  String get notificationsLimitTitle => 'Daily spending limit reached';
+
+  @override
+  String get notificationsLimitBody =>
+      'Your spending has exceeded today\'s limit.';
+
+  @override
+  String get notificationsSubscriptionTitle => 'Subscription renewal coming up';
+
+  @override
+  String get notificationsSubscriptionBody =>
+      'Review your upcoming recurring payment.';
+
+  @override
+  String get notificationsAppTitle => 'Welcome to Fino';
+
+  @override
+  String get notificationsAppBody => 'Your personal finance overview is ready.';
+
+  @override
+  String get notificationsJustNow => 'Now';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
+  String get notificationsReadAllToast => 'All notifications marked as read';
+
+  @override
   String get homeDailyLimitTitle => 'Daily Spending Limit';
 
   @override

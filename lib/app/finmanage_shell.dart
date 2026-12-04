@@ -28,6 +28,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
       HomeScreen(
         onManageSubscriptionsTap: _openSubscriptions,
         onStatisticsTap: () => _selectTab(2),
+        onTransactionsTap: () => _selectTab(1),
       ),
       TransactionsScreen(
         subscriptionsNavigationRequest: _subscriptionsNavigationRequest,

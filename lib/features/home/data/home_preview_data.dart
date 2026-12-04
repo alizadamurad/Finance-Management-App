@@ -35,7 +35,7 @@ class HomePreviewData {
     salaryDay: 1,
     salaryAutoRepeat: true,
     totalSavings: 807500,
-    unreadNotificationCount: 2,
+    unreadNotificationCount: 1,
     savingsGoals: [
       SavingsGoalPreview(
         id: 'g1',
@@ -254,6 +254,7 @@ class HomePreviewData {
     int? dailyStreakBeforeToday,
     int? bestDailyStreak,
     double? totalSavings,
+    int? unreadNotificationCount,
     List<SavingsGoalPreview>? savingsGoals,
     List<TransactionPreview>? transactions,
   }) => HomePreviewData(
@@ -271,7 +272,8 @@ class HomePreviewData {
         dailyStreakBeforeToday ?? this.dailyStreakBeforeToday,
     bestDailyStreak: bestDailyStreak ?? this.bestDailyStreak,
     totalSavings: totalSavings ?? this.totalSavings,
-    unreadNotificationCount: unreadNotificationCount,
+    unreadNotificationCount:
+        unreadNotificationCount ?? this.unreadNotificationCount,
     savingsGoals: savingsGoals ?? this.savingsGoals,
     transactions: transactions ?? this.transactions,
   );

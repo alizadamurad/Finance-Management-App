@@ -13,6 +13,10 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   @override
   HomePreviewData build() => HomePreviewData.prototype;
 
+  void setUnreadNotificationCount(int count) {
+    state = state.copyWith(unreadNotificationCount: count < 0 ? 0 : count);
+  }
+
   void updateDailyLimit(double dailyLimit) {
     state = state.copyWith(dailyLimit: dailyLimit);
   }

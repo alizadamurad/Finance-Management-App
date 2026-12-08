@@ -997,4 +997,344 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNoActiveSubscriptions => 'No active subscriptions';
+
+  @override
+  String get statsPeriodCurrent => 'This month';
+
+  @override
+  String get statsPeriodHistory => 'History';
+
+  @override
+  String get statsHistoryTitle => 'Past reports';
+
+  @override
+  String get statsHistorySelect => 'Select a month to open its full report.';
+
+  @override
+  String get statsHistoryFreeRule =>
+      'The previous month is free. Older reports are included with Premium.';
+
+  @override
+  String get statsHistoryAiRule =>
+      'Past AI reports are available with Premium.';
+
+  @override
+  String get statsHistoryOpen => 'View report';
+
+  @override
+  String get statsHistoryLocked => 'Available with Premium';
+
+  @override
+  String get statsHistoryViewing => 'Viewing a past report';
+
+  @override
+  String get statsHistoryChange => 'Change month';
+
+  @override
+  String get statsHistoryNet => 'Net balance';
+
+  @override
+  String get statsHistoryWeekly => 'Weekly spending';
+
+  @override
+  String get statsHistorySample => 'Sample archive';
+
+  @override
+  String get statsPremiumBrand => 'Fino Premium';
+
+  @override
+  String get statsPremiumExplore => 'Explore Premium';
+
+  @override
+  String get statsPremiumTry => 'Try Premium mode in the demo';
+
+  @override
+  String get statsPremiumEnd => 'Return to free demo mode';
+
+  @override
+  String get statsPremiumDemo =>
+      'Demo access for this session. No payment is taken.';
+
+  @override
+  String get statsPremiumAiBody =>
+      'Open the full AI report with comparisons, subscription reviews, and suggestions based on spending records.';
+
+  @override
+  String get statsAiBrand => 'Fino AI Analysis';
+
+  @override
+  String get statsAiSample => 'Sample analysis';
+
+  @override
+  String get statsAiSamplePreview => 'Sample preview';
+
+  @override
+  String get statsAiPreviewTitle => 'Understand where your money goes.';
+
+  @override
+  String get statsAiPreviewBody =>
+      'Understand your spending habits and see what you could try next.';
+
+  @override
+  String get statsAiSampleComparison => 'Sample comparison';
+
+  @override
+  String get statsAiPreviewGroceries => 'Groceries versus similar budgets';
+
+  @override
+  String get statsAiSampleGroup => 'Sample group average';
+
+  @override
+  String get statsAiSampleResult => 'Sample analysis result';
+
+  @override
+  String get statsAiPremiumLocked => 'AI Analysis is included with Premium';
+
+  @override
+  String get statsAiPremiumUnlock =>
+      'Unlock comparisons and suggestions based on your spending.';
+
+  @override
+  String get statsAiSubscriptionPreview => 'Subscription insights';
+
+  @override
+  String get statsAiSubscriptionPreviewBody =>
+      'Review subscriptions based on how often you use them.';
+
+  @override
+  String get statsAiHabitPreview => 'Spending habits';
+
+  @override
+  String get statsAiHabitPreviewBody =>
+      'Spot recurring patterns that affect your budget.';
+
+  @override
+  String get statsAiHeroDining => 'Dining takes a bigger share of your budget.';
+
+  @override
+  String get statsAiHeroMarket =>
+      'Groceries take a bigger share of your budget.';
+
+  @override
+  String get statsAiHeroGeneric => 'Make sense of what drives your budget.';
+
+  @override
+  String get statsAiHeroBody =>
+      'Compare your spending share with an illustrative peer group and review subscriptions based on use.';
+
+  @override
+  String get statsAiCrossMarket => 'Sample cross-market comparison';
+
+  @override
+  String get statsAiCompareTitle => 'How do you compare with similar budgets?';
+
+  @override
+  String get statsAiDining => 'Dining out';
+
+  @override
+  String get statsAiIncomeShare => 'Share of your income';
+
+  @override
+  String get statsAiDemoAverage => 'Sample average';
+
+  @override
+  String get statsAiYourShare => 'Your share';
+
+  @override
+  String statsAiBand(String low, String high) {
+    return 'Sample band $low–$high';
+  }
+
+  @override
+  String get statsAiNoIncome =>
+      'An income record is needed for this comparison.';
+
+  @override
+  String statsAiBenchmarkHigher(String points) {
+    return 'Your share is $points percentage points above the sample average.';
+  }
+
+  @override
+  String statsAiBenchmarkLower(String points) {
+    return 'Your share is $points percentage points below the sample average.';
+  }
+
+  @override
+  String get statsAiBenchmarkEqual => 'Your share matches the sample average.';
+
+  @override
+  String get statsAiAdviceTitle => 'Fino suggests';
+
+  @override
+  String get statsAiAdviceNoIncome =>
+      'Once you add income, you can compare each category as a share of your budget.';
+
+  @override
+  String get statsAiAdviceMarket =>
+      'Separate stock-up trips first. If one large basket drove the higher share, compare next month before changing your regular shop.';
+
+  @override
+  String get statsAiAdviceDining =>
+      'Try swapping one of the more expensive restaurant visits for a meal at home. Set special occasions aside and compare the next matching period.';
+
+  @override
+  String get statsAiAdviceBelow =>
+      'Check for missing entries, then judge the lower share against your own budget.';
+
+  @override
+  String get statsAiAdviceInBand =>
+      'Your share is within the sample band. Compare similar purchases before changing a routine.';
+
+  @override
+  String get statsAiBenchmarkDetails => 'What is this comparison based on?';
+
+  @override
+  String statsAiBenchmarkMethod(String date) {
+    return 'Category spending through $date is divided by monthly income. The comparison range and average are synthetic.';
+  }
+
+  @override
+  String get statsAiSubscriptionLabel => 'Subscription review';
+
+  @override
+  String get statsAiSubscriptionTitle => 'Is it worth the renewal?';
+
+  @override
+  String get statsAiSubscriptionPick => 'Subscription to review';
+
+  @override
+  String statsAiSubscriptionUsage(String name) {
+    return 'How often did you use $name during this report period?';
+  }
+
+  @override
+  String get statsAiUsageUnknown => 'Not sure';
+
+  @override
+  String get statsAiUsageOften => 'Regularly';
+
+  @override
+  String get statsAiUsageNever => 'Never';
+
+  @override
+  String get statsAiSubscriptionNone =>
+      'There are no active subscriptions to review.';
+
+  @override
+  String get statsAiSubscriptionInitial => 'Initial review';
+
+  @override
+  String get statsAiSubscriptionPlans => 'Compare plans';
+
+  @override
+  String get statsAiSubscriptionRenewal => 'Review before renewal';
+
+  @override
+  String statsAiSubscriptionShare(String share) {
+    return 'This membership accounts for approximately $share of your active subscription costs. Pick how often you used it to get a more relevant suggestion.';
+  }
+
+  @override
+  String get statsAiSubscriptionRegular =>
+      'Compare your plan with a cheaper option that covers the features you use.';
+
+  @override
+  String statsAiSubscriptionUnused(String amount) {
+    return 'Check renewal and cancellation terms. Keeping this membership for another year at the same rate would cost about $amount.';
+  }
+
+  @override
+  String get statsAiHabitLabel => 'Habit signal';
+
+  @override
+  String get statsAiHabitTitle => 'Weekend spending concentration';
+
+  @override
+  String statsAiHabitSummary(String share, String days) {
+    return 'Weekends account for $share of spending excluding bills, based on purchases across $days weekend days.';
+  }
+
+  @override
+  String get statsAiHabitEvidence => 'See example transactions';
+
+  @override
+  String get statsAiHabitTry => 'One weekend experiment';
+
+  @override
+  String get statsAiHabitAction =>
+      'Before next weekend, plan shopping and outings separately. Note whether your largest purchase was planned in advance.';
+
+  @override
+  String get statsAiContext => 'Spending context';
+
+  @override
+  String get statsAiLargeTitle => 'Did one purchase shape the month?';
+
+  @override
+  String statsAiLargeSummary(String title, String share) {
+    return '$title represents $share of spending excluding bills.';
+  }
+
+  @override
+  String get statsAiRecorded => 'Recorded expenses';
+
+  @override
+  String get statsAiWithoutPurchase => 'Without this purchase';
+
+  @override
+  String get statsAiNextReport => 'For your next report';
+
+  @override
+  String get statsAiLargeAdvice =>
+      'If this was a one-off, add a note so you can account for it when comparing usual spending.';
+
+  @override
+  String get statsAiAsk => 'Ask Fino';
+
+  @override
+  String get statsAiAskTitle => 'Look a little closer';
+
+  @override
+  String get statsAiAskBody =>
+      'Choose a question. The answer reflects the report and your subscription usage choice.';
+
+  @override
+  String get statsAiQuestionSmall => 'Are small purchases adding up?';
+
+  @override
+  String get statsAiQuestionRoutine => 'Should I budget for this next month?';
+
+  @override
+  String get statsAiQuestionPriority => 'What should I try first?';
+
+  @override
+  String statsAiAnswerSmall(String total, String count, String average) {
+    return 'Coffee came to $total across $count purchases. If you replace one typical purchase, the $average average gives you a starting point.';
+  }
+
+  @override
+  String get statsAiAnswerSmallMissing =>
+      'There aren’t enough coffee records to identify a pattern. Log similar purchases under the same category.';
+
+  @override
+  String statsAiAnswerRoutine(String title, String amount) {
+    return '$title alone accounts for $amount. Plan for it next month if it recurs. If it was a one-off, compare your usual spending excluding this purchase.';
+  }
+
+  @override
+  String get statsAiAnswerRoutineMissing =>
+      'No single purchase stands out. Separate recurring bills, then compare flexible spending across completed months.';
+
+  @override
+  String statsAiAnswerPriority(String name) {
+    return 'Start by reviewing the renewal of $name. You indicated you haven’t used it during the report period.';
+  }
+
+  @override
+  String get statsAiAnswerPriorityDefault =>
+      'Pick one recurring expense and note how often you use it before the next renewal.';
+
+  @override
+  String get statsAiDataNote =>
+      'Sample comparisons and suggestions based on the report’s records.';
 }

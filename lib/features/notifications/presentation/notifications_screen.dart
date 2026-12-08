@@ -42,13 +42,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     super.didChangeDependencies();
     if (_initialized) return;
     final l10n = AppLocalizations.of(context);
+    final unreadCount = ref.read(homePreviewProvider).unreadNotificationCount;
     _items = [
       _NotificationItem(
         _NotificationType.subscription,
         l10n.notificationsSubscriptionTitle,
         l10n.notificationsSubscriptionBody,
         l10n.notificationsYesterday,
-        false,
+        unreadCount == 0,
       ),
       _NotificationItem(
         _NotificationType.app,

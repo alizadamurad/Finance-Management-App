@@ -27,7 +27,6 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
     final pages = [
       HomeScreen(
         onManageSubscriptionsTap: _openSubscriptions,
-        onStatisticsTap: () => _selectTab(2),
         onTransactionsTap: () => _selectTab(1),
       ),
       TransactionsScreen(

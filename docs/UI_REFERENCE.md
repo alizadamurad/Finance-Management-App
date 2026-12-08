@@ -4,7 +4,7 @@
 
 Birincil görsel kaynak, kullanıcının paylaştığı Fino HTML mobil prototipidir. Prototip; telefon çerçevesi içinde 390×844 px iç ekran, tema/plan/sayfa kontrol çubuğu ve etkileşimli ekran örnekleri içerir. Kontrol çubuğu ile telefon kasası uygulamanın parçası değildir.
 
-En güncel referans `v3` olarak adlandırılır. Ana sayfadaki günlük limit kartı ve günlük seri şeridi ile İstatistikler ekranı için v3 kullanılır. Önceki ekranlarda ilk prototip referansı geçerliliğini korur.
+İstatistikler Genel Bakış kartları için v3, dönem seçimi ve AI Analiz için `Fino - AI Analiz v5.html` referans alınır.
 
 ## Eşleşme yaklaşımı
 
@@ -31,10 +31,13 @@ En güncel referans `v3` olarak adlandırılır. Ana sayfadaki günlük limit ka
 
 ## V3 kapsamı
 
-- Ana sayfa günlük limit kartının altına haftanın günlerini, limit uyumunu ve serinin durumunu gösteren şerit eklenir. Şeride dokunmak İstatistikler sekmesinin Genel Bakış ekranına gider.
 - İstatistikler Genel Bakış ekranında harcanabilir alan ve hesap dökümü, günlük limit serisi, gider dağılımı, haftalık harcama grafiği ve aylık kategori karşılaştırması bulunur.
-- AI Analiz sekmesinin başlığı ve sekme durumu vardır; içerik sonraki aşamaya kadar boş bırakılır.
-- Bu ekranların sunum verileri prototip verisidir. Supabase bağlantısı kapsam dışıdır.
+
+## İstatistiklerde dönem seçimi ve AI Analiz
+
+- Bu ay ve Geçmiş sekmeleri iki rapor türünde de bulunur. Geçmiş ay ekranının üstünde dönem ve ay değiştirme aksiyonu gösterilir.
+- Ücretsiz Genel Bakış bir önceki ayı açar. Ücretsiz AI Analiz, sabit örnek değerlerle cam efektli bir önizleme sunar. Premium demo modu güncel AI Analiz ve tüm örnek geçmiş raporları açar.
+- AI Analiz mevcut örnek işlemleri ve abonelikleri yorumlar. Karşılaştırma bantları ve arşiv verileri örnektir. Premium demo erişimi oturumluk Riverpod durumudur.
 
 Prototipteki ücretsiz/premium kontrolü bazı ekranların içerik ve özellik varyantlarını etkileyebilir. Görsel karşılaştırmalarda tema, plan, dil, cihaz ve uygulama durumu sabitlenmelidir.
 

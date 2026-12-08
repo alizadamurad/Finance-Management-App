@@ -21,12 +21,10 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({
     super.key,
     required this.onManageSubscriptionsTap,
-    required this.onStatisticsTap,
     required this.onTransactionsTap,
   });
 
   final VoidCallback onManageSubscriptionsTap;
-  final VoidCallback onStatisticsTap;
   final VoidCallback onTransactionsTap;
 
   @override
@@ -85,7 +83,6 @@ class HomeScreen extends ConsumerWidget {
               DailyLimitCard(
                 data: data,
                 onAdjustTap: () => showDailyLimitSheet(context, ref),
-                onStatisticsTap: onStatisticsTap,
               ),
               const SizedBox(height: 14),
               MonthlySummaryStrip(data: currentData),

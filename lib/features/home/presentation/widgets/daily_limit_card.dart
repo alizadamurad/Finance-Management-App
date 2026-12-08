@@ -5,7 +5,6 @@ import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_card.dart';
-import 'package:finmanage/features/home/presentation/widgets/daily_streak_strip.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,12 +14,10 @@ class DailyLimitCard extends StatelessWidget {
     super.key,
     required this.data,
     required this.onAdjustTap,
-    required this.onStatisticsTap,
   });
 
   final HomePreviewData data;
   final VoidCallback onAdjustTap;
-  final VoidCallback onStatisticsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -221,8 +218,6 @@ class DailyLimitCard extends StatelessWidget {
               ],
             ),
           ),
-          Divider(height: 1, thickness: 1, color: colors.cardBorder),
-          DailyStreakStrip(data: data, onTap: onStatisticsTap),
         ],
       ),
     );

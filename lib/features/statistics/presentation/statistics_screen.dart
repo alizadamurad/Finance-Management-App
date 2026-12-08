@@ -3,7 +3,13 @@ import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/statistics/data/statistics_preview_data.dart';
+import 'package:finmanage/features/statistics/data/statistics_report_data.dart';
+import 'package:finmanage/features/statistics/presentation/widgets/ai_analysis_preview.dart';
+import 'package:finmanage/features/statistics/presentation/widgets/ai_analysis_report.dart';
+import 'package:finmanage/features/statistics/presentation/widgets/statistics_history.dart';
 import 'package:finmanage/features/statistics/presentation/widgets/statistics_overview_widgets.dart';
+import 'package:finmanage/features/statistics/providers/statistics_access_provider.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +30,45 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   StatisticsCategoryFilter _categoryFilter = StatisticsCategoryFilter.all;
   bool _calculationExpanded = false;
   int? _selectedDay;
+  bool _history = false;
+  DateTime? _archiveMonth;
+  final _scrollController = ScrollController();
   final _categoryKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
+
+  void _selectPeriod(bool history) {
+    if (_history == history && _archiveMonth == null) return;
+    setState(() {
+      _history = history;
+      _archiveMonth = null;
+    });
+    _scrollToTop();
+  }
+
+  bool _canOpenArchive(bool premium, int index) =>
+      premium || (_tab == _StatisticsTab.overview && index == 0);
+
+  Future<void> _openPremium({DateTime? month}) async {
+    final locale = Localizations.localeOf(context).toString();
+    final confirmed = await showStatisticsPremiumSheet(
+      context,
+      ai: _tab == _StatisticsTab.ai,
+      monthLabel: month == null ? null : DateFormat.yMMMM(locale).format(month),
+    );
+    if (!mounted || confirmed != true) return;
+    ref.read(statisticsPremiumDemoProvider.notifier).setEnabled(true);
+    if (month != null) setState(() => _archiveMonth = month);
+    _scrollToTop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +78,24 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final preview = StatisticsPreviewData.prototype;
     final currencySymbol = CurrencySymbolScope.of(context);
     final locale = Localizations.localeOf(context);
+    final premium = ref.watch(statisticsPremiumDemoProvider);
+    final isAi = _tab == _StatisticsTab.ai;
+    final history = _history
+        ? StatisticsReportData.history(home.referenceDate)
+        : const <StatisticsReportData>[];
+    final archive = history.indexed
+        .where(
+          (item) =>
+              item.$2.month == _archiveMonth &&
+              _canOpenArchive(premium, item.$1),
+        )
+        .map((item) => item.$2)
+        .firstOrNull;
     final monthLabel = DateFormat.yMMMM(locale.toString())
         .format(home.referenceDate);
+    final archiveMonthLabel = archive == null
+        ? null
+        : DateFormat.yMMMM(locale.toString()).format(archive.month);
     final previousMonth = DateFormat.yMMMM(
       locale.toString(),
     ).format(DateTime(home.referenceDate.year, home.referenceDate.month - 1));
@@ -45,6 +105,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          controller: _scrollController,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 24),
           children: [
@@ -66,7 +127,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          l10n.statsSubtitle(monthLabel),
+                          l10n.statsSubtitle(archiveMonthLabel ?? monthLabel),
                           style: context.finoText.labelSmall?.copyWith(
                             color: colors.textSecondary,
                             fontWeight: FontWeight.w600,
@@ -107,11 +168,41 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: _StatisticsTabs(
                 selected: _tab,
-                onChanged: (tab) => setState(() => _tab = tab),
+                isPremium: premium,
+                onChanged: (tab) {
+                  if (_tab == tab) return;
+                  setState(() => _tab = tab);
+                  _scrollToTop();
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: StatisticsPeriodTabs(
+                history: _history,
+                ai: isAi,
+                onChanged: _selectPeriod,
               ),
             ),
             const SizedBox(height: 11),
-            if (_tab == _StatisticsTab.overview) ...[
+            if (_history && archive == null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: StatisticsHistory(
+                  reports: history,
+                  ai: isAi,
+                  isPremium: premium,
+                  onSelected: (report) {
+                    if (!_canOpenArchive(premium, history.indexOf(report))) {
+                      _openPremium(month: report.month);
+                      return;
+                    }
+                    setState(() => _archiveMonth = report.month);
+                    _scrollToTop();
+                  },
+                ),
+              )
+            else if (!isAi && archive == null) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -171,6 +262,46 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   ],
                 ),
               ),
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 11,
+                  children: [
+                    if (archiveMonthLabel != null)
+                      StatisticsArchiveBanner(
+                        monthLabel: archiveMonthLabel,
+                        onChangeMonth: () => _selectPeriod(true),
+                      ),
+                    if (!isAi && archive != null)
+                      ArchivedStatisticsOverview(
+                        report: archive,
+                        currencySymbol: currencySymbol,
+                      )
+                    else if (!premium)
+                      AiAnalysisPreview(onExplore: () => _openPremium())
+                    else
+                      AiAnalysisReport(
+                        key: ValueKey(archive?.month),
+                        report:
+                            archive ??
+                            StatisticsReportData.current(
+                              home,
+                              ref.watch(subscriptionProvider),
+                            ),
+                        archived: archive != null,
+                        currencySymbol: currencySymbol,
+                        onExitPremium: () {
+                          ref
+                              .read(statisticsPremiumDemoProvider.notifier)
+                              .setEnabled(false);
+                          _scrollToTop();
+                        },
+                      ),
+                  ],
+                ),
+              ),
             ],
           ],
         ),
@@ -193,9 +324,14 @@ int _highestSpendingDay(List<double?> spending) {
 }
 
 class _StatisticsTabs extends StatelessWidget {
-  const _StatisticsTabs({required this.selected, required this.onChanged});
+  const _StatisticsTabs({
+    required this.selected,
+    required this.isPremium,
+    required this.onChanged,
+  });
 
   final _StatisticsTab selected;
+  final bool isPremium;
   final ValueChanged<_StatisticsTab> onChanged;
 
   @override
@@ -224,6 +360,7 @@ class _StatisticsTabs extends StatelessWidget {
               title: l10n.statsAiTab,
               selected: selected == _StatisticsTab.ai,
               ai: true,
+              locked: !isPremium,
               onTap: () => onChanged(_StatisticsTab.ai),
             ),
           ),
@@ -239,11 +376,13 @@ class _TabButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.ai = false,
+    this.locked = false,
   });
 
   final String title;
   final bool selected;
   final bool ai;
+  final bool locked;
   final VoidCallback onTap;
 
   @override
@@ -293,7 +432,7 @@ class _TabButton extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (ai) ...[
+              if (locked) ...[
                 const SizedBox(width: 4),
                 Icon(
                   LucideIcons.lockKeyhole,

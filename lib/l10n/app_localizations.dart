@@ -1891,6 +1891,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No active subscriptions'**
   String get homeNoActiveSubscriptions;
+
+  /// No description provided for @statsPeriodCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get statsPeriodCurrent;
+
+  /// No description provided for @statsPeriodHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get statsPeriodHistory;
+
+  /// No description provided for @statsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Past reports'**
+  String get statsHistoryTitle;
+
+  /// No description provided for @statsHistorySelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a month to open its full report.'**
+  String get statsHistorySelect;
+
+  /// No description provided for @statsHistoryFreeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous month is free. Older reports are included with Premium.'**
+  String get statsHistoryFreeRule;
+
+  /// No description provided for @statsHistoryAiRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Past AI reports are available with Premium.'**
+  String get statsHistoryAiRule;
+
+  /// No description provided for @statsHistoryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'View report'**
+  String get statsHistoryOpen;
+
+  /// No description provided for @statsHistoryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Available with Premium'**
+  String get statsHistoryLocked;
+
+  /// No description provided for @statsHistoryViewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing a past report'**
+  String get statsHistoryViewing;
+
+  /// No description provided for @statsHistoryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change month'**
+  String get statsHistoryChange;
+
+  /// No description provided for @statsHistoryNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net balance'**
+  String get statsHistoryNet;
+
+  /// No description provided for @statsHistoryWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly spending'**
+  String get statsHistoryWeekly;
+
+  /// No description provided for @statsHistorySample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample archive'**
+  String get statsHistorySample;
+
+  /// No description provided for @statsPremiumBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Fino Premium'**
+  String get statsPremiumBrand;
+
+  /// No description provided for @statsPremiumExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Premium'**
+  String get statsPremiumExplore;
+
+  /// No description provided for @statsPremiumTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Premium mode in the demo'**
+  String get statsPremiumTry;
+
+  /// No description provided for @statsPremiumEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to free demo mode'**
+  String get statsPremiumEnd;
+
+  /// No description provided for @statsPremiumDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo access for this session. No payment is taken.'**
+  String get statsPremiumDemo;
+
+  /// No description provided for @statsPremiumAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the full AI report with comparisons, subscription reviews, and suggestions based on spending records.'**
+  String get statsPremiumAiBody;
+
+  /// No description provided for @statsAiBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Fino AI Analysis'**
+  String get statsAiBrand;
+
+  /// No description provided for @statsAiSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample analysis'**
+  String get statsAiSample;
+
+  /// No description provided for @statsAiSamplePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample preview'**
+  String get statsAiSamplePreview;
+
+  /// No description provided for @statsAiPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand where your money goes.'**
+  String get statsAiPreviewTitle;
+
+  /// No description provided for @statsAiPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand your spending habits and see what you could try next.'**
+  String get statsAiPreviewBody;
+
+  /// No description provided for @statsAiSampleComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample comparison'**
+  String get statsAiSampleComparison;
+
+  /// No description provided for @statsAiPreviewGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries versus similar budgets'**
+  String get statsAiPreviewGroceries;
+
+  /// No description provided for @statsAiSampleGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample group average'**
+  String get statsAiSampleGroup;
+
+  /// No description provided for @statsAiSampleResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample analysis result'**
+  String get statsAiSampleResult;
+
+  /// No description provided for @statsAiPremiumLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Analysis is included with Premium'**
+  String get statsAiPremiumLocked;
+
+  /// No description provided for @statsAiPremiumUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock comparisons and suggestions based on your spending.'**
+  String get statsAiPremiumUnlock;
+
+  /// No description provided for @statsAiSubscriptionPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription insights'**
+  String get statsAiSubscriptionPreview;
+
+  /// No description provided for @statsAiSubscriptionPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review subscriptions based on how often you use them.'**
+  String get statsAiSubscriptionPreviewBody;
+
+  /// No description provided for @statsAiHabitPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending habits'**
+  String get statsAiHabitPreview;
+
+  /// No description provided for @statsAiHabitPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot recurring patterns that affect your budget.'**
+  String get statsAiHabitPreviewBody;
+
+  /// No description provided for @statsAiHeroDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining takes a bigger share of your budget.'**
+  String get statsAiHeroDining;
+
+  /// No description provided for @statsAiHeroMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries take a bigger share of your budget.'**
+  String get statsAiHeroMarket;
+
+  /// No description provided for @statsAiHeroGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sense of what drives your budget.'**
+  String get statsAiHeroGeneric;
+
+  /// No description provided for @statsAiHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare your spending share with an illustrative peer group and review subscriptions based on use.'**
+  String get statsAiHeroBody;
+
+  /// No description provided for @statsAiCrossMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample cross-market comparison'**
+  String get statsAiCrossMarket;
+
+  /// No description provided for @statsAiCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you compare with similar budgets?'**
+  String get statsAiCompareTitle;
+
+  /// No description provided for @statsAiDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining out'**
+  String get statsAiDining;
+
+  /// No description provided for @statsAiIncomeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of your income'**
+  String get statsAiIncomeShare;
+
+  /// No description provided for @statsAiDemoAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample average'**
+  String get statsAiDemoAverage;
+
+  /// No description provided for @statsAiYourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get statsAiYourShare;
+
+  /// No description provided for @statsAiBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample band {low}–{high}'**
+  String statsAiBand(String low, String high);
+
+  /// No description provided for @statsAiNoIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'An income record is needed for this comparison.'**
+  String get statsAiNoIncome;
+
+  /// No description provided for @statsAiBenchmarkHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share is {points} percentage points above the sample average.'**
+  String statsAiBenchmarkHigher(String points);
+
+  /// No description provided for @statsAiBenchmarkLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share is {points} percentage points below the sample average.'**
+  String statsAiBenchmarkLower(String points);
+
+  /// No description provided for @statsAiBenchmarkEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share matches the sample average.'**
+  String get statsAiBenchmarkEqual;
+
+  /// No description provided for @statsAiAdviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fino suggests'**
+  String get statsAiAdviceTitle;
+
+  /// No description provided for @statsAiAdviceNoIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you add income, you can compare each category as a share of your budget.'**
+  String get statsAiAdviceNoIncome;
+
+  /// No description provided for @statsAiAdviceMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate stock-up trips first. If one large basket drove the higher share, compare next month before changing your regular shop.'**
+  String get statsAiAdviceMarket;
+
+  /// No description provided for @statsAiAdviceDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Try swapping one of the more expensive restaurant visits for a meal at home. Set special occasions aside and compare the next matching period.'**
+  String get statsAiAdviceDining;
+
+  /// No description provided for @statsAiAdviceBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for missing entries, then judge the lower share against your own budget.'**
+  String get statsAiAdviceBelow;
+
+  /// No description provided for @statsAiAdviceInBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share is within the sample band. Compare similar purchases before changing a routine.'**
+  String get statsAiAdviceInBand;
+
+  /// No description provided for @statsAiBenchmarkDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this comparison based on?'**
+  String get statsAiBenchmarkDetails;
+
+  /// No description provided for @statsAiBenchmarkMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Category spending through {date} is divided by monthly income. The comparison range and average are synthetic.'**
+  String statsAiBenchmarkMethod(String date);
+
+  /// No description provided for @statsAiSubscriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription review'**
+  String get statsAiSubscriptionLabel;
+
+  /// No description provided for @statsAiSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it worth the renewal?'**
+  String get statsAiSubscriptionTitle;
+
+  /// No description provided for @statsAiSubscriptionPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription to review'**
+  String get statsAiSubscriptionPick;
+
+  /// No description provided for @statsAiSubscriptionUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'How often did you use {name} during this report period?'**
+  String statsAiSubscriptionUsage(String name);
+
+  /// No description provided for @statsAiUsageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get statsAiUsageUnknown;
+
+  /// No description provided for @statsAiUsageOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularly'**
+  String get statsAiUsageOften;
+
+  /// No description provided for @statsAiUsageNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get statsAiUsageNever;
+
+  /// No description provided for @statsAiSubscriptionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no active subscriptions to review.'**
+  String get statsAiSubscriptionNone;
+
+  /// No description provided for @statsAiSubscriptionInitial.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial review'**
+  String get statsAiSubscriptionInitial;
+
+  /// No description provided for @statsAiSubscriptionPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare plans'**
+  String get statsAiSubscriptionPlans;
+
+  /// No description provided for @statsAiSubscriptionRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before renewal'**
+  String get statsAiSubscriptionRenewal;
+
+  /// No description provided for @statsAiSubscriptionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'This membership accounts for approximately {share} of your active subscription costs. Pick how often you used it to get a more relevant suggestion.'**
+  String statsAiSubscriptionShare(String share);
+
+  /// No description provided for @statsAiSubscriptionRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare your plan with a cheaper option that covers the features you use.'**
+  String get statsAiSubscriptionRegular;
+
+  /// No description provided for @statsAiSubscriptionUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Check renewal and cancellation terms. Keeping this membership for another year at the same rate would cost about {amount}.'**
+  String statsAiSubscriptionUnused(String amount);
+
+  /// No description provided for @statsAiHabitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit signal'**
+  String get statsAiHabitLabel;
+
+  /// No description provided for @statsAiHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend spending concentration'**
+  String get statsAiHabitTitle;
+
+  /// No description provided for @statsAiHabitSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends account for {share} of spending excluding bills, based on purchases across {days} weekend days.'**
+  String statsAiHabitSummary(String share, String days);
+
+  /// No description provided for @statsAiHabitEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'See example transactions'**
+  String get statsAiHabitEvidence;
+
+  /// No description provided for @statsAiHabitTry.
+  ///
+  /// In en, this message translates to:
+  /// **'One weekend experiment'**
+  String get statsAiHabitTry;
+
+  /// No description provided for @statsAiHabitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Before next weekend, plan shopping and outings separately. Note whether your largest purchase was planned in advance.'**
+  String get statsAiHabitAction;
+
+  /// No description provided for @statsAiContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending context'**
+  String get statsAiContext;
+
+  /// No description provided for @statsAiLargeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did one purchase shape the month?'**
+  String get statsAiLargeTitle;
+
+  /// No description provided for @statsAiLargeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} represents {share} of spending excluding bills.'**
+  String statsAiLargeSummary(String title, String share);
+
+  /// No description provided for @statsAiRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded expenses'**
+  String get statsAiRecorded;
+
+  /// No description provided for @statsAiWithoutPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this purchase'**
+  String get statsAiWithoutPurchase;
+
+  /// No description provided for @statsAiNextReport.
+  ///
+  /// In en, this message translates to:
+  /// **'For your next report'**
+  String get statsAiNextReport;
+
+  /// No description provided for @statsAiLargeAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was a one-off, add a note so you can account for it when comparing usual spending.'**
+  String get statsAiLargeAdvice;
+
+  /// No description provided for @statsAiAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Fino'**
+  String get statsAiAsk;
+
+  /// No description provided for @statsAiAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look a little closer'**
+  String get statsAiAskTitle;
+
+  /// No description provided for @statsAiAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a question. The answer reflects the report and your subscription usage choice.'**
+  String get statsAiAskBody;
+
+  /// No description provided for @statsAiQuestionSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Are small purchases adding up?'**
+  String get statsAiQuestionSmall;
+
+  /// No description provided for @statsAiQuestionRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I budget for this next month?'**
+  String get statsAiQuestionRoutine;
+
+  /// No description provided for @statsAiQuestionPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I try first?'**
+  String get statsAiQuestionPriority;
+
+  /// No description provided for @statsAiAnswerSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee came to {total} across {count} purchases. If you replace one typical purchase, the {average} average gives you a starting point.'**
+  String statsAiAnswerSmall(String total, String count, String average);
+
+  /// No description provided for @statsAiAnswerSmallMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'There aren’t enough coffee records to identify a pattern. Log similar purchases under the same category.'**
+  String get statsAiAnswerSmallMissing;
+
+  /// No description provided for @statsAiAnswerRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} alone accounts for {amount}. Plan for it next month if it recurs. If it was a one-off, compare your usual spending excluding this purchase.'**
+  String statsAiAnswerRoutine(String title, String amount);
+
+  /// No description provided for @statsAiAnswerRoutineMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No single purchase stands out. Separate recurring bills, then compare flexible spending across completed months.'**
+  String get statsAiAnswerRoutineMissing;
+
+  /// No description provided for @statsAiAnswerPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by reviewing the renewal of {name}. You indicated you haven’t used it during the report period.'**
+  String statsAiAnswerPriority(String name);
+
+  /// No description provided for @statsAiAnswerPriorityDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one recurring expense and note how often you use it before the next renewal.'**
+  String get statsAiAnswerPriorityDefault;
+
+  /// No description provided for @statsAiDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample comparisons and suggestions based on the report’s records.'**
+  String get statsAiDataNote;
 }
 
 class _AppLocalizationsDelegate

@@ -997,4 +997,340 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeNoActiveSubscriptions => 'Aktif abonelik yok';
+
+  @override
+  String get statsPeriodCurrent => 'Bu ay';
+
+  @override
+  String get statsPeriodHistory => 'Geçmiş';
+
+  @override
+  String get statsHistoryTitle => 'Geçmiş raporlar';
+
+  @override
+  String get statsHistorySelect => 'Tam raporu açmak için bir ay seç.';
+
+  @override
+  String get statsHistoryFreeRule =>
+      'Önceki ay ücretsiz. Daha eski aylar Premium’a dahil.';
+
+  @override
+  String get statsHistoryAiRule => 'Geçmiş AI raporları Premium ile açılır.';
+
+  @override
+  String get statsHistoryOpen => 'Raporu görüntüle';
+
+  @override
+  String get statsHistoryLocked => 'Premium ile açılır';
+
+  @override
+  String get statsHistoryViewing => 'Geçmiş raporu görüntülüyorsun';
+
+  @override
+  String get statsHistoryChange => 'Ay değiştir';
+
+  @override
+  String get statsHistoryNet => 'Net bakiye';
+
+  @override
+  String get statsHistoryWeekly => 'Haftalık harcama';
+
+  @override
+  String get statsHistorySample => 'Örnek arşiv';
+
+  @override
+  String get statsPremiumBrand => 'Fino Premium';
+
+  @override
+  String get statsPremiumExplore => 'Premium’u incele';
+
+  @override
+  String get statsPremiumTry => 'Demoda Premium modu dene';
+
+  @override
+  String get statsPremiumEnd => 'Ücretsiz demo moduna dön';
+
+  @override
+  String get statsPremiumDemo => 'Bu oturum için demo erişimi. Ödeme alınmaz.';
+
+  @override
+  String get statsPremiumAiBody =>
+      'Harcama kayıtlarına dayanan karşılaştırmaları, abonelik yorumlarını ve önerileri içeren AI raporunu aç.';
+
+  @override
+  String get statsAiBrand => 'Fino AI Analiz';
+
+  @override
+  String get statsAiSample => 'Örnek analiz';
+
+  @override
+  String get statsAiSamplePreview => 'Örnek önizleme';
+
+  @override
+  String get statsAiPreviewTitle => 'Paranın nereye gittiğini anlamlandır.';
+
+  @override
+  String get statsAiPreviewBody =>
+      'Harcama alışkanlıklarını yorumlayan ve nereden başlayabileceğini gösteren analizler.';
+
+  @override
+  String get statsAiSampleComparison => 'Örnek karşılaştırma';
+
+  @override
+  String get statsAiPreviewGroceries => 'Benzer bütçelere göre market';
+
+  @override
+  String get statsAiSampleGroup => 'Örnek grup ortalaması';
+
+  @override
+  String get statsAiSampleResult => 'Örnek analiz sonucu';
+
+  @override
+  String get statsAiPremiumLocked => 'AI Analiz Premium’a dahil';
+
+  @override
+  String get statsAiPremiumUnlock =>
+      'Kendi harcamalarına ait karşılaştırma ve önerileri aç.';
+
+  @override
+  String get statsAiSubscriptionPreview => 'Abonelik yorumları';
+
+  @override
+  String get statsAiSubscriptionPreviewBody =>
+      'Üyeliklerini kullanımına göre değerlendir.';
+
+  @override
+  String get statsAiHabitPreview => 'Harcama alışkanlıkları';
+
+  @override
+  String get statsAiHabitPreviewBody => 'Bütçeni etkileyen tekrarları fark et.';
+
+  @override
+  String get statsAiHeroDining => 'Restoran payın örnek grubun üstünde.';
+
+  @override
+  String get statsAiHeroMarket => 'Market payın örnek grubun üstünde.';
+
+  @override
+  String get statsAiHeroGeneric => 'Bütçendeki farkları anlamlandır.';
+
+  @override
+  String get statsAiHeroBody =>
+      'Harcama payını benzer bir örnek grupla kıyasla ve aboneliklerini kullanımına göre değerlendir.';
+
+  @override
+  String get statsAiCrossMarket => 'Çok ülkeli örnek kıyas';
+
+  @override
+  String get statsAiCompareTitle => 'Benzer bütçelere göre neredesin?';
+
+  @override
+  String get statsAiDining => 'Restoran';
+
+  @override
+  String get statsAiIncomeShare => 'Gelirindeki pay';
+
+  @override
+  String get statsAiDemoAverage => 'Demo ortalaması';
+
+  @override
+  String get statsAiYourShare => 'Senin payın';
+
+  @override
+  String statsAiBand(String low, String high) {
+    return 'Örnek bandı $low–$high';
+  }
+
+  @override
+  String get statsAiNoIncome => 'Kıyaslama için gelir kaydı gerekir.';
+
+  @override
+  String statsAiBenchmarkHigher(String points) {
+    return 'Payın demo ortalamasından $points yüzde puan yüksek.';
+  }
+
+  @override
+  String statsAiBenchmarkLower(String points) {
+    return 'Payın demo ortalamasından $points yüzde puan düşük.';
+  }
+
+  @override
+  String get statsAiBenchmarkEqual => 'Payın demo ortalamasıyla aynı.';
+
+  @override
+  String get statsAiAdviceTitle => 'Fino’nun önerisi';
+
+  @override
+  String get statsAiAdviceNoIncome =>
+      'Gelirini eklediğinde kategori harcamalarını bütçendeki payıyla kıyaslayabilirsin.';
+
+  @override
+  String get statsAiAdviceMarket =>
+      'Önce stok alışverişlerini ayır. Yüksek pay tek bir büyük sepetten geliyorsa rutin sepetini değiştirmeden önce gelecek ayı da karşılaştır.';
+
+  @override
+  String get statsAiAdviceDining =>
+      'En pahalı restoran ziyaretlerinden birini evde bir öğünle değiştirmeyi dene. Özel gün harcamalarını ayırıp bir sonraki benzer dönemde farkı karşılaştır.';
+
+  @override
+  String get statsAiAdviceBelow =>
+      'Eksik kayıt olup olmadığını kontrol edip düşük payı kendi bütçene göre değerlendir.';
+
+  @override
+  String get statsAiAdviceInBand =>
+      'Bu kategori örnek bandında. Bir alışkanlığını değiştirmeden önce benzer alışverişlerin fiyatına bak.';
+
+  @override
+  String get statsAiBenchmarkDetails => 'Bu kıyas neye dayanıyor?';
+
+  @override
+  String statsAiBenchmarkMethod(String date) {
+    return '$date tarihine kadar kayıtlı kategori gideri aylık gelire oranlandı. Karşılaştırma bandı ve ortalama örnek değerlerdir.';
+  }
+
+  @override
+  String get statsAiSubscriptionLabel => 'Abonelik analizi';
+
+  @override
+  String get statsAiSubscriptionTitle => 'Ödediğine değiyor mu?';
+
+  @override
+  String get statsAiSubscriptionPick => 'İncelenecek abonelik';
+
+  @override
+  String statsAiSubscriptionUsage(String name) {
+    return '$name için rapor dönemindeki kullanımın nasıldı?';
+  }
+
+  @override
+  String get statsAiUsageUnknown => 'Emin değilim';
+
+  @override
+  String get statsAiUsageOften => 'Düzenli';
+
+  @override
+  String get statsAiUsageNever => 'Hiç';
+
+  @override
+  String get statsAiSubscriptionNone =>
+      'İncelenecek aktif abonelik bulunmuyor.';
+
+  @override
+  String get statsAiSubscriptionInitial => 'İlk inceleme';
+
+  @override
+  String get statsAiSubscriptionPlans => 'Planı karşılaştır';
+
+  @override
+  String get statsAiSubscriptionRenewal => 'Yenilemeden önce kontrol et';
+
+  @override
+  String statsAiSubscriptionShare(String share) {
+    return 'Aktif abonelik giderlerinin yaklaşık $share kadarı bu üyelikten geliyor. Kullanım sıklığını seçersen öneri buna göre değişir.';
+  }
+
+  @override
+  String get statsAiSubscriptionRegular =>
+      'Kullandığın özellikleri kapsayan daha uygun bir plan olup olmadığını karşılaştır.';
+
+  @override
+  String statsAiSubscriptionUnused(String amount) {
+    return 'Yenileme tarihini ve iptal şartlarını kontrol et. Aynı ücretle bir yıl devam etmenin tahmini maliyeti $amount.';
+  }
+
+  @override
+  String get statsAiHabitLabel => 'Alışkanlık sinyali';
+
+  @override
+  String get statsAiHabitTitle => 'Hafta sonu harcama yoğunluğu';
+
+  @override
+  String statsAiHabitSummary(String share, String days) {
+    return 'Faturalar hariç harcamalarının $share kadarı hafta sonunda. Bu pay $days ayrı hafta sonu günündeki kayıtlara dayanıyor.';
+  }
+
+  @override
+  String get statsAiHabitEvidence => 'Örnek işlemleri gör';
+
+  @override
+  String get statsAiHabitTry => 'Bir hafta sonu deneyi';
+
+  @override
+  String get statsAiHabitAction =>
+      'Bir sonraki hafta sonundan önce alışveriş ve dışarı çıkma masraflarını ayrı planla. En büyük işlemin önceden planlanıp planlanmadığını not et.';
+
+  @override
+  String get statsAiContext => 'Harcamanın bağlamı';
+
+  @override
+  String get statsAiLargeTitle => 'Ayı tek bir işlem mi etkiledi?';
+
+  @override
+  String statsAiLargeSummary(String title, String share) {
+    return '$title, faturalar hariç giderlerinin $share kadarını oluşturuyor.';
+  }
+
+  @override
+  String get statsAiRecorded => 'Kayıtlı gider';
+
+  @override
+  String get statsAiWithoutPurchase => 'Bu işlem hariç';
+
+  @override
+  String get statsAiNextReport => 'Bir sonraki rapor için';
+
+  @override
+  String get statsAiLargeAdvice =>
+      'İşlem tek seferlikse harcamana bir not ekle. Sonraki aylarda olağan giderlerini kıyaslarken bu farkı hatırlarsın.';
+
+  @override
+  String get statsAiAsk => 'Fino’ya sor';
+
+  @override
+  String get statsAiAskTitle => 'Biraz daha ayrıntıya in';
+
+  @override
+  String get statsAiAskBody =>
+      'Bir soru seç. Yanıt rapor verilerine ve abonelik kullanım seçimine göre değişir.';
+
+  @override
+  String get statsAiQuestionSmall => 'Küçük harcamalarım birikiyor mu?';
+
+  @override
+  String get statsAiQuestionRoutine =>
+      'Bu gideri gelecek aya da yazmalı mıyım?';
+
+  @override
+  String get statsAiQuestionPriority => 'İlk hangi adımı deneyeyim?';
+
+  @override
+  String statsAiAnswerSmall(String total, String count, String average) {
+    return '$count kahve işleminde toplam $total harcadın. Bir kahve alışverişini azaltmayı denersen $average ortalamayı başlangıç ölçüsü olarak kullanabilirsin.';
+  }
+
+  @override
+  String get statsAiAnswerSmallMissing =>
+      'Bir örüntü çıkarmak için yeterli kahve kaydı yok. Benzer alışverişleri aynı kategoriye kaydet.';
+
+  @override
+  String statsAiAnswerRoutine(String title, String amount) {
+    return '$title tek başına $amount. Düzenli bir ödemeyse gelecek ayın planında yer aç. Tek seferlikse olağan giderlerini bu işlem hariç karşılaştır.';
+  }
+
+  @override
+  String get statsAiAnswerRoutineMissing =>
+      'Tek başına öne çıkan bir işlem yok. Düzenli ödemeleri ayırıp esnek harcamaları tamamlanmış aylara göre karşılaştır.';
+
+  @override
+  String statsAiAnswerPriority(String name) {
+    return 'İlk olarak $name yenilemesini kontrol et. Rapor döneminde kullanmadığını belirttin.';
+  }
+
+  @override
+  String get statsAiAnswerPriorityDefault =>
+      'Bir düzenli gider seçip sonraki yenilemeden önce ne sıklıkla kullandığını not et.';
+
+  @override
+  String get statsAiDataNote =>
+      'Karşılaştırma değerleri örnektir. Öneriler rapordaki kayıtlara göre değişir.';
 }

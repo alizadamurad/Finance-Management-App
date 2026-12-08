@@ -33,7 +33,10 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
         subscriptionsNavigationRequest: _subscriptionsNavigationRequest,
       ),
       StatisticsScreen(),
-      ProfileScreen(onOpenSavingsTap: _openSavings),
+      ProfileScreen(
+        onOpenSavingsTap: _openSavings,
+        onManageSubscriptionsTap: _openSubscriptions,
+      ),
     ];
 
     return Scaffold(

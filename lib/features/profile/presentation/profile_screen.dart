@@ -20,9 +20,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key, required this.onOpenSavingsTap});
+  const ProfileScreen({
+    super.key,
+    required this.onOpenSavingsTap,
+    required this.onManageSubscriptionsTap,
+  });
 
   final VoidCallback onOpenSavingsTap;
+  final VoidCallback onManageSubscriptionsTap;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -44,9 +49,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final theme = ref.watch(finoThemeProvider);
     final data = ref.watch(homePreviewProvider);
     final subscriptionEntries = ref.watch(subscriptionProvider);
-    final activeSubscriptionCount = subscriptionEntries
-        .where((subscription) => subscription.active)
-        .length;
+    final activeSubscriptions = subscriptionEntries.where(
+      (subscription) => subscription.active,
+    );
     final locale = Localizations.localeOf(context);
     final currency = ref.watch(finoCurrencyProvider);
     final symbol = CurrencySymbolScope.of(context);
@@ -67,16 +72,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       locale: locale,
       symbol: symbol,
     );
-    final subscriptions = CurrencyFormatter.format(
-      subscriptionEntries
-          .where((subscription) => subscription.active)
-          .fold<double>(
-            0,
-            (total, subscription) => total + subscription.monthlyEquivalent,
-          ),
-      locale: locale,
-      symbol: symbol,
-    );
+    final subscriptionSummary = subscriptionEntries.isEmpty
+        ? l10n.homeNoSubscriptions
+        : activeSubscriptions.isEmpty
+        ? l10n.homeNoActiveSubscriptions
+        : l10n.profileSubscriptionValue(
+            activeSubscriptions.length,
+            CurrencyFormatter.format(
+              activeSubscriptions.fold<double>(
+                0,
+                (total, subscription) => total + subscription.monthlyEquivalent,
+              ),
+              locale: locale,
+              symbol: symbol,
+            ),
+          );
     final savings = CurrencyFormatter.format(
       data.totalSavings,
       locale: locale,
@@ -147,11 +157,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: LucideIcons.repeat,
                   title: l10n.profileSubscriptions,
-                  subtitle: l10n.profileSubscriptionValue(
-                    activeSubscriptionCount,
-                    subscriptions,
-                  ),
-                  onTap: _showPreviewMessage,
+                  subtitle: subscriptionSummary,
+                  onTap: widget.onManageSubscriptionsTap,
                 ),
                 _ProfileMenuItem(
                   icon: LucideIcons.piggyBank,

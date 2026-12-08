@@ -1,11 +1,7 @@
-import 'package:finmanage/core/currency/currency_provider.dart';
-import 'package:finmanage/core/currency/fino_currency.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
-import 'package:finmanage/l10n/app_locale_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ProfileEditResult {
@@ -15,29 +11,25 @@ class ProfileEditResult {
   final String email;
 }
 
-class ProfileEditSheet extends ConsumerStatefulWidget {
+class ProfileEditSheet extends StatefulWidget {
   const ProfileEditSheet({super.key, required this.name, required this.email});
 
   final String name;
   final String email;
 
   @override
-  ConsumerState<ProfileEditSheet> createState() => _ProfileEditSheetState();
+  State<ProfileEditSheet> createState() => _ProfileEditSheetState();
 }
 
-class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
+class _ProfileEditSheetState extends State<ProfileEditSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
-  late Locale _selectedLocale;
-  late FinoCurrency _selectedCurrency;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.name);
     _emailController = TextEditingController(text: widget.email);
-    _selectedLocale = ref.read(appLocaleProvider);
-    _selectedCurrency = ref.read(finoCurrencyProvider);
   }
 
   @override
@@ -110,34 +102,6 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(hintText: l10n.profileEmailHint),
               ),
-              const SizedBox(height: 15),
-              _FieldLabel(label: l10n.profileCurrency),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: FinoCurrency.values.map((option) {
-                  return _SelectionChip(
-                    label: option.displayLabel,
-                    selected: option == _selectedCurrency,
-                    onTap: () => setState(() => _selectedCurrency = option),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 15),
-              _FieldLabel(label: l10n.profileLanguage),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: const [Locale('tr'), Locale('en')].map((option) {
-                  final selected =
-                      option.languageCode == _selectedLocale.languageCode;
-                  return _SelectionChip(
-                    label: option.languageCode == 'tr' ? 'Türkçe' : 'English',
-                    selected: selected,
-                    onTap: () => setState(() => _selectedLocale = option),
-                  );
-                }).toList(),
-              ),
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: _save,
@@ -159,16 +123,11 @@ class _ProfileEditSheetState extends ConsumerState<ProfileEditSheet> {
     );
   }
 
-  Future<void> _save() async {
+  void _save() {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     if (name.isEmpty || email.isEmpty) return;
 
-    await ref.read(appLocaleProvider.notifier).setLocale(_selectedLocale);
-    await ref
-        .read(finoCurrencyProvider.notifier)
-        .setCurrency(_selectedCurrency);
-    if (!mounted) return;
     Navigator.of(context).pop(ProfileEditResult(name: name, email: email));
   }
 }
@@ -189,34 +148,4 @@ class _FieldLabel extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _SelectionChip extends StatelessWidget {
-  const _SelectionChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.finoColors;
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      selectedColor: colors.safeBg,
-      labelStyle: context.finoText.labelMedium?.copyWith(
-        color: selected ? colors.safe : colors.textPrimary,
-        fontWeight: FontWeight.w700,
-      ),
-      side: BorderSide(color: selected ? colors.safe : colors.cardBorder),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    );
-  }
 }

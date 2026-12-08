@@ -561,10 +561,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileAppearance => 'Görünüm ve tema';
 
   @override
-  String get profileLanguage => 'Dil seçimi';
+  String get profileLanguage => 'Uygulama dili';
+
+  @override
+  String get profileSettings => 'Ayarlar';
+
+  @override
+  String get profileRegionalPreferences => 'Dil ve Para Birimi';
+
+  @override
+  String get profileLanguageEnglish => 'English';
+
+  @override
+  String get profileLanguageTurkish => 'Türkçe';
+
+  @override
+  String get profilePreferencesSaved => 'Dil ve para birimi güncellendi';
 
   @override
   String get profileCurrency => 'Para birimi';
+
+  @override
+  String get profileCurrencyTry => 'Türk lirası';
+
+  @override
+  String get profileCurrencyUsd => 'ABD doları';
+
+  @override
+  String get profileCurrencyEur => 'Euro';
+
+  @override
+  String get profileCurrencyAzn => 'Azerbaycan manatı';
+
+  @override
+  String get profileCurrencyRub => 'Rus rublesi';
+
+  @override
+  String get profileAmountPreview => 'Tutar önizlemesi';
+
+  @override
+  String get profileCurrencyConversionNote =>
+      'Tutarlar başka para birimine çevrilmez.';
+
+  @override
+  String get profilePreferencesSave => 'Ayarları kaydet';
 
   @override
   String get themeEmerald => 'Sakin Zümrüt';

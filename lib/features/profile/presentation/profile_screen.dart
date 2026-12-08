@@ -1,3 +1,4 @@
+import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
@@ -9,7 +10,9 @@ import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
 import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
+import 'package:finmanage/features/profile/presentation/profile_preferences_sheet.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:finmanage/l10n/app_locale_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .where((subscription) => subscription.active)
         .length;
     final locale = Localizations.localeOf(context);
+    final currency = ref.watch(finoCurrencyProvider);
     final symbol = CurrencySymbolScope.of(context);
     final initials = _name
         .trim()
@@ -109,6 +113,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               activeTheme: theme,
               onSelect: (selectedTheme) =>
                   ref.read(finoThemeProvider.notifier).setTheme(selectedTheme),
+            ),
+            const SizedBox(height: 16),
+            _SectionHeading(title: l10n.profileSettings),
+            _ProfileMenuCard(
+              rows: [
+                _ProfileMenuItem(
+                  icon: LucideIcons.globe,
+                  title: l10n.profileRegionalPreferences,
+                  subtitle:
+                      '${profileLanguageLabel(l10n, locale)} · ${currency.displayLabel}',
+                  onTap: _editPreferences,
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             _SectionHeading(title: l10n.profileFinancial),
@@ -242,6 +259,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _email = result.email;
     });
     _showMessage(AppLocalizations.of(context).profileEditSaved);
+  }
+
+  Future<void> _editPreferences() async {
+    final result = await showModalBottomSheet<ProfilePreferences>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: context.finoColors.cardBg,
+      builder: (_) => ProfilePreferencesSheet(
+        preferences: ProfilePreferences(
+          locale: ref.read(appLocaleProvider),
+          currency: ref.read(finoCurrencyProvider),
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+
+    final currency = ref.read(finoCurrencyProvider.notifier);
+    final locale = ref.read(appLocaleProvider.notifier);
+    await Future.wait([
+      currency.setCurrency(result.currency),
+      locale.setLocale(result.locale),
+    ]);
+    if (!mounted) return;
+    _showMessage(AppLocalizations.of(context).profilePreferencesSaved);
   }
 
   void _showPreviewMessage() =>

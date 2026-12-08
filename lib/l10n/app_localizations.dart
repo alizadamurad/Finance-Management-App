@@ -1073,14 +1073,92 @@ abstract class AppLocalizations {
   /// No description provided for @profileLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Language'**
+  /// **'App language'**
   String get profileLanguage;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettings;
+
+  /// No description provided for @profileRegionalPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Language & Currency'**
+  String get profileRegionalPreferences;
+
+  /// No description provided for @profileLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get profileLanguageEnglish;
+
+  /// No description provided for @profileLanguageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get profileLanguageTurkish;
+
+  /// No description provided for @profilePreferencesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and currency updated'**
+  String get profilePreferencesSaved;
 
   /// No description provided for @profileCurrency.
   ///
   /// In en, this message translates to:
   /// **'Currency'**
   String get profileCurrency;
+
+  /// No description provided for @profileCurrencyTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish lira'**
+  String get profileCurrencyTry;
+
+  /// No description provided for @profileCurrencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'US dollar'**
+  String get profileCurrencyUsd;
+
+  /// No description provided for @profileCurrencyEur.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get profileCurrencyEur;
+
+  /// No description provided for @profileCurrencyAzn.
+  ///
+  /// In en, this message translates to:
+  /// **'Azerbaijani manat'**
+  String get profileCurrencyAzn;
+
+  /// No description provided for @profileCurrencyRub.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian ruble'**
+  String get profileCurrencyRub;
+
+  /// No description provided for @profileAmountPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount preview'**
+  String get profileAmountPreview;
+
+  /// No description provided for @profileCurrencyConversionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts aren’t converted.'**
+  String get profileCurrencyConversionNote;
+
+  /// No description provided for @profilePreferencesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save preferences'**
+  String get profilePreferencesSave;
 
   /// No description provided for @themeEmerald.
   ///

@@ -561,10 +561,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAppearance => 'Appearance & theme';
 
   @override
-  String get profileLanguage => 'Language';
+  String get profileLanguage => 'App language';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileRegionalPreferences => 'Language & Currency';
+
+  @override
+  String get profileLanguageEnglish => 'English';
+
+  @override
+  String get profileLanguageTurkish => 'Türkçe';
+
+  @override
+  String get profilePreferencesSaved => 'Language and currency updated';
 
   @override
   String get profileCurrency => 'Currency';
+
+  @override
+  String get profileCurrencyTry => 'Turkish lira';
+
+  @override
+  String get profileCurrencyUsd => 'US dollar';
+
+  @override
+  String get profileCurrencyEur => 'Euro';
+
+  @override
+  String get profileCurrencyAzn => 'Azerbaijani manat';
+
+  @override
+  String get profileCurrencyRub => 'Russian ruble';
+
+  @override
+  String get profileAmountPreview => 'Amount preview';
+
+  @override
+  String get profileCurrencyConversionNote => 'Amounts aren’t converted.';
+
+  @override
+  String get profilePreferencesSave => 'Save preferences';
 
   @override
   String get themeEmerald => 'Calm Emerald';

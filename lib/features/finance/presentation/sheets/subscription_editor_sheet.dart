@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
@@ -20,7 +21,7 @@ Future<SubscriptionEditorResult?> showSubscriptionEditorSheet(
   BuildContext context, {
   required String currencySymbol,
   SubscriptionEntry? subscription,
-}) => showModalBottomSheet<SubscriptionEditorResult>(
+}) => showFinoBottomSheet<SubscriptionEditorResult>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

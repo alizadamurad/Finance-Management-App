@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
@@ -544,7 +545,7 @@ Future<void> showSavingsGoalEditor(
   SavingsGoalPreview? goal,
   required String currencySymbol,
 }) async {
-  final saved = await showModalBottomSheet<SavingsGoalPreview>(
+  final saved = await showFinoBottomSheet<SavingsGoalPreview>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -917,7 +918,7 @@ Future<void> _showAddBudgetSheet(
   SavingsGoalPreview goal, {
   required String currencySymbol,
 }) async {
-  final amount = await showModalBottomSheet<double>(
+  final amount = await showFinoBottomSheet<double>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

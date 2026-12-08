@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
@@ -245,7 +246,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _editProfile() async {
-    final result = await showModalBottomSheet<ProfileEditResult>(
+    final result = await showFinoBottomSheet<ProfileEditResult>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -262,7 +263,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _editPreferences() async {
-    final result = await showModalBottomSheet<ProfilePreferences>(
+    final result = await showFinoBottomSheet<ProfilePreferences>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
 import 'package:finmanage/core/theme/fino_colors.dart';
@@ -17,7 +18,7 @@ Future<void> showQuickAddSheet(
   required String currencySymbol,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final savedKind = await showModalBottomSheet<TransactionKind>(
+  final savedKind = await showFinoBottomSheet<TransactionKind>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

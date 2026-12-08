@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
@@ -421,7 +422,7 @@ Future<bool?> showStatisticsPremiumSheet(
   BuildContext context, {
   required bool ai,
   String? monthLabel,
-}) => showModalBottomSheet<bool>(
+}) => showFinoBottomSheet<bool>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

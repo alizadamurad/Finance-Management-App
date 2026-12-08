@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
@@ -12,7 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 Future<void> showDailyLimitSheet(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final currencySymbol = CurrencySymbolScope.of(context);
-  final updatedLimit = await showModalBottomSheet<double>(
+  final updatedLimit = await showFinoBottomSheet<double>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

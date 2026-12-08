@@ -1,3 +1,4 @@
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
@@ -27,7 +28,7 @@ Future<void> showTransactionDetailSheet(
   required String currencySymbol,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final result = await showModalBottomSheet<_DetailResult>(
+  final result = await showFinoBottomSheet<_DetailResult>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

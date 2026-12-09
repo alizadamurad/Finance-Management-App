@@ -50,6 +50,8 @@ Uygulama durumu Riverpod ile yönetilir. Provider/Notifier'lar ekranların ihtiy
 
 ## Uygulama sırası ve backend
 
-İlk odak tasarım sistemi ve prototip ekranlarının Flutter'da görsel olarak eşleştirilmesidir. UI geliştirme sürecinde gerçek backend'e bağlanmadan açıkça sahte/yerel prototip verisi kullanılabilir; UI, veri kaynağına doğrudan bağlanmayacak şekilde düzenlenir. Tasarım aşaması kabul edildikten sonra Supabase entegrasyonu ayrı aşama olarak ele alınır. Auth, Postgres şeması, Row Level Security, migration, ortam ayrımı, güvenli anahtar kullanımı, yedekleme ve senkronizasyon ADR ve teknik tasarımla netleştirilir.
+Üretim veri akışı `Flutter → Node.js HTTP API → Supabase` şeklindedir. `backend/` dizini ayrı çalıştırılır ve Supabase yapılandırmasını kendi ortam değişkenlerinden okur. Flutter veri katmanı Node.js API'nin adresini kullanır.
+
+E-posta ile kayıt, giriş ve oturum yenileme işlemleri Node.js üzerinden Supabase Auth'a gider. Flutter'daki `AuthRepository` HTTP yanıtlarını hesap ve oturum modellerine dönüştürür. Riverpod oturum durumunu yönetir. Mobil cihazda yenileme anahtarı işletim sisteminin güvenli deposunda saklanır. Kullanıcıya ait finans verileri eklendiğinde erişim kuralları Supabase Row Level Security ile de uygulanır.
 
 Yönlendirme, yerel kalıcılık ve analitik seçimleri henüz yapılmadı. Gereksinim, bakım durumu, test edilebilirlik ve platform desteği karşılaştırıldıktan sonra karar ADR ile kaydedilecektir.

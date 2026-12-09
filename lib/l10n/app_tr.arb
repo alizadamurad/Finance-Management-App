@@ -3,7 +3,13 @@
   "homeDateToday": "Bugün",
   "homeDateYesterday": "Dün",
   "homeGreeting": "Merhaba, {name}",
-  "@homeGreeting": { "placeholders": { "name": { "type": "String" } } },
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homePro": "PRO",
   "homeAiCoach": "AI Koç",
   "homeNotifications": "Bildirimler",
@@ -33,21 +39,51 @@
   "homeDailyLimitExceeded": "Günlük Limit Aşımı",
   "homeAdjust": "Ayarla",
   "homeDailyLimitSummary": "{spent} / {limit}",
-  "@homeDailyLimitSummary": { "placeholders": { "spent": { "type": "String" }, "limit": { "type": "String" } } },
+  "@homeDailyLimitSummary": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "homeSpentWithoutLimit": "{spent} harcandı",
-  "@homeSpentWithoutLimit": { "placeholders": { "spent": { "type": "String" } } },
+  "@homeSpentWithoutLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
   "homeIncome": "Gelir",
   "homeExpense": "Gider",
   "homeRemainingBudget": "Kalan Bütçe",
   "homeSavingsGoals": "Birikim Hedeflerim",
   "homeGoalsTotal": "Toplam {amount} • {count} hedef",
-  "@homeGoalsTotal": { "placeholders": { "amount": { "type": "String" }, "count": { "type": "int" } } },
+  "@homeGoalsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGoalCar": "Araba",
   "homeGoalPhone": "Cep Telefonu",
   "homeGoalLand": "Arsa",
   "homeGoalHomeDownPayment": "Ev Peşinatı",
   "homeDailyStreak": "{count} Günlük Seri",
-  "@homeDailyStreak": { "placeholders": { "count": { "type": "int" } } },
+  "@homeDailyStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeDailyStreakBroken": "Seri Sıfırlandı",
   "homeStreakContinues": "· Bugün limit içindesin",
   "homeStreakRestartTomorrow": "· Yarın yeniden başla",
@@ -62,7 +98,13 @@
   "weekdaySundayShort": "Paz",
   "statsTitle": "İstatistikler",
   "statsSubtitle": "{month} · Finansal netlik ve disiplin",
-  "@statsSubtitle": { "placeholders": { "month": { "type": "String" } } },
+  "@statsSubtitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "statsOverviewTab": "Genel Bakış",
   "statsAiTab": "AI Analiz",
   "statsWrappedLabel": "Aylık Wrapped hazır",
@@ -74,13 +116,37 @@
   "statsPerDaySuffix": "/gün",
   "statsCashBurn": "Nakit Yakım Hızı",
   "statsControlledPace": "Kontrollü Hız · %{percent} avantaj",
-  "@statsControlledPace": { "placeholders": { "percent": { "type": "int" } } },
+  "@statsControlledPace": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "statsFastPace": "Hızlı Tüketim · %{percent} önde",
-  "@statsFastPace": { "placeholders": { "percent": { "type": "int" } } },
+  "@statsFastPace": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "statsCalendarElapsed": "Ayın %{percent}'si geçti",
-  "@statsCalendarElapsed": { "placeholders": { "percent": { "type": "int" } } },
+  "@statsCalendarElapsed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "statsBudgetUsed": "Bütçenin %{percent}'ü harcandı",
-  "@statsBudgetUsed": { "placeholders": { "percent": { "type": "int" } } },
+  "@statsBudgetUsed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "statsCalculationBreakdown": "Hesaplama Dökümü",
   "statsHide": "Gizle",
   "statsViewDetails": "Detayı Gör",
@@ -90,17 +156,41 @@
   "statsPlannedSavings": "Planlı birikim hedef payı",
   "statsNetAvailable": "Gerçek Harcanabilir Alan",
   "statsDailyStreak": "{count} Günlük Limit Serisi",
-  "@statsDailyStreak": { "placeholders": { "count": { "type": "int" } } },
+  "@statsDailyStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statsStreakBroken": "Limit Serisi Kesildi",
   "statsZeroSpendDays": "0 ₺ harcanan günler otomatik Harcamasız sayılır",
   "statsBestStreak": "En İyi: {count} Gün",
-  "@statsBestStreak": { "placeholders": { "count": { "type": "int" } } },
+  "@statsBestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statsNoSpend": "Harcamasız",
   "statsWithinLimit": "Limit İçi",
   "statsOverLimitShort": "Aşım",
   "statsWaiting": "Bekliyor",
   "statsStreakCompliance": "Son 30 günün {days} gününde günlük {limit} limitinin altında kaldın (%{percent} uyum).",
-  "@statsStreakCompliance": { "placeholders": { "days": { "type": "int" }, "limit": { "type": "String" }, "percent": { "type": "int" } } },
+  "@statsStreakCompliance": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "statsSavingsBalance": "Tasarruf Oranı ve Gider Dengesi",
   "statsAllocationHint": "Gelirinin sabit gider, değişken harcama ve tasarruf dağılımı.",
   "statsAboveRule": "50/30/20 kuralı üstünde",
@@ -114,19 +204,46 @@
   "statsDailySpendLabel": "harcandı",
   "statsCategoryChanges": "Önceki Aya Göre Kategori Farkları",
   "statsCompareMonths": "{current} vs {previous} · Tavan için satıra dokun",
-  "@statsCompareMonths": { "placeholders": { "current": { "type": "String" }, "previous": { "type": "String" } } },
+  "@statsCompareMonths": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
   "statsFilterAll": "Tümü",
   "statsFilterIncreasing": "Artanlar",
   "statsFilterDecreasing": "Azalanlar",
   "statsCapLabel": "Tavan: {amount}",
-  "@statsCapLabel": { "placeholders": { "amount": { "type": "String" } } },
+  "@statsCapLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "savingsTitle": "Birikim Hesapları",
   "savingsCreateGoal": "Yeni Hedef",
   "savingsTotalBalance": "Toplam Birikim Bakiyesi",
   "savingsActiveGoals": "{count} aktif hedef hesabı",
-  "@savingsActiveGoals": { "placeholders": { "count": { "type": "int" } } },
+  "@savingsActiveGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savingsOverallTarget": "Genel Hedef: {amount}",
-  "@savingsOverallTarget": { "placeholders": { "amount": { "type": "String" } } },
+  "@savingsOverallTarget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "savingsNoGoalsTitle": "Henüz birikim hedefin yok",
   "savingsNoGoalsBody": "Araba, tatil, ev veya başka bir hedef için ilk birikim hesabını oluştur.",
   "savingsFirstGoal": "İlk Hedefi Oluştur",
@@ -135,18 +252,42 @@
   "savingsGoalName": "Hedef Adı",
   "savingsGoalNameHint": "Örn: Yaz Tatili",
   "savingsTargetAmount": "Hedef Tutar ({currency})",
-  "@savingsTargetAmount": { "placeholders": { "currency": { "type": "String" } } },
+  "@savingsTargetAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "savingsStartingBalance": "Başlangıç Bakiyesi",
   "savingsCreateAccount": "Birikim Hesabı Oluştur",
   "savingsUpdate": "Güncelle",
   "savingsDeleteAccount": "Birikim Hesabını Sil",
   "savingsGoalCompleted": "Hedef tamamlandı!",
   "savingsRemaining": "Kalan: {amount} · ~{months} ay",
-  "@savingsRemaining": { "placeholders": { "amount": { "type": "String" }, "months": { "type": "int" } } },
+  "@savingsRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "savingsAddBudget": "Bütçe Ekle",
   "savingsDeleteTitle": "Birikim Hesabını Sil",
   "savingsDeleteConfirm": "\"{name}\" hesabını ({amount}) silmek istediğine emin misin?",
-  "@savingsDeleteConfirm": { "placeholders": { "name": { "type": "String" }, "amount": { "type": "String" } } },
+  "@savingsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "savingsCancel": "Vazgeç",
   "savingsDelete": "Sil",
   "savingsDeleted": "Birikim hesabı silindi",
@@ -154,25 +295,79 @@
   "savingsInvalidAmount": "Sıfırdan büyük bir tutar girin.",
   "savingsTransfer": "Birikime Aktar",
   "savingsCurrentBalance": "Mevcut: {current} / {target}",
-  "@savingsCurrentBalance": { "placeholders": { "current": { "type": "String" }, "target": { "type": "String" } } },
+  "@savingsCurrentBalance": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "savingsPresetHome": "Ev",
   "savingsPresetTrip": "Tatil",
   "savingsPresetEmergency": "Acil Durum",
   "savingsCreated": "{name} birikim hedefi oluşturuldu",
-  "@savingsCreated": { "placeholders": { "name": { "type": "String" } } },
+  "@savingsCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "savingsUpdated": "{name} birikim hedefi güncellendi",
-  "@savingsUpdated": { "placeholders": { "name": { "type": "String" } } },
+  "@savingsUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "savingsBudgetAdded": "{amount}, {name} hedefine eklendi",
-  "@savingsBudgetAdded": { "placeholders": { "name": { "type": "String" }, "amount": { "type": "String" } } },
+  "@savingsBudgetAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "savingsTransferNote": "Birikim hesabına aktarım",
   "homeNew": "+ Yeni",
   "homeSeeAll": "Tümü",
   "homeTargetAmount": "Hedef: {amount}",
-  "@homeTargetAmount": { "placeholders": { "amount": { "type": "String" } } },
+  "@homeTargetAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeSubscriptionsTitle": "Abonelikler • {amount}/ay",
-  "@homeSubscriptionsTitle": { "placeholders": { "amount": { "type": "String" } } },
+  "@homeSubscriptionsTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeSubscriptionUpcoming": "{name} • {days} gün kaldı ({amount})",
-  "@homeSubscriptionUpcoming": { "placeholders": { "name": { "type": "String" }, "days": { "type": "int" }, "amount": { "type": "String" } } },
+  "@homeSubscriptionUpcoming": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeManage": "Yönet",
   "homeRecentTransactions": "Son İşlemler",
   "homeSeeAllTransactions": "Tümünü Gör",
@@ -182,9 +377,27 @@
   "homeCategoryDining": "Yeme-İçme",
   "homeCategoryTransport": "Ulaşım",
   "homeTransactionDetails": "{category} · {date}, {time}",
-  "@homeTransactionDetails": { "placeholders": { "category": { "type": "String" }, "date": { "type": "String" }, "time": { "type": "String" } } },
+  "@homeTransactionDetails": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "homeTransactionExpense": "−{amount}",
-  "@homeTransactionExpense": { "placeholders": { "amount": { "type": "String" } } },
+  "@homeTransactionExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "navHome": "Ana Sayfa",
   "navTransactions": "İşlemler",
   "navStats": "İstatistik",
@@ -252,18 +465,42 @@
   "entryBudgetDetail": "Harcamalarını ekle. Günlük limitinden ne kadar kaldığını anında gör.",
   "entryBudgetRemaining": "Bugün limitten kalan",
   "entryBudgetSpent": "Harcanan: {amount}",
-  "@entryBudgetSpent": {"placeholders":{"amount":{"type":"String"}}},
+  "@entryBudgetSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "entryBudgetLimit": "Limit: {amount}",
-  "@entryBudgetLimit": {"placeholders":{"amount":{"type":"String"}}},
+  "@entryBudgetLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "entryBudgetToday": "Bugünkü işlem",
   "entrySavingsTitle": "Bir sonraki hedefin somutlaşsın.",
   "entrySavingsDetail": "Bir hedef belirle, kenara koyduklarını kaydet ve kalan tutarı takip et.",
   "entrySavingsGoal": "Birikim hedefi",
   "entrySavingsSaved": "Şimdiye kadar biriken",
   "entrySavingsTarget": "Hedef: {amount}",
-  "@entrySavingsTarget": {"placeholders":{"amount":{"type":"String"}}},
+  "@entrySavingsTarget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "entrySavingsLeft": "Kalan: {amount}",
-  "@entrySavingsLeft": {"placeholders":{"amount":{"type":"String"}}},
+  "@entrySavingsLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "entrySubsTitle": "Sıradaki ödemeyi önceden gör.",
   "entrySubsDetail": "Abonelik ücretlerini ve yenileme günlerini tek yerde takip et.",
   "entrySubsRenewals": "Yaklaşan yenilemeler",
@@ -273,7 +510,16 @@
   "entrySubsMonthly": "Aylık yenileme",
   "entrySubsGym": "Spor salonu",
   "entryExampleProgress": "Örnek {current} / {total}",
-  "@entryExampleProgress": {"placeholders":{"current":{"type":"String"},"total":{"type":"String"}}},
+  "@entryExampleProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "entryPause": "Duraklat",
   "entryResume": "Sürdür",
   "entryNext": "Sonraki",
@@ -292,18 +538,25 @@
   "entryNameHint": "Örn. Deniz Yılmaz",
   "entryEmailHint": "ornek@eposta.com",
   "entryPassword": "Şifre",
-  "entryPasswordHint": "Örnek şifreni yaz",
+  "entryPasswordHint": "Şifreni yaz",
   "entryPasswordShow": "Şifreyi göster",
   "entryPasswordHide": "Şifreyi gizle",
   "entryPasswordLength": "En az 8 karakter kullan.",
   "entryNameRequired": "Adını ve soyadını yaz.",
   "entryEmailInvalid": "Geçerli bir e-posta adresi gir.",
-  "entryPasswordRequired": "Örnek bir şifre gir.",
+  "entryPasswordRequired": "Şifreni gir.",
   "entryForgotPassword": "Şifremi unuttum",
-  "entryResetTitle": "Şifreni mi unuttun?",
-  "entryResetInfo": "Şifre sıfırlama akışını dene. Gerçek e-posta gönderilmez.",
-  "entryResetAction": "Sıfırlamayı önizle",
-  "entryResetDone": "Şifre sıfırlama önizlemesi tamamlandı. E-posta gönderilmedi.",
+  "authVerifyEmail": "Gelen kutunu kontrol edip e-posta adresini doğrula. Ardından buradan giriş yap.",
+  "authInvalidCredentials": "E-posta adresini ve şifreni kontrol et.",
+  "authEmailNotConfirmed": "Giriş yapmadan önce e-posta adresini doğrula.",
+  "authWeakPassword": "En az 8 karakter ve en fazla 72 bayt içeren daha güçlü bir şifre kullan.",
+  "authRateLimited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+  "authEmailDeliveryUnavailable": "Bu adrese doğrulama e-postası gönderemedik.",
+  "authRequestRejected": "Bilgilerini kontrol edip tekrar dene.",
+  "authUnavailable": "Giriş hizmetine ulaşılamadı. Biraz sonra tekrar dene.",
+  "authOperationFailed": "Bir sorun oluştu. Lütfen tekrar dene.",
+  "authRestoreFailed": "Kayıtlı oturumun açılamadı. Tekrar giriş yapabilirsin.",
+  "authStorageUnavailable": "Cihazın güvenli deposuna erişilemedi. Uygulamayı kapatıp yeniden aç ve tekrar dene.",
   "entryOr": "veya",
   "entryGoogleSignIn": "Google ile giriş",
   "entryNewHere": "İlk kez mi geliyorsun?",
@@ -325,17 +578,44 @@
   "entrySalaryHelp": "Daha sonra Profil’de Maaş ve Düzenli Gelirler bölümünden değiştirebilirsin.",
   "entrySalaryInvalid": "Sıfırdan büyük, geçerli bir tutar gir.",
   "entrySalaryContinue": "Maaşı kaydet ve devam et",
-  "entrySalaryDemo": "Bu önizleme için örnek bir tutar kullan.",
+  "entrySalaryLocal": "Maaş tutarın bu oturum boyunca kullanılır.",
   "profileNameHint": "Adınızı girin",
   "profileEmailHint": "E-posta adresinizi girin",
   "profileSave": "Değişiklikleri Kaydet",
   "profileEditSaved": "Profil bilgileriniz güncellendi",
   "profileActiveGoals": "{count} hedef · {amount} birikim",
-  "@profileActiveGoals": { "placeholders": { "count": { "type": "int" }, "amount": { "type": "String" } } },
+  "@profileActiveGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "profileSalaryValue": "{amount} · her ayın {day}. günü",
-  "@profileSalaryValue": { "placeholders": { "amount": { "type": "String" }, "day": { "type": "int" } } },
+  "@profileSalaryValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "profileSubscriptionValue": "{count} aktif · {amount}/ay",
-  "@profileSubscriptionValue": { "placeholders": { "count": { "type": "int" }, "amount": { "type": "String" } } },
+  "@profileSubscriptionValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddExpense": "Harcama",
   "quickAddIncome": "Gelir",
   "quickAddVoice": "Ses",
@@ -346,9 +626,21 @@
   "quickAddCalendar": "Takvim",
   "quickAddPastDateImpact": "Geçmiş tarihli kayıt · Bugünkü limiti etkilemez, aylık bütçeye eklenir.",
   "quickAddRemainingAfter": "İşlem sonrası kalan limit: {amount}",
-  "@quickAddRemainingAfter": { "placeholders": { "amount": { "type": "String" } } },
+  "@quickAddRemainingAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddOverLimit": "Bu işlem günlük limiti {amount} aşacak.",
-  "@quickAddOverLimit": { "placeholders": { "amount": { "type": "String" } } },
+  "@quickAddOverLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddNote": "Kısa not (opsiyonel)",
   "quickAddSaveExpense": "Harcamayı Kaydet",
   "quickAddSaveIncome": "Geliri Kaydet",
@@ -362,11 +654,23 @@
   "quickAddCategorySavings": "Birikim",
   "homeCategoryOther": "Diğer",
   "homeTransactionIncome": "+{amount}",
-  "@homeTransactionIncome": { "placeholders": { "amount": { "type": "String" } } },
+  "@homeTransactionIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "dailyLimitThresholdNotice": "Harcaman limitinin %75'ine ve %100'üne ulaştığında bildirim alırsın.",
   "dailyLimitUpdated": "Günlük limit {amount} olarak güncellendi",
   "dailyLimitSave": "Limiti Güncelle",
-  "@dailyLimitUpdated": { "placeholders": { "amount": { "type": "String" } } },
+  "@dailyLimitUpdated": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "salarySheetTitle": "Maaş & Düzenli Gelir",
   "salaryAutoRepeat": "Her ay otomatik tekrarla",
   "salaryAutoRepeatSubtitle": "Gelirin maaş gününde bütçene eklenir.",
@@ -426,7 +730,13 @@
   "subscriptionCycleUnitQuarterly": "/3 ay",
   "subscriptionCycleUnitYearly": "/yıl",
   "subscriptionRenewalDay": "Ayın {day}’i",
-  "@subscriptionRenewalDay": { "placeholders": { "day": { "type": "int" } } },
+  "@subscriptionRenewalDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "transactionsEmpty": "Henüz işlem kaydı bulunmuyor.",
   "subscriptionsEmpty": "Henüz aboneliğiniz yok. İlk aboneliğinizi ekleyebilirsiniz.",
   "homeNoSubscriptions": "Henüz aboneliğiniz yok",
@@ -476,12 +786,33 @@
   "statsAiDemoAverage": "Demo ortalaması",
   "statsAiYourShare": "Senin payın",
   "statsAiBand": "Örnek bandı {low}–{high}",
-  "@statsAiBand": {"placeholders":{"low":{"type":"String"},"high":{"type":"String"}}},
+  "@statsAiBand": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiNoIncome": "Kıyaslama için gelir kaydı gerekir.",
   "statsAiBenchmarkHigher": "Payın demo ortalamasından {points} yüzde puan yüksek.",
-  "@statsAiBenchmarkHigher": {"placeholders":{"points":{"type":"String"}}},
+  "@statsAiBenchmarkHigher": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiBenchmarkLower": "Payın demo ortalamasından {points} yüzde puan düşük.",
-  "@statsAiBenchmarkLower": {"placeholders":{"points":{"type":"String"}}},
+  "@statsAiBenchmarkLower": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiBenchmarkEqual": "Payın demo ortalamasıyla aynı.",
   "statsAiAdviceTitle": "Fino’nun önerisi",
   "statsAiAdviceNoIncome": "Gelirini eklediğinde kategori harcamalarını bütçendeki payıyla kıyaslayabilirsin.",
@@ -491,12 +822,24 @@
   "statsAiAdviceInBand": "Bu kategori örnek bandında. Bir alışkanlığını değiştirmeden önce benzer alışverişlerin fiyatına bak.",
   "statsAiBenchmarkDetails": "Bu kıyas neye dayanıyor?",
   "statsAiBenchmarkMethod": "{date} tarihine kadar kayıtlı kategori gideri aylık gelire oranlandı. Karşılaştırma bandı ve ortalama örnek değerlerdir.",
-  "@statsAiBenchmarkMethod": {"placeholders":{"date":{"type":"String"}}},
+  "@statsAiBenchmarkMethod": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiSubscriptionLabel": "Abonelik analizi",
   "statsAiSubscriptionTitle": "Ödediğine değiyor mu?",
   "statsAiSubscriptionPick": "İncelenecek abonelik",
   "statsAiSubscriptionUsage": "{name} için rapor dönemindeki kullanımın nasıldı?",
-  "@statsAiSubscriptionUsage": {"placeholders":{"name":{"type":"String"}}},
+  "@statsAiSubscriptionUsage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiUsageUnknown": "Emin değilim",
   "statsAiUsageOften": "Düzenli",
   "statsAiUsageNever": "Hiç",
@@ -505,21 +848,51 @@
   "statsAiSubscriptionPlans": "Planı karşılaştır",
   "statsAiSubscriptionRenewal": "Yenilemeden önce kontrol et",
   "statsAiSubscriptionShare": "Aktif abonelik giderlerinin yaklaşık {share} kadarı bu üyelikten geliyor. Kullanım sıklığını seçersen öneri buna göre değişir.",
-  "@statsAiSubscriptionShare": {"placeholders":{"share":{"type":"String"}}},
+  "@statsAiSubscriptionShare": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiSubscriptionRegular": "Kullandığın özellikleri kapsayan daha uygun bir plan olup olmadığını karşılaştır.",
   "statsAiSubscriptionUnused": "Yenileme tarihini ve iptal şartlarını kontrol et. Aynı ücretle bir yıl devam etmenin tahmini maliyeti {amount}.",
-  "@statsAiSubscriptionUnused": {"placeholders":{"amount":{"type":"String"}}},
+  "@statsAiSubscriptionUnused": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiHabitLabel": "Alışkanlık sinyali",
   "statsAiHabitTitle": "Hafta sonu harcama yoğunluğu",
   "statsAiHabitSummary": "Faturalar hariç harcamalarının {share} kadarı hafta sonunda. Bu pay {days} ayrı hafta sonu günündeki kayıtlara dayanıyor.",
-  "@statsAiHabitSummary": {"placeholders":{"share":{"type":"String"},"days":{"type":"String"}}},
+  "@statsAiHabitSummary": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiHabitEvidence": "Örnek işlemleri gör",
   "statsAiHabitTry": "Bir hafta sonu deneyi",
   "statsAiHabitAction": "Bir sonraki hafta sonundan önce alışveriş ve dışarı çıkma masraflarını ayrı planla. En büyük işlemin önceden planlanıp planlanmadığını not et.",
   "statsAiContext": "Harcamanın bağlamı",
   "statsAiLargeTitle": "Ayı tek bir işlem mi etkiledi?",
   "statsAiLargeSummary": "{title}, faturalar hariç giderlerinin {share} kadarını oluşturuyor.",
-  "@statsAiLargeSummary": {"placeholders":{"title":{"type":"String"},"share":{"type":"String"}}},
+  "@statsAiLargeSummary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiRecorded": "Kayıtlı gider",
   "statsAiWithoutPurchase": "Bu işlem hariç",
   "statsAiNextReport": "Bir sonraki rapor için",
@@ -531,13 +904,40 @@
   "statsAiQuestionRoutine": "Bu gideri gelecek aya da yazmalı mıyım?",
   "statsAiQuestionPriority": "İlk hangi adımı deneyeyim?",
   "statsAiAnswerSmall": "{count} kahve işleminde toplam {total} harcadın. Bir kahve alışverişini azaltmayı denersen {average} ortalamayı başlangıç ölçüsü olarak kullanabilirsin.",
-  "@statsAiAnswerSmall": {"placeholders":{"total":{"type":"String"},"count":{"type":"String"},"average":{"type":"String"}}},
+  "@statsAiAnswerSmall": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiAnswerSmallMissing": "Bir örüntü çıkarmak için yeterli kahve kaydı yok. Benzer alışverişleri aynı kategoriye kaydet.",
   "statsAiAnswerRoutine": "{title} tek başına {amount}. Düzenli bir ödemeyse gelecek ayın planında yer aç. Tek seferlikse olağan giderlerini bu işlem hariç karşılaştır.",
-  "@statsAiAnswerRoutine": {"placeholders":{"title":{"type":"String"},"amount":{"type":"String"}}},
+  "@statsAiAnswerRoutine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiAnswerRoutineMissing": "Tek başına öne çıkan bir işlem yok. Düzenli ödemeleri ayırıp esnek harcamaları tamamlanmış aylara göre karşılaştır.",
   "statsAiAnswerPriority": "İlk olarak {name} yenilemesini kontrol et. Rapor döneminde kullanmadığını belirttin.",
-  "@statsAiAnswerPriority": {"placeholders":{"name":{"type":"String"}}},
+  "@statsAiAnswerPriority": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "statsAiAnswerPriorityDefault": "Bir düzenli gider seçip sonraki yenilemeden önce ne sıklıkla kullandığını not et.",
   "statsAiDataNote": "Karşılaştırma değerleri örnektir. Öneriler rapordaki kayıtlara göre değişir."
 }

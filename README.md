@@ -4,7 +4,7 @@ Finmanage, kişisel bütçe ve finans takibi için geliştirilecek Flutter mobil
 
 ## Durum
 
-Bu depo prototipten ana sayfaya geçişin başlangıç aşamasındadır. Ana sayfa yerleşimi tema renkleriyle kuruldu ve prototip verisiyle gösterilir. Diğer ekranlar, gerçek kimlik doğrulama, finansal veri katmanı ve backend henüz eklenmedi. Supabase bağlantısı UI tasarımı kabul edildikten sonra planlanmıştır.
+E-posta ile kayıt, giriş ve oturum yönetimi Node.js API üzerinden Supabase Auth'a bağlıdır. Demo oturumu örnek verileri kullanır. Finans verileri henüz API üzerinden kaydedilmez.
 
 ## Başlangıç
 
@@ -14,6 +14,30 @@ Flutter SDK ve Android/iOS geliştirme araçlarını kurduktan sonra:
 flutter pub get
 flutter run
 ```
+
+### Node.js API
+
+Node.js 22.11 veya üzerini kullan. `backend/.env.example` dosyasını `backend/.env` olarak kopyala. `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerlerini Supabase proje panelindeki **Connect** bölümünden al. Yerel `.env` dosyası Git tarafından izlenmez.
+
+```sh
+cd backend
+npm start
+```
+
+API varsayılan olarak `http://127.0.0.1:3000` adresinde dinler. `GET /health` Supabase Auth bağlantısı için `200` veya `503` döndürür.
+
+`POST /api/v1/auth/register`, `/login`, `/refresh` ve `/logout` uçları kayıt ve oturum işlemlerini yürütür. Kayıt doğrulama bekliyorsa `202` döner. E-postadaki bağlantıyla adresi doğruladıktan sonra uygulamada giriş yap. Supabase Auth ayarlarındaki **Site URL** doğrulama sonrası tarayıcıda açılacak adresi belirler. Supabase'in varsayılan e-posta hizmetiyle ekip üyesinin adresini kullanarak test et. [Supabase e-posta gönderimi](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Android emülatörü debug modunda `http://10.0.2.2:3000` adresini kullanır. USB ile bağlı Android cihazında proje kökünden çalıştır:
+
+```sh
+adb reverse tcp:3000 tcp:3000
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
+```
+
+Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
+
+### Flutter doğrulaması
 
 Statik analiz ve test komutları:
 
@@ -34,4 +58,4 @@ flutter test
 
 ## Teknoloji kararları
 
-İlk iskelet Flutter'ın yerleşik widget ve test altyapısını kullanır. Durum yönetimi, yönlendirme, kalıcı veri, backend ve analitik seçimleri ilgili ihtiyaçlar netleştiğinde belgelenerek eklenecektir. Bu başlangıçta gereksiz bağımlılık eklenmemiştir.
+Flutter arayüzü ve oturumu Riverpod ile yönetilir. Flutter, Node.js API ile HTTP üzerinden iletişim kurar. Supabase yapılandırması Node.js servisinde tutulur.

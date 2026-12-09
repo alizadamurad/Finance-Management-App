@@ -869,7 +869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryPassword => 'Password';
 
   @override
-  String get entryPasswordHint => 'Enter a sample password';
+  String get entryPasswordHint => 'Enter your password';
 
   @override
   String get entryPasswordShow => 'Show password';
@@ -887,24 +887,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryEmailInvalid => 'Enter a valid email address.';
 
   @override
-  String get entryPasswordRequired => 'Enter a sample password.';
+  String get entryPasswordRequired => 'Enter your password.';
 
   @override
   String get entryForgotPassword => 'Forgot password';
 
   @override
-  String get entryResetTitle => 'Forgot your password?';
+  String get authVerifyEmail =>
+      'Check your inbox and confirm your email address, then sign in here.';
 
   @override
-  String get entryResetInfo =>
-      'Try the password reset flow. A real email won’t be sent.';
+  String get authInvalidCredentials => 'Check your email address and password.';
 
   @override
-  String get entryResetAction => 'Preview password reset';
+  String get authEmailNotConfirmed =>
+      'Confirm your email address before signing in.';
 
   @override
-  String get entryResetDone =>
-      'Password reset demo completed. No email was sent.';
+  String get authWeakPassword =>
+      'Use a stronger password with at least 8 characters and no more than 72 bytes.';
+
+  @override
+  String get authRateLimited =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authEmailDeliveryUnavailable =>
+      'We couldn’t send a confirmation email to this address.';
+
+  @override
+  String get authRequestRejected => 'Check your details and try again.';
+
+  @override
+  String get authUnavailable =>
+      'Couldn’t reach the sign-in service. Try again in a moment.';
+
+  @override
+  String get authOperationFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get authRestoreFailed =>
+      'Your saved session couldn’t be restored. You can sign in again.';
+
+  @override
+  String get authStorageUnavailable =>
+      'Couldn’t access secure storage on this device. Restart the app and try again.';
 
   @override
   String get entryOr => 'or';
@@ -972,7 +999,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entrySalaryContinue => 'Save salary and continue';
 
   @override
-  String get entrySalaryDemo => 'Use a sample amount for this preview.';
+  String get entrySalaryLocal =>
+      'Your salary amount is used during this session.';
 
   @override
   String get profileNameHint => 'Enter your name';

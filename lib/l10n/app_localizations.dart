@@ -1649,7 +1649,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter a sample password'**
+  /// **'Enter your password'**
   String get entryPasswordHint;
 
   /// No description provided for @entryPasswordShow.
@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryPasswordRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter a sample password.'**
+  /// **'Enter your password.'**
   String get entryPasswordRequired;
 
   /// No description provided for @entryForgotPassword.
@@ -1694,29 +1694,71 @@ abstract class AppLocalizations {
   /// **'Forgot password'**
   String get entryForgotPassword;
 
-  /// No description provided for @entryResetTitle.
+  /// No description provided for @authVerifyEmail.
   ///
   /// In en, this message translates to:
-  /// **'Forgot your password?'**
-  String get entryResetTitle;
+  /// **'Check your inbox and confirm your email address, then sign in here.'**
+  String get authVerifyEmail;
 
-  /// No description provided for @entryResetInfo.
+  /// No description provided for @authInvalidCredentials.
   ///
   /// In en, this message translates to:
-  /// **'Try the password reset flow. A real email won’t be sent.'**
-  String get entryResetInfo;
+  /// **'Check your email address and password.'**
+  String get authInvalidCredentials;
 
-  /// No description provided for @entryResetAction.
+  /// No description provided for @authEmailNotConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Preview password reset'**
-  String get entryResetAction;
+  /// **'Confirm your email address before signing in.'**
+  String get authEmailNotConfirmed;
 
-  /// No description provided for @entryResetDone.
+  /// No description provided for @authWeakPassword.
   ///
   /// In en, this message translates to:
-  /// **'Password reset demo completed. No email was sent.'**
-  String get entryResetDone;
+  /// **'Use a stronger password with at least 8 characters and no more than 72 bytes.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get authRateLimited;
+
+  /// No description provided for @authEmailDeliveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t send a confirmation email to this address.'**
+  String get authEmailDeliveryUnavailable;
+
+  /// No description provided for @authRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your details and try again.'**
+  String get authRequestRejected;
+
+  /// No description provided for @authUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach the sign-in service. Try again in a moment.'**
+  String get authUnavailable;
+
+  /// No description provided for @authOperationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authOperationFailed;
+
+  /// No description provided for @authRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved session couldn’t be restored. You can sign in again.'**
+  String get authRestoreFailed;
+
+  /// No description provided for @authStorageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t access secure storage on this device. Restart the app and try again.'**
+  String get authStorageUnavailable;
 
   /// No description provided for @entryOr.
   ///
@@ -1844,11 +1886,11 @@ abstract class AppLocalizations {
   /// **'Save salary and continue'**
   String get entrySalaryContinue;
 
-  /// No description provided for @entrySalaryDemo.
+  /// No description provided for @entrySalaryLocal.
   ///
   /// In en, this message translates to:
-  /// **'Use a sample amount for this preview.'**
-  String get entrySalaryDemo;
+  /// **'Your salary amount is used during this session.'**
+  String get entrySalaryLocal;
 
   /// No description provided for @profileNameHint.
   ///

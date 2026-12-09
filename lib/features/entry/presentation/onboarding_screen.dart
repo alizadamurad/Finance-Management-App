@@ -14,11 +14,13 @@ class OnboardingScreen extends StatefulWidget {
     required this.onSignUp,
     required this.onSignIn,
     required this.onDemo,
+    this.sessionRestoreFailed = false,
   });
 
   final VoidCallback onSignUp;
   final VoidCallback onSignIn;
   final VoidCallback onDemo;
+  final bool sessionRestoreFailed;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -115,6 +117,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const EntryHeader(),
+                            if (widget.sessionRestoreFailed) ...[
+                              const SizedBox(height: 12),
+                              EntryNotice(message: l10n.authRestoreFailed),
+                            ],
                             const SizedBox(height: 15),
                             Text.rich(
                               TextSpan(

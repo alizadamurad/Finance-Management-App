@@ -1,4 +1,8 @@
+import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/auth/data/auth_session.dart';
+import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/features/entry/presentation/entry_auth_screen.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
 import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
@@ -7,31 +11,26 @@ import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/statistics/providers/statistics_access_provider.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'finmanage_shell.dart';
 
-enum _EntryPage { onboarding, signIn, signUp, salary, workspace }
+enum _EntryPage { onboarding, signIn, signUp, demo }
 
-class FinmanageEntryFlow extends StatefulWidget {
+class FinmanageEntryFlow extends ConsumerStatefulWidget {
   const FinmanageEntryFlow({super.key});
 
   @override
-  State<FinmanageEntryFlow> createState() => _FinmanageEntryFlowState();
+  ConsumerState<FinmanageEntryFlow> createState() => _FinmanageEntryFlowState();
 }
 
-class _FinmanageEntryFlowState extends State<FinmanageEntryFlow> {
-  static const _demoProfile = EntryAccountDraft(
-    name: 'Mert Aydın',
-    email: 'mert.aydin@example.com',
-  );
-
+class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   final _workspaceNavigator = GlobalKey<NavigatorState>();
   _EntryPage _page = _EntryPage.onboarding;
   _EntryPage _demoReturnPage = _EntryPage.onboarding;
-  EntryAccountDraft? _draft;
-  _WorkspaceSession? _session;
+  String? _verificationEmail;
 
   void _goTo(_EntryPage page) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -41,75 +40,44 @@ class _FinmanageEntryFlowState extends State<FinmanageEntryFlow> {
 
   void _openDemo() {
     _demoReturnPage = _page;
-    _session = _WorkspaceSession(
-      profile: _demoProfile,
-      home: HomePreviewData.prototype,
-      isDemo: true,
-    );
-    _goTo(_EntryPage.workspace);
+    _goTo(_EntryPage.demo);
   }
 
-  void _beginRegistration(EntryAccountDraft draft) {
-    _draft = draft;
-    _goTo(_EntryPage.salary);
+  void _verificationRequired(String email) {
+    _verificationEmail = email;
+    _goTo(_EntryPage.signIn);
   }
 
-  void _finishRegistration(double salary) {
-    final draft = _draft;
-    if (draft == null) return;
-    final sample = HomePreviewData.prototype;
-    _session = _WorkspaceSession(
-      profile: draft,
-      home: sample.copyWith(
-        firstName: draft.name.split(RegExp(r'\s+')).first,
-        monthlySalary: salary,
-        monthlyIncome: sample.monthlyIncome - sample.monthlySalary + salary,
-      ),
-      isDemo: false,
-    );
-    _draft = null;
-    _goTo(_EntryPage.workspace);
-  }
-
-  void _leaveWorkspace({bool createAccount = false}) {
-    final returnPage = switch ((createAccount, _session?.isDemo)) {
-      (true, _) => _EntryPage.signUp,
-      (false, true) => _demoReturnPage,
-      _ => _EntryPage.signIn,
-    };
-    _session = null;
-    _draft = null;
-    _goTo(returnPage);
-  }
-
-  Future<void> _back() async {
-    switch (_page) {
-      case _EntryPage.workspace:
-        final navigator = _workspaceNavigator.currentState;
-        if (navigator != null && navigator.canPop()) {
-          await navigator.maybePop();
-        } else {
-          _leaveWorkspace();
-        }
-      case _EntryPage.salary:
-        _draft = null;
-        _goTo(_EntryPage.signUp);
-      case _EntryPage.signIn:
-      case _EntryPage.signUp:
-        _goTo(_EntryPage.onboarding);
-      case _EntryPage.onboarding:
-        break;
+  Future<void> _backFromDemo() async {
+    final navigator = _workspaceNavigator.currentState;
+    if (navigator != null && navigator.canPop()) {
+      await navigator.maybePop();
+    } else {
+      _goTo(_demoReturnPage);
     }
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: _page == _EntryPage.onboarding,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _back();
-    },
-    child: switch (_page) {
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authSessionProvider);
+    ref.listen(authSessionProvider, (previous, next) {
+      if (previous?.value != null && next.hasValue && next.value == null) {
+        _verificationEmail = null;
+        _goTo(_EntryPage.signIn);
+      }
+    });
+    if (auth.value case final session?) {
+      return _AuthenticatedEntry(
+        key: ValueKey(session.account.id),
+        account: session.account,
+      );
+    }
+    if (auth.isLoading && _page != _EntryPage.demo) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return switch (_page) {
       _EntryPage.onboarding => OnboardingScreen(
+        sessionRestoreFailed: auth.hasError,
         onSignUp: () => _goTo(_EntryPage.signUp),
         onSignIn: () => _goTo(_EntryPage.signIn),
         onDemo: _openDemo,
@@ -122,71 +90,153 @@ class _FinmanageEntryFlowState extends State<FinmanageEntryFlow> {
           _page == _EntryPage.signUp ? _EntryPage.signIn : _EntryPage.signUp,
         ),
         onDemo: _openDemo,
-        onCreate: _beginRegistration,
+        onVerificationRequired: _verificationRequired,
+        verificationEmail: _page == _EntryPage.signIn
+            ? _verificationEmail
+            : null,
       ),
-      _EntryPage.salary => EntrySalaryScreen(
-        onBack: _back,
-        onContinue: _finishRegistration,
+      _EntryPage.demo => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _backFromDemo();
+        },
+        child: _EntryWorkspace(
+          profileName: 'Mert Aydın',
+          profileEmail: 'mert.aydin@example.com',
+          home: HomePreviewData.prototype,
+          navigatorKey: _workspaceNavigator,
+          onExit: () => _goTo(_demoReturnPage),
+          onCreateAccount: () => _goTo(_EntryPage.signUp),
+        ),
       ),
-      _EntryPage.workspace => _EntryWorkspace(
-        session: _session!,
-        navigatorKey: _workspaceNavigator,
-        onExit: () => _leaveWorkspace(),
-        onCreateAccount: () => _leaveWorkspace(createAccount: true),
-      ),
-    },
-  );
+    };
+  }
 }
 
-class _WorkspaceSession {
-  const _WorkspaceSession({
-    required this.profile,
-    required this.home,
-    required this.isDemo,
-  });
+class _AuthenticatedEntry extends ConsumerStatefulWidget {
+  const _AuthenticatedEntry({super.key, required this.account});
 
-  final EntryAccountDraft profile;
-  final HomePreviewData home;
-  final bool isDemo;
+  final AuthAccount account;
+
+  @override
+  ConsumerState<_AuthenticatedEntry> createState() =>
+      _AuthenticatedEntryState();
+}
+
+class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final String _salarySetupKey = 'entry.salarySetup.${widget.account.id}';
+  late HomePreviewData? _home =
+      ref.read(sharedPreferencesProvider).getBool(_salarySetupKey) == true
+      ? _initialHome()
+      : null;
+  bool _savingSetup = false;
+  bool _signingOut = false;
+
+  HomePreviewData _initialHome({double salary = 0}) => HomePreviewData.empty(
+    firstName: widget.account.displayName.split(RegExp(r'\s+')).first,
+    monthlySalary: salary,
+  );
+
+  Future<void> _finishSetup(double salary) async {
+    if (_savingSetup || _signingOut) return;
+    _savingSetup = true;
+    try {
+      await ref.read(sharedPreferencesProvider).setBool(_salarySetupKey, true);
+      if (mounted) setState(() => _home = _initialHome(salary: salary));
+    } on Exception catch (error) {
+      _showFailure(error);
+    } finally {
+      _savingSetup = false;
+    }
+  }
+
+  Future<void> _signOut() async {
+    if (_signingOut || _savingSetup) return;
+    _signingOut = true;
+    try {
+      await ref.read(authSessionProvider.notifier).signOut();
+    } on Exception catch (error) {
+      _showFailure(error);
+    } finally {
+      _signingOut = false;
+    }
+  }
+
+  void _showFailure(Object error) {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(authFailureMessage(l10n, error))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final home = _home;
+    if (home == null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _signOut();
+        },
+        child: EntrySalaryScreen(onBack: _signOut, onContinue: _finishSetup),
+      );
+    }
+    return NavigatorPopHandler<void>(
+      onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
+      child: _EntryWorkspace(
+        profileName: widget.account.displayName,
+        profileEmail: widget.account.email,
+        home: home,
+        navigatorKey: _navigatorKey,
+        onExit: _signOut,
+      ),
+    );
+  }
 }
 
 class _EntryWorkspace extends StatelessWidget {
   const _EntryWorkspace({
-    required this.session,
+    required this.profileName,
+    required this.profileEmail,
+    required this.home,
     required this.navigatorKey,
     required this.onExit,
-    required this.onCreateAccount,
+    this.onCreateAccount,
   });
 
-  final _WorkspaceSession session;
+  final String profileName;
+  final String profileEmail;
+  final HomePreviewData home;
   final GlobalKey<NavigatorState> navigatorKey;
   final VoidCallback onExit;
-  final VoidCallback onCreateAccount;
+  final VoidCallback? onCreateAccount;
 
   @override
   Widget build(BuildContext context) {
+    final createAccount = onCreateAccount;
     final navigator = Navigator(
       key: navigatorKey,
       onGenerateRoute: (settings) => MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => FinmanageShell(
           onSignOut: onExit,
-          profileName: session.profile.name,
-          profileEmail: session.profile.email,
+          profileName: profileName,
+          profileEmail: profileEmail,
         ),
       ),
     );
-    // The nested navigator keeps pages and sheets in the same provider scope.
-    // Leaving this workspace disposes the sample state with it.
     return ProviderScope(
       overrides: [
-        homePreviewProvider.overrideWith(
-          () => HomePreviewController(session.home),
+        homePreviewProvider.overrideWith(() => HomePreviewController(home)),
+        subscriptionProvider.overrideWith(
+          () => createAccount == null
+              ? SubscriptionController(const [])
+              : SubscriptionController(),
         ),
-        subscriptionProvider.overrideWith(SubscriptionController.new),
         statisticsPremiumDemoProvider.overrideWith(StatisticsPremiumDemo.new),
       ],
-      child: session.isDemo
+      child: createAccount != null
           ? Material(
               color: context.finoColors.bg,
               child: SafeArea(
@@ -195,7 +245,7 @@ class _EntryWorkspace extends StatelessWidget {
                   children: [
                     DemoModeBanner(
                       onExit: onExit,
-                      onCreateAccount: onCreateAccount,
+                      onCreateAccount: createAccount,
                     ),
                     Expanded(child: navigator),
                   ],

@@ -1,61 +1,78 @@
-import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'widgets/entry_components.dart';
 
-class EntryAccountDraft {
-  const EntryAccountDraft({required this.name, required this.email});
-
-  final String name;
-  final String email;
-}
-
-class EntryAuthScreen extends StatefulWidget {
+class EntryAuthScreen extends ConsumerStatefulWidget {
   const EntryAuthScreen({
     super.key,
     required this.isSignUp,
     required this.onBack,
     required this.onSwitch,
     required this.onDemo,
-    required this.onCreate,
+    required this.onVerificationRequired,
+    this.verificationEmail,
   });
 
   final bool isSignUp;
   final VoidCallback onBack;
   final VoidCallback onSwitch;
   final VoidCallback onDemo;
-  final ValueChanged<EntryAccountDraft> onCreate;
+  final ValueChanged<String> onVerificationRequired;
+  final String? verificationEmail;
 
   @override
-  State<EntryAuthScreen> createState() => _EntryAuthScreenState();
+  ConsumerState<EntryAuthScreen> createState() => _EntryAuthScreenState();
 }
 
-class _EntryAuthScreenState extends State<EntryAuthScreen> {
+class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.verificationEmail);
+  final _password = TextEditingController();
   bool _passwordHidden = true;
   bool _googleSignInInProgress = false;
+  bool _submitting = false;
+  Object? _error;
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (_form.currentState?.validate() != true) return;
+  Future<void> _submit() async {
+    if (_submitting || _form.currentState?.validate() != true) return;
     FocusScope.of(context).unfocus();
-    if (widget.isSignUp) {
-      widget.onCreate(
-        EntryAccountDraft(name: _name.text.trim(), email: _email.text.trim()),
-      );
-    } else {
-      widget.onDemo();
+    final auth = ref.read(authSessionProvider.notifier);
+    final email = _email.text.trim();
+    final password = _password.text;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      if (widget.isSignUp) {
+        final signedIn = await auth.register(
+          name: _name.text.trim(),
+          email: email,
+          password: password,
+        );
+        if (mounted && !signedIn) widget.onVerificationRequired(email);
+      } else {
+        await auth.signIn(email: email, password: password);
+      }
+    } on Exception catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -71,29 +88,13 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
     }
   }
 
-  Future<void> _previewReset() async {
-    FocusScope.of(context).unfocus();
-    final result = await showFinoBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: context.finoColors.cardBg,
-      builder: (_) => _PasswordResetSheet(initialEmail: _email.text),
-    );
-    if (!mounted || result != true) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).entryResetDone)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final signUp = widget.isSignUp;
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final text = context.finoText;
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -102,7 +103,7 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              EntryHeader(onBack: widget.onBack),
+              EntryHeader(onBack: widget.onBack, backEnabled: !_submitting),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -170,6 +171,8 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                   ],
                 ),
               ),
+              if (widget.verificationEmail != null)
+                EntryNotice(message: l10n.authVerifyEmail),
               Form(
                 key: _form,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -182,6 +185,7 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                         label: l10n.profileName,
                         input: TextFormField(
                           controller: _name,
+                          readOnly: _submitting,
                           textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.next,
                           decoration: _fieldDecoration(
@@ -197,6 +201,7 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                       label: l10n.profileEmail,
                       input: TextFormField(
                         controller: _email,
+                        readOnly: _submitting,
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
                         textInputAction: TextInputAction.next,
@@ -210,6 +215,8 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                     _Field(
                       label: l10n.entryPassword,
                       input: TextFormField(
+                        controller: _password,
+                        readOnly: _submitting,
                         obscureText: _passwordHidden,
                         autocorrect: false,
                         enableSuggestions: false,
@@ -253,13 +260,24 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
-                          onPressed: _previewReset,
+                          onPressed: null,
                           child: Text(l10n.entryForgotPassword),
+                        ),
+                      ),
+                    if (_error case final error?)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          authFailureMessage(l10n, error),
+                          style: text.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
                     EntryPrimaryButton(
                       label: signUp ? l10n.entrySignUp : l10n.entrySignIn,
-                      onPressed: _submit,
+                      onPressed: _submitting ? null : _submit,
+                      isLoading: _submitting,
                     ),
                   ],
                 ),
@@ -278,7 +296,9 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                 ],
               ),
               OutlinedButton.icon(
-                onPressed: _googleSignInInProgress ? null : _signInWithGoogle,
+                onPressed: _googleSignInInProgress || _submitting
+                    ? null
+                    : _signInWithGoogle,
                 icon: _googleSignInInProgress
                     ? const SizedBox.square(
                         dimension: 18,
@@ -310,7 +330,7 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: widget.onSwitch,
+                    onPressed: _submitting ? null : widget.onSwitch,
                     child: Text(signUp ? l10n.entrySignIn : l10n.entrySignUp),
                   ),
                 ],
@@ -323,7 +343,7 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: widget.onDemo,
+                  onTap: _submitting ? null : widget.onDemo,
                   child: Padding(
                     padding: const EdgeInsets.all(9),
                     child: Row(
@@ -378,12 +398,20 @@ class _EntryAuthScreenState extends State<EntryAuthScreen> {
         ),
       ),
     );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_submitting) widget.onBack();
+      },
+      child: page,
+    );
   }
 }
 
 String? _validateEmail(String? value, AppLocalizations l10n) {
   final email = value?.trim() ?? '';
-  return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
+  return email.length <= 254 &&
+          RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
       ? null
       : l10n.entryEmailInvalid;
 }
@@ -418,72 +446,6 @@ class _Field extends StatelessWidget {
       Semantics(label: label, child: input),
     ],
   );
-}
-
-class _PasswordResetSheet extends StatefulWidget {
-  const _PasswordResetSheet({required this.initialEmail});
-
-  final String initialEmail;
-
-  @override
-  State<_PasswordResetSheet> createState() => _PasswordResetSheetState();
-}
-
-class _PasswordResetSheetState extends State<_PasswordResetSheet> {
-  final _form = GlobalKey<FormState>();
-  late final _email = TextEditingController(text: widget.initialEmail);
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_form.currentState?.validate() == true) Navigator.pop(context, true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          18,
-          0,
-          18,
-          20 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Form(
-          key: _form,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Text(l10n.entryResetTitle, style: context.finoText.titleLarge),
-              Text(l10n.entryResetInfo),
-              _Field(
-                label: l10n.profileEmail,
-                input: TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                  decoration: _fieldDecoration(context, l10n.entryEmailHint),
-                  validator: (value) => _validateEmail(value, l10n),
-                ),
-              ),
-              EntryPrimaryButton(
-                label: l10n.entryResetAction,
-                onPressed: _submit,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _GoogleMark extends StatelessWidget {

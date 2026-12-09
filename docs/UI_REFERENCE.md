@@ -34,7 +34,8 @@ Tanıtım, giriş, kayıt ve demo akışı için `Fino - Onboarding v6.html` ref
 
 - Tanıtım ekranı bütçe, birikim ve abonelik örneklerini beş saniyede bir döndürür. Kullanıcı gösterimi duraklatabilir veya elle ilerleyebilir.
 - Demo modu üst şeritten kapatılabilir veya kayıt akışına geçilebilir. Demo verileri ayrı bir oturum kapsamında tutulur.
-- Giriş, kayıt ve şifre sıfırlama yerel önizleme akışlarıdır. Örnek kayıt, aylık maaş kurulumu ile devam eder. Google düğmesi geçici yüklenme durumunu gösterir.
+- Kayıt ve giriş Node.js API üzerinden Supabase Auth'a bağlıdır. E-posta doğrulaması bekleniyorsa kayıt işlemi kullanıcıyı giriş ekranına yönlendirir. İlk girişte aylık maaş kurulumu açılır. Maaş tutarı oturum boyunca kullanılır.
+- Google düğmesi geçici yüklenme durumunu gösterir. Şifre sıfırlama düğmesi entegrasyona kadar pasiftir.
 
 ## V3 kapsamı
 

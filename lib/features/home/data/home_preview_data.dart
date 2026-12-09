@@ -23,6 +23,26 @@ class HomePreviewData {
   }) : savingsGoals = List.unmodifiable(savingsGoals),
        transactions = List.unmodifiable(transactions);
 
+  factory HomePreviewData.empty({
+    required String firstName,
+    double monthlySalary = 0,
+  }) => HomePreviewData(
+    firstName: firstName,
+    referenceDate: DateTime.now(),
+    dailyLimit: 0,
+    todaySpent: 0,
+    monthlyIncome: monthlySalary,
+    monthlyExpenses: 0,
+    monthlySubscriptions: 0,
+    monthlySalary: monthlySalary,
+    dailyStreakBeforeToday: 0,
+    bestDailyStreak: 0,
+    totalSavings: 0,
+    unreadNotificationCount: 0,
+    savingsGoals: const [],
+    transactions: const [],
+  );
+
   static final prototype = HomePreviewData(
     firstName: 'Mert',
     referenceDate: DateTime.now(),

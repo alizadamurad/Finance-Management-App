@@ -7,9 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class EntryHeader extends ConsumerWidget {
-  const EntryHeader({super.key, this.onBack});
+  const EntryHeader({super.key, this.onBack, this.backEnabled = true});
 
   final VoidCallback? onBack;
+  final bool backEnabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +23,7 @@ class EntryHeader extends ConsumerWidget {
         if (onBack != null) ...[
           IconButton.outlined(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: onBack,
+            onPressed: backEnabled ? onBack : null,
             icon: const Icon(LucideIcons.arrowLeft, size: 16),
             style: IconButton.styleFrom(
               backgroundColor: colors.cardBg,
@@ -87,10 +88,12 @@ class EntryPrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) => FilledButton(
@@ -107,7 +110,13 @@ class EntryPrimaryButton extends StatelessWidget {
       spacing: 8,
       children: [
         Flexible(child: Text(label, textAlign: TextAlign.center)),
-        const Icon(LucideIcons.arrowRight, size: 16),
+        if (isLoading)
+          const SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else
+          const Icon(LucideIcons.arrowRight, size: 16),
       ],
     ),
   );

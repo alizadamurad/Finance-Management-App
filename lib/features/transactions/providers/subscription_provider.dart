@@ -8,8 +8,12 @@ final subscriptionProvider =
     );
 
 class SubscriptionController extends Notifier<List<SubscriptionEntry>> {
+  SubscriptionController([this._initialSubscriptions = prototypeSubscriptions]);
+
+  final List<SubscriptionEntry> _initialSubscriptions;
+
   @override
-  List<SubscriptionEntry> build() => prototypeSubscriptions;
+  List<SubscriptionEntry> build() => _initialSubscriptions;
 
   void add(SubscriptionEntry subscription) {
     final saved = SubscriptionEntry(

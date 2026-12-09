@@ -199,7 +199,7 @@ class _EntrySalaryScreenState extends ConsumerState<EntrySalaryScreen> {
                   ),
                 ),
               ),
-              EntryNotice(message: l10n.entrySalaryDemo),
+              EntryNotice(message: l10n.entrySalaryLocal),
             ],
           ),
         ),

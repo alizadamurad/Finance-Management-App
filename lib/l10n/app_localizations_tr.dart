@@ -869,7 +869,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entryPassword => 'Şifre';
 
   @override
-  String get entryPasswordHint => 'Örnek şifreni yaz';
+  String get entryPasswordHint => 'Şifreni yaz';
 
   @override
   String get entryPasswordShow => 'Şifreyi göster';
@@ -887,24 +887,52 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entryEmailInvalid => 'Geçerli bir e-posta adresi gir.';
 
   @override
-  String get entryPasswordRequired => 'Örnek bir şifre gir.';
+  String get entryPasswordRequired => 'Şifreni gir.';
 
   @override
   String get entryForgotPassword => 'Şifremi unuttum';
 
   @override
-  String get entryResetTitle => 'Şifreni mi unuttun?';
+  String get authVerifyEmail =>
+      'Gelen kutunu kontrol edip e-posta adresini doğrula. Ardından buradan giriş yap.';
 
   @override
-  String get entryResetInfo =>
-      'Şifre sıfırlama akışını dene. Gerçek e-posta gönderilmez.';
+  String get authInvalidCredentials =>
+      'E-posta adresini ve şifreni kontrol et.';
 
   @override
-  String get entryResetAction => 'Sıfırlamayı önizle';
+  String get authEmailNotConfirmed =>
+      'Giriş yapmadan önce e-posta adresini doğrula.';
 
   @override
-  String get entryResetDone =>
-      'Şifre sıfırlama önizlemesi tamamlandı. E-posta gönderilmedi.';
+  String get authWeakPassword =>
+      'En az 8 karakter ve en fazla 72 bayt içeren daha güçlü bir şifre kullan.';
+
+  @override
+  String get authRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get authEmailDeliveryUnavailable =>
+      'Bu adrese doğrulama e-postası gönderemedik.';
+
+  @override
+  String get authRequestRejected => 'Bilgilerini kontrol edip tekrar dene.';
+
+  @override
+  String get authUnavailable =>
+      'Giriş hizmetine ulaşılamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get authOperationFailed => 'Bir sorun oluştu. Lütfen tekrar dene.';
+
+  @override
+  String get authRestoreFailed =>
+      'Kayıtlı oturumun açılamadı. Tekrar giriş yapabilirsin.';
+
+  @override
+  String get authStorageUnavailable =>
+      'Cihazın güvenli deposuna erişilemedi. Uygulamayı kapatıp yeniden aç ve tekrar dene.';
 
   @override
   String get entryOr => 'veya';
@@ -972,7 +1000,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entrySalaryContinue => 'Maaşı kaydet ve devam et';
 
   @override
-  String get entrySalaryDemo => 'Bu önizleme için örnek bir tutar kullan.';
+  String get entrySalaryLocal => 'Maaş tutarın bu oturum boyunca kullanılır.';
 
   @override
   String get profileNameHint => 'Adınızı girin';

@@ -10,8 +10,12 @@ final homePreviewProvider =
     );
 
 class HomePreviewController extends Notifier<HomePreviewData> {
+  HomePreviewController([this._initialData]);
+
+  final HomePreviewData? _initialData;
+
   @override
-  HomePreviewData build() => HomePreviewData.prototype;
+  HomePreviewData build() => _initialData ?? HomePreviewData.prototype;
 
   void setUnreadNotificationCount(int count) {
     state = state.copyWith(unreadNotificationCount: count < 0 ? 0 : count);

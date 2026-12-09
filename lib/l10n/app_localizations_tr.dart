@@ -725,6 +725,256 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileEmail => 'E-posta';
 
   @override
+  String get entryWelcomeTitle => 'Paran için';
+
+  @override
+  String get entryWelcomeAccent => 'net bir plan.';
+
+  @override
+  String get entryWelcomeIntro =>
+      'Günlük bütçeni, birikim hedeflerini ve yaklaşan ödemelerini tek yerde takip et.';
+
+  @override
+  String get entrySamplePreview => 'Örnek görünüm';
+
+  @override
+  String get entryBudgetTitle => 'Bugün ne kadar harcayabilirsin?';
+
+  @override
+  String get entryBudgetDetail =>
+      'Harcamalarını ekle. Günlük limitinden ne kadar kaldığını anında gör.';
+
+  @override
+  String get entryBudgetRemaining => 'Bugün limitten kalan';
+
+  @override
+  String entryBudgetSpent(String amount) {
+    return 'Harcanan: $amount';
+  }
+
+  @override
+  String entryBudgetLimit(String amount) {
+    return 'Limit: $amount';
+  }
+
+  @override
+  String get entryBudgetToday => 'Bugünkü işlem';
+
+  @override
+  String get entrySavingsTitle => 'Bir sonraki hedefin somutlaşsın.';
+
+  @override
+  String get entrySavingsDetail =>
+      'Bir hedef belirle, kenara koyduklarını kaydet ve kalan tutarı takip et.';
+
+  @override
+  String get entrySavingsGoal => 'Birikim hedefi';
+
+  @override
+  String get entrySavingsSaved => 'Şimdiye kadar biriken';
+
+  @override
+  String entrySavingsTarget(String amount) {
+    return 'Hedef: $amount';
+  }
+
+  @override
+  String entrySavingsLeft(String amount) {
+    return 'Kalan: $amount';
+  }
+
+  @override
+  String get entrySubsTitle => 'Sıradaki ödemeyi önceden gör.';
+
+  @override
+  String get entrySubsDetail =>
+      'Abonelik ücretlerini ve yenileme günlerini tek yerde takip et.';
+
+  @override
+  String get entrySubsRenewals => 'Yaklaşan yenilemeler';
+
+  @override
+  String get entrySubsNextPayment => 'Bir sonraki ödeme';
+
+  @override
+  String get entrySubsTwoDays => '2 gün sonra';
+
+  @override
+  String get entrySubsFourDays => '4 gün sonra';
+
+  @override
+  String get entrySubsMonthly => 'Aylık yenileme';
+
+  @override
+  String get entrySubsGym => 'Spor salonu';
+
+  @override
+  String entryExampleProgress(String current, String total) {
+    return 'Örnek $current / $total';
+  }
+
+  @override
+  String get entryPause => 'Duraklat';
+
+  @override
+  String get entryResume => 'Sürdür';
+
+  @override
+  String get entryNext => 'Sonraki';
+
+  @override
+  String get entryCreateFree => 'Ücretsiz hesap oluştur';
+
+  @override
+  String get entryExploreWithoutAccount => 'Hesap açmadan demoyu keşfet';
+
+  @override
+  String get entryHaveAccount => 'Zaten hesabın var mı?';
+
+  @override
+  String get entrySignIn => 'Giriş yap';
+
+  @override
+  String get entrySignUp => 'Hesap oluştur';
+
+  @override
+  String get entrySignUpTitle => 'Hesabını oluştur';
+
+  @override
+  String get entrySignInTitle => 'Tekrar hoş geldin';
+
+  @override
+  String get entrySignUpIntro => 'İlk bütçeni kur ve paranı tek yerden yönet.';
+
+  @override
+  String get entrySignInIntro =>
+      'Bütçene, hedeflerine ve aboneliklerine kaldığın yerden dön.';
+
+  @override
+  String get entryBenefitBudget => 'Bütçe takibi';
+
+  @override
+  String get entryBenefitSavings => 'Birikim';
+
+  @override
+  String get entryBenefitSubscriptions => 'Abonelikler';
+
+  @override
+  String get entryNameHint => 'Örn. Deniz Yılmaz';
+
+  @override
+  String get entryEmailHint => 'ornek@eposta.com';
+
+  @override
+  String get entryPassword => 'Şifre';
+
+  @override
+  String get entryPasswordHint => 'Örnek şifreni yaz';
+
+  @override
+  String get entryPasswordShow => 'Şifreyi göster';
+
+  @override
+  String get entryPasswordHide => 'Şifreyi gizle';
+
+  @override
+  String get entryPasswordLength => 'En az 8 karakter kullan.';
+
+  @override
+  String get entryNameRequired => 'Adını ve soyadını yaz.';
+
+  @override
+  String get entryEmailInvalid => 'Geçerli bir e-posta adresi gir.';
+
+  @override
+  String get entryPasswordRequired => 'Örnek bir şifre gir.';
+
+  @override
+  String get entryForgotPassword => 'Şifremi unuttum';
+
+  @override
+  String get entryResetTitle => 'Şifreni mi unuttun?';
+
+  @override
+  String get entryResetInfo =>
+      'Şifre sıfırlama akışını dene. Gerçek e-posta gönderilmez.';
+
+  @override
+  String get entryResetAction => 'Sıfırlamayı önizle';
+
+  @override
+  String get entryResetDone =>
+      'Şifre sıfırlama önizlemesi tamamlandı. E-posta gönderilmedi.';
+
+  @override
+  String get entryOr => 'veya';
+
+  @override
+  String get entryGoogleSignIn => 'Google ile giriş';
+
+  @override
+  String get entryNewHere => 'İlk kez mi geliyorsun?';
+
+  @override
+  String get entryExploreDemo => 'Demoyu keşfet';
+
+  @override
+  String get entryExploreDemoBody => 'Örnek bütçeyle uygulamayı dolaş.';
+
+  @override
+  String get entryDemoMode => 'Demo modu';
+
+  @override
+  String get entryDemoData => 'Örnek veriler';
+
+  @override
+  String get entryDemoExit => 'Demodan çık';
+
+  @override
+  String get entryBudgetSetup => 'Bütçe kurulumu';
+
+  @override
+  String get entrySalaryRequired => 'Zorunlu adım';
+
+  @override
+  String get entrySalaryTitle => 'Aylık maaşın ne kadar?';
+
+  @override
+  String get entrySalaryIntro =>
+      'Eline geçen aylık maaş için örnek bir tutar gir. Fino bu tutarı kalan bütçeni hesaplamak için kullanır.';
+
+  @override
+  String get entrySalaryHow => 'Bütçe nasıl hesaplanır?';
+
+  @override
+  String get entrySalaryIncome => 'Maaş + ek gelir';
+
+  @override
+  String get entrySalaryCosts => 'Harcamalar';
+
+  @override
+  String get entrySalaryBalance => 'Gelir − gider';
+
+  @override
+  String get entrySalaryNet => 'Net aylık maaş';
+
+  @override
+  String get entrySalaryHint => 'Örn. 35000,50';
+
+  @override
+  String get entrySalaryHelp =>
+      'Daha sonra Profil’de Maaş ve Düzenli Gelirler bölümünden değiştirebilirsin.';
+
+  @override
+  String get entrySalaryInvalid => 'Sıfırdan büyük, geçerli bir tutar gir.';
+
+  @override
+  String get entrySalaryContinue => 'Maaşı kaydet ve devam et';
+
+  @override
+  String get entrySalaryDemo => 'Bu önizleme için örnek bir tutar kullan.';
+
+  @override
   String get profileNameHint => 'Adınızı girin';
 
   @override

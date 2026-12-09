@@ -1388,6 +1388,468 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get profileEmail;
 
+  /// No description provided for @entryWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear plan'**
+  String get entryWelcomeTitle;
+
+  /// No description provided for @entryWelcomeAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'for your money.'**
+  String get entryWelcomeAccent;
+
+  /// No description provided for @entryWelcomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your daily budget, savings goals and upcoming payments in one place.'**
+  String get entryWelcomeIntro;
+
+  /// No description provided for @entrySamplePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample preview'**
+  String get entrySamplePreview;
+
+  /// No description provided for @entryBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What can you spend today?'**
+  String get entryBudgetTitle;
+
+  /// No description provided for @entryBudgetDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Log expenses and see what’s left in your daily limit right away.'**
+  String get entryBudgetDetail;
+
+  /// No description provided for @entryBudgetRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Left in today’s limit'**
+  String get entryBudgetRemaining;
+
+  /// No description provided for @entryBudgetSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent: {amount}'**
+  String entryBudgetSpent(String amount);
+
+  /// No description provided for @entryBudgetLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: {amount}'**
+  String entryBudgetLimit(String amount);
+
+  /// No description provided for @entryBudgetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s transaction'**
+  String get entryBudgetToday;
+
+  /// No description provided for @entrySavingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your next goal feel closer.'**
+  String get entrySavingsTitle;
+
+  /// No description provided for @entrySavingsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target, record what you put aside, and see how much is left.'**
+  String get entrySavingsDetail;
+
+  /// No description provided for @entrySavingsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal'**
+  String get entrySavingsGoal;
+
+  /// No description provided for @entrySavingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far'**
+  String get entrySavingsSaved;
+
+  /// No description provided for @entrySavingsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {amount}'**
+  String entrySavingsTarget(String amount);
+
+  /// No description provided for @entrySavingsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'To go: {amount}'**
+  String entrySavingsLeft(String amount);
+
+  /// No description provided for @entrySubsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See the next payment coming.'**
+  String get entrySubsTitle;
+
+  /// No description provided for @entrySubsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep subscription prices and renewal dates together.'**
+  String get entrySubsDetail;
+
+  /// No description provided for @entrySubsRenewals.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming renewals'**
+  String get entrySubsRenewals;
+
+  /// No description provided for @entrySubsNextPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get entrySubsNextPayment;
+
+  /// No description provided for @entrySubsTwoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In 2 days'**
+  String get entrySubsTwoDays;
+
+  /// No description provided for @entrySubsFourDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In 4 days'**
+  String get entrySubsFourDays;
+
+  /// No description provided for @entrySubsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly renewal'**
+  String get entrySubsMonthly;
+
+  /// No description provided for @entrySubsGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get entrySubsGym;
+
+  /// No description provided for @entryExampleProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Example {current} of {total}'**
+  String entryExampleProgress(String current, String total);
+
+  /// No description provided for @entryPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get entryPause;
+
+  /// No description provided for @entryResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get entryResume;
+
+  /// No description provided for @entryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get entryNext;
+
+  /// No description provided for @entryCreateFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a free account'**
+  String get entryCreateFree;
+
+  /// No description provided for @entryExploreWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the demo without an account'**
+  String get entryExploreWithoutAccount;
+
+  /// No description provided for @entryHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get entryHaveAccount;
+
+  /// No description provided for @entrySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get entrySignIn;
+
+  /// No description provided for @entrySignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get entrySignUp;
+
+  /// No description provided for @entrySignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get entrySignUpTitle;
+
+  /// No description provided for @entrySignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get entrySignInTitle;
+
+  /// No description provided for @entrySignUpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your first budget and manage your money in one place.'**
+  String get entrySignUpIntro;
+
+  /// No description provided for @entrySignInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off with your budget, goals, and subscriptions.'**
+  String get entrySignInIntro;
+
+  /// No description provided for @entryBenefitBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget tracking'**
+  String get entryBenefitBudget;
+
+  /// No description provided for @entryBenefitSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get entryBenefitSavings;
+
+  /// No description provided for @entryBenefitSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get entryBenefitSubscriptions;
+
+  /// No description provided for @entryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Deniz Yılmaz'**
+  String get entryNameHint;
+
+  /// No description provided for @entryEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get entryEmailHint;
+
+  /// No description provided for @entryPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get entryPassword;
+
+  /// No description provided for @entryPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a sample password'**
+  String get entryPasswordHint;
+
+  /// No description provided for @entryPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get entryPasswordShow;
+
+  /// No description provided for @entryPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get entryPasswordHide;
+
+  /// No description provided for @entryPasswordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get entryPasswordLength;
+
+  /// No description provided for @entryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name.'**
+  String get entryNameRequired;
+
+  /// No description provided for @entryEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get entryEmailInvalid;
+
+  /// No description provided for @entryPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a sample password.'**
+  String get entryPasswordRequired;
+
+  /// No description provided for @entryForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get entryForgotPassword;
+
+  /// No description provided for @entryResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get entryResetTitle;
+
+  /// No description provided for @entryResetInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the password reset flow. A real email won’t be sent.'**
+  String get entryResetInfo;
+
+  /// No description provided for @entryResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview password reset'**
+  String get entryResetAction;
+
+  /// No description provided for @entryResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset demo completed. No email was sent.'**
+  String get entryResetDone;
+
+  /// No description provided for @entryOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get entryOr;
+
+  /// No description provided for @entryGoogleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get entryGoogleSignIn;
+
+  /// No description provided for @entryNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Fino?'**
+  String get entryNewHere;
+
+  /// No description provided for @entryExploreDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the demo'**
+  String get entryExploreDemo;
+
+  /// No description provided for @entryExploreDemoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Look around with a sample budget.'**
+  String get entryExploreDemoBody;
+
+  /// No description provided for @entryDemoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode'**
+  String get entryDemoMode;
+
+  /// No description provided for @entryDemoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get entryDemoData;
+
+  /// No description provided for @entryDemoExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit demo'**
+  String get entryDemoExit;
+
+  /// No description provided for @entryBudgetSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget setup'**
+  String get entryBudgetSetup;
+
+  /// No description provided for @entrySalaryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required step'**
+  String get entrySalaryRequired;
+
+  /// No description provided for @entrySalaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s your monthly salary?'**
+  String get entrySalaryTitle;
+
+  /// No description provided for @entrySalaryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a sample monthly take-home amount. Fino uses it to calculate what’s left in your budget.'**
+  String get entrySalaryIntro;
+
+  /// No description provided for @entrySalaryHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How is my budget calculated?'**
+  String get entrySalaryHow;
+
+  /// No description provided for @entrySalaryIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary + other income'**
+  String get entrySalaryIncome;
+
+  /// No description provided for @entrySalaryCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get entrySalaryCosts;
+
+  /// No description provided for @entrySalaryBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Income − expenses'**
+  String get entrySalaryBalance;
+
+  /// No description provided for @entrySalaryNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly take-home pay'**
+  String get entrySalaryNet;
+
+  /// No description provided for @entrySalaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 35000.50'**
+  String get entrySalaryHint;
+
+  /// No description provided for @entrySalaryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it later in your profile under Salary & Regular Income.'**
+  String get entrySalaryHelp;
+
+  /// No description provided for @entrySalaryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount greater than zero.'**
+  String get entrySalaryInvalid;
+
+  /// No description provided for @entrySalaryContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save salary and continue'**
+  String get entrySalaryContinue;
+
+  /// No description provided for @entrySalaryDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a sample amount for this preview.'**
+  String get entrySalaryDemo;
+
   /// No description provided for @profileNameHint.
   ///
   /// In en, this message translates to:

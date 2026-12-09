@@ -723,6 +723,258 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEmail => 'Email';
 
   @override
+  String get entryWelcomeTitle => 'A clear plan';
+
+  @override
+  String get entryWelcomeAccent => 'for your money.';
+
+  @override
+  String get entryWelcomeIntro =>
+      'Keep your daily budget, savings goals and upcoming payments in one place.';
+
+  @override
+  String get entrySamplePreview => 'Sample preview';
+
+  @override
+  String get entryBudgetTitle => 'What can you spend today?';
+
+  @override
+  String get entryBudgetDetail =>
+      'Log expenses and see what’s left in your daily limit right away.';
+
+  @override
+  String get entryBudgetRemaining => 'Left in today’s limit';
+
+  @override
+  String entryBudgetSpent(String amount) {
+    return 'Spent: $amount';
+  }
+
+  @override
+  String entryBudgetLimit(String amount) {
+    return 'Limit: $amount';
+  }
+
+  @override
+  String get entryBudgetToday => 'Today’s transaction';
+
+  @override
+  String get entrySavingsTitle => 'Make your next goal feel closer.';
+
+  @override
+  String get entrySavingsDetail =>
+      'Set a target, record what you put aside, and see how much is left.';
+
+  @override
+  String get entrySavingsGoal => 'Savings goal';
+
+  @override
+  String get entrySavingsSaved => 'Saved so far';
+
+  @override
+  String entrySavingsTarget(String amount) {
+    return 'Goal: $amount';
+  }
+
+  @override
+  String entrySavingsLeft(String amount) {
+    return 'To go: $amount';
+  }
+
+  @override
+  String get entrySubsTitle => 'See the next payment coming.';
+
+  @override
+  String get entrySubsDetail =>
+      'Keep subscription prices and renewal dates together.';
+
+  @override
+  String get entrySubsRenewals => 'Upcoming renewals';
+
+  @override
+  String get entrySubsNextPayment => 'Next payment';
+
+  @override
+  String get entrySubsTwoDays => 'In 2 days';
+
+  @override
+  String get entrySubsFourDays => 'In 4 days';
+
+  @override
+  String get entrySubsMonthly => 'Monthly renewal';
+
+  @override
+  String get entrySubsGym => 'Gym';
+
+  @override
+  String entryExampleProgress(String current, String total) {
+    return 'Example $current of $total';
+  }
+
+  @override
+  String get entryPause => 'Pause';
+
+  @override
+  String get entryResume => 'Resume';
+
+  @override
+  String get entryNext => 'Next';
+
+  @override
+  String get entryCreateFree => 'Create a free account';
+
+  @override
+  String get entryExploreWithoutAccount =>
+      'Explore the demo without an account';
+
+  @override
+  String get entryHaveAccount => 'Already have an account?';
+
+  @override
+  String get entrySignIn => 'Sign in';
+
+  @override
+  String get entrySignUp => 'Create account';
+
+  @override
+  String get entrySignUpTitle => 'Create your account';
+
+  @override
+  String get entrySignInTitle => 'Welcome back';
+
+  @override
+  String get entrySignUpIntro =>
+      'Set up your first budget and manage your money in one place.';
+
+  @override
+  String get entrySignInIntro =>
+      'Pick up where you left off with your budget, goals, and subscriptions.';
+
+  @override
+  String get entryBenefitBudget => 'Budget tracking';
+
+  @override
+  String get entryBenefitSavings => 'Savings goals';
+
+  @override
+  String get entryBenefitSubscriptions => 'Subscriptions';
+
+  @override
+  String get entryNameHint => 'e.g. Deniz Yılmaz';
+
+  @override
+  String get entryEmailHint => 'you@example.com';
+
+  @override
+  String get entryPassword => 'Password';
+
+  @override
+  String get entryPasswordHint => 'Enter a sample password';
+
+  @override
+  String get entryPasswordShow => 'Show password';
+
+  @override
+  String get entryPasswordHide => 'Hide password';
+
+  @override
+  String get entryPasswordLength => 'Use at least 8 characters.';
+
+  @override
+  String get entryNameRequired => 'Enter your full name.';
+
+  @override
+  String get entryEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get entryPasswordRequired => 'Enter a sample password.';
+
+  @override
+  String get entryForgotPassword => 'Forgot password';
+
+  @override
+  String get entryResetTitle => 'Forgot your password?';
+
+  @override
+  String get entryResetInfo =>
+      'Try the password reset flow. A real email won’t be sent.';
+
+  @override
+  String get entryResetAction => 'Preview password reset';
+
+  @override
+  String get entryResetDone =>
+      'Password reset demo completed. No email was sent.';
+
+  @override
+  String get entryOr => 'or';
+
+  @override
+  String get entryGoogleSignIn => 'Sign in with Google';
+
+  @override
+  String get entryNewHere => 'New to Fino?';
+
+  @override
+  String get entryExploreDemo => 'Explore the demo';
+
+  @override
+  String get entryExploreDemoBody => 'Look around with a sample budget.';
+
+  @override
+  String get entryDemoMode => 'Demo mode';
+
+  @override
+  String get entryDemoData => 'Sample data';
+
+  @override
+  String get entryDemoExit => 'Exit demo';
+
+  @override
+  String get entryBudgetSetup => 'Budget setup';
+
+  @override
+  String get entrySalaryRequired => 'Required step';
+
+  @override
+  String get entrySalaryTitle => 'What’s your monthly salary?';
+
+  @override
+  String get entrySalaryIntro =>
+      'Enter a sample monthly take-home amount. Fino uses it to calculate what’s left in your budget.';
+
+  @override
+  String get entrySalaryHow => 'How is my budget calculated?';
+
+  @override
+  String get entrySalaryIncome => 'Salary + other income';
+
+  @override
+  String get entrySalaryCosts => 'Spending';
+
+  @override
+  String get entrySalaryBalance => 'Income − expenses';
+
+  @override
+  String get entrySalaryNet => 'Monthly take-home pay';
+
+  @override
+  String get entrySalaryHint => 'e.g. 35000.50';
+
+  @override
+  String get entrySalaryHelp =>
+      'You can change it later in your profile under Salary & Regular Income.';
+
+  @override
+  String get entrySalaryInvalid => 'Enter a valid amount greater than zero.';
+
+  @override
+  String get entrySalaryContinue => 'Save salary and continue';
+
+  @override
+  String get entrySalaryDemo => 'Use a sample amount for this preview.';
+
+  @override
   String get profileNameHint => 'Enter your name';
 
   @override

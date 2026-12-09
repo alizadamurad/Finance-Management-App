@@ -5,6 +5,7 @@
 Birincil görsel kaynak, kullanıcının paylaştığı Fino HTML mobil prototipidir. Prototip; telefon çerçevesi içinde 390×844 px iç ekran, tema/plan/sayfa kontrol çubuğu ve etkileşimli ekran örnekleri içerir. Kontrol çubuğu ile telefon kasası uygulamanın parçası değildir.
 
 İstatistikler Genel Bakış kartları için v3, dönem seçimi ve AI Analiz için `Fino - AI Analiz v5.html` referans alınır.
+Tanıtım, giriş, kayıt ve demo akışı için `Fino - Onboarding v6.html` referans alınır.
 
 ## Eşleşme yaklaşımı
 
@@ -28,6 +29,12 @@ Birincil görsel kaynak, kullanıcının paylaştığı Fino HTML mobil prototip
 9. AI Koç
 10. Bildirimler
 11. Profil
+
+## İlk kullanım
+
+- Tanıtım ekranı bütçe, birikim ve abonelik örneklerini beş saniyede bir döndürür. Kullanıcı gösterimi duraklatabilir veya elle ilerleyebilir.
+- Demo modu üst şeritten kapatılabilir veya kayıt akışına geçilebilir. Demo verileri ayrı bir oturum kapsamında tutulur.
+- Giriş, kayıt ve şifre sıfırlama yerel önizleme akışlarıdır. Örnek kayıt, aylık maaş kurulumu ile devam eder. Google düğmesi geçici yüklenme durumunu gösterir.
 
 ## V3 kapsamı
 

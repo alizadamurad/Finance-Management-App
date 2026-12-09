@@ -11,7 +11,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FinmanageShell extends ConsumerStatefulWidget {
-  const FinmanageShell({super.key});
+  const FinmanageShell({
+    super.key,
+    required this.onSignOut,
+    required this.profileName,
+    required this.profileEmail,
+  });
+
+  final VoidCallback onSignOut;
+  final String profileName;
+  final String profileEmail;
 
   @override
   ConsumerState<FinmanageShell> createState() => _FinmanageShellState();
@@ -36,6 +45,9 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
       ProfileScreen(
         onOpenSavingsTap: _openSavings,
         onManageSubscriptionsTap: _openSubscriptions,
+        onSignOut: widget.onSignOut,
+        initialName: widget.profileName,
+        initialEmail: widget.profileEmail,
       ),
     ];
 

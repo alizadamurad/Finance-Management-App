@@ -1,9 +1,12 @@
+import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/fino_currency.dart';
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/l10n/app_locale_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -28,6 +31,30 @@ class ProfilePreferences {
 
   final Locale locale;
   final FinoCurrency currency;
+}
+
+Future<bool> showProfilePreferences(BuildContext context, WidgetRef ref) async {
+  final current = ProfilePreferences(
+    locale: ref.read(appLocaleProvider),
+    currency: ref.read(finoCurrencyProvider),
+  );
+  final result = await showFinoBottomSheet<ProfilePreferences>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    backgroundColor: context.finoColors.cardBg,
+    builder: (_) => ProfilePreferencesSheet(preferences: current),
+  );
+  if (!context.mounted || result == null) return false;
+
+  final currency = ref.read(finoCurrencyProvider.notifier);
+  final locale = ref.read(appLocaleProvider.notifier);
+  await Future.wait([
+    currency.setCurrency(result.currency),
+    locale.setLocale(result.locale),
+  ]);
+  return true;
 }
 
 class ProfilePreferencesSheet extends StatefulWidget {

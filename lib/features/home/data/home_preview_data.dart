@@ -243,6 +243,7 @@ class HomePreviewData {
   });
 
   HomePreviewData copyWith({
+    String? firstName,
     double? dailyLimit,
     double? todaySpent,
     double? monthlyIncome,
@@ -258,7 +259,7 @@ class HomePreviewData {
     List<SavingsGoalPreview>? savingsGoals,
     List<TransactionPreview>? transactions,
   }) => HomePreviewData(
-    firstName: firstName,
+    firstName: firstName ?? this.firstName,
     referenceDate: referenceDate,
     dailyLimit: dailyLimit ?? this.dailyLimit,
     todaySpent: todaySpent ?? this.todaySpent,

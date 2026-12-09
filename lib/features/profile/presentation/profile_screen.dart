@@ -13,7 +13,6 @@ import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart
 import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_preferences_sheet.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
-import 'package:finmanage/l10n/app_locale_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,18 +23,24 @@ class ProfileScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onOpenSavingsTap,
     required this.onManageSubscriptionsTap,
+    required this.onSignOut,
+    required this.initialName,
+    required this.initialEmail,
   });
 
   final VoidCallback onOpenSavingsTap;
   final VoidCallback onManageSubscriptionsTap;
+  final VoidCallback onSignOut;
+  final String initialName;
+  final String initialEmail;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  String _name = 'Mert Aydın';
-  String _email = 'mert.aydin@fino.app';
+  late String _name = widget.initialName;
+  late String _email = widget.initialEmail;
   String _coachTone = 'analytical';
   bool _limitAlerts = true;
   bool _subscriptionReminders = true;
@@ -235,7 +240,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            _LogoutButton(onTap: _showPreviewMessage),
+            _LogoutButton(onTap: widget.onSignOut),
             const SizedBox(height: 12),
             Center(
               child: Text(
@@ -270,28 +275,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _editPreferences() async {
-    final result = await showFinoBottomSheet<ProfilePreferences>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: context.finoColors.cardBg,
-      builder: (_) => ProfilePreferencesSheet(
-        preferences: ProfilePreferences(
-          locale: ref.read(appLocaleProvider),
-          currency: ref.read(finoCurrencyProvider),
-        ),
-      ),
-    );
-    if (!mounted || result == null) return;
-
-    final currency = ref.read(finoCurrencyProvider.notifier);
-    final locale = ref.read(appLocaleProvider.notifier);
-    await Future.wait([
-      currency.setCurrency(result.currency),
-      locale.setLocale(result.locale),
-    ]);
-    if (!mounted) return;
+    final saved = await showProfilePreferences(context, ref);
+    if (!mounted || !saved) return;
     _showMessage(AppLocalizations.of(context).profilePreferencesSaved);
   }
 

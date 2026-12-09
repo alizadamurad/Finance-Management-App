@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/fino_theme.dart';
 import '../core/theme/theme_provider.dart';
-import 'finmanage_shell.dart';
+import 'finmanage_entry_flow.dart';
 import '../l10n/app_locale_provider.dart';
 import '../l10n/app_localizations.dart';
 
@@ -28,7 +28,7 @@ class FinmanageApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: FinoTheme.build(theme),
-      home: const FinmanageShell(),
+      home: const FinmanageEntryFlow(),
     );
   }
 }

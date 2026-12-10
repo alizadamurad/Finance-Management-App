@@ -20,6 +20,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _l10n = AppLocalizationsEn();
 
 void main() {
+  testWidgets('email confirmation opens sign in without creating a session', (
+    tester,
+  ) async {
+    final client = MockClient(
+      (request) async => fail('Unexpected API request: ${request.url.path}'),
+    );
+    final (container, links) = await _openApp(tester, client);
+
+    links.add(Uri.parse('com.example.finmanage://auth/email-confirmed'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.entrySignInTitle), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(container.read(authSessionProvider).value, isNull);
+  });
+
   testWidgets('Google return exchanges the code with the original verifier', (
     tester,
   ) async {
@@ -119,6 +135,68 @@ void main() {
     expect(find.text('ada@example.com'), findsOneWidget);
     expect(container.read(authSessionProvider).value, isNull);
     expect(requests, ['request', 'exchange', 'complete']);
+  });
+
+  testWidgets('a saved session does not swallow a password reset link', (
+    tester,
+  ) async {
+    final requests = <String>[];
+    final client = MockClient((request) async {
+      final route = request.url.pathSegments.last;
+      requests.add(route);
+      switch (route) {
+        case 'request':
+          return http.Response('', 204);
+        case 'login':
+          return http.Response(
+            '{"user":{"id":"ada","name":"Ada","email":"ada@example.com"},'
+            '"accessToken":"signed-in","refreshToken":"refresh"}',
+            200,
+          );
+        case 'exchange':
+          return http.Response(
+            '{"accountId":"ada","email":"ada@example.com","accessToken":"recovery"}',
+            200,
+          );
+        case 'complete':
+          expect(request.headers['authorization'], 'Bearer recovery');
+          return http.Response('', 204);
+        case 'logout':
+          expect(request.headers['authorization'], 'Bearer signed-in');
+          return http.Response('', 204);
+        default:
+          fail('Unexpected API request: ${request.url.path}');
+      }
+    });
+    final (container, links) = await _openApp(tester, client);
+    await container
+        .read(authLinksProvider)
+        .requestPasswordReset('ada@example.com');
+    await container
+        .read(authSessionProvider.notifier)
+        .signIn(email: 'ada@example.com', password: 'test-password');
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySalaryScreen), findsOneWidget);
+
+    links.add(
+      Uri.parse('com.example.finmanage://auth/reset?code=reset-test-code'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(FilledButton, _l10n.authUpdatePassword),
+      findsOneWidget,
+    );
+    expect(container.read(authSessionProvider).value?.accessToken, 'signed-in');
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'new-test-password');
+    await tester.enterText(fields.at(1), 'new-test-password');
+    await tester.tap(
+      find.widgetWithText(FilledButton, _l10n.authUpdatePassword),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.authPasswordUpdated), findsOneWidget);
+    expect(container.read(authSessionProvider).value, isNull);
+    expect(requests, ['request', 'login', 'exchange', 'complete', 'logout']);
   });
 }
 

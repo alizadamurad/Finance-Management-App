@@ -38,7 +38,6 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   String? _verificationEmail;
   String? _recoveredEmail;
   Object? _linkError;
-  PasswordRecovery? _recovery;
   bool _handlingLink = false;
   late final StreamSubscription<Uri> _linkSubscription;
 
@@ -67,16 +66,22 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
 
   Future<void> _completeAuthLink(Uri uri) async {
     final kind = AuthLinkKind.fromUri(uri);
-    if (kind == null || _handlingLink || _recovery != null) return;
+    if (kind == null || _handlingLink) return;
     final links = ref.read(authLinksProvider);
     setState(() => _handlingLink = true);
     try {
       final session = await ref
           .read(authSessionProvider.future)
           .onError((_, _) => null);
-      if (!mounted || session != null) return;
+      if (!mounted) return;
 
-      if (kind == AuthLinkKind.google) {
+      if (kind == AuthLinkKind.emailConfirmed) {
+        if (session != null) return;
+        _verificationEmail = null;
+        _recoveredEmail = null;
+        _goTo(_EntryPage.signIn);
+      } else if (kind == AuthLinkKind.google) {
+        if (session != null) return;
         await links.complete(
           kind,
           uri,
@@ -88,32 +93,50 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
           uri,
           ref.read(authRepositoryProvider).exchangePasswordReset,
         );
-        if (mounted) setState(() => _recovery = recovery);
+        if (!mounted) return;
+        final updated =
+            await Navigator.of(context).push<bool>(
+              MaterialPageRoute(
+                builder: (context) => NewPasswordScreen(
+                  recovery: recovery,
+                  onCancel: () => Navigator.of(context).pop(false),
+                  onUpdated: () => Navigator.of(context).pop(true),
+                ),
+              ),
+            ) ??
+            false;
+        await _finishRecovery(recovery, updated: updated);
       }
     } on Exception catch (error) {
-      if (mounted) _goTo(_EntryPage.signIn, linkError: error);
+      if (!mounted) return;
+      if (ref.read(authSessionProvider).value == null) {
+        _goTo(_EntryPage.signIn, linkError: error);
+      } else {
+        final l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(authFailureMessage(l10n, error))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _handlingLink = false);
     }
   }
 
-  Future<void> _closeRecovery({required bool updated}) async {
-    final recovery = _recovery;
-    if (recovery == null) return;
-    _recovery = null;
-    _verificationEmail = null;
-    _recoveredEmail = updated ? recovery.email : null;
-    _goTo(_EntryPage.signIn);
+  Future<void> _finishRecovery(
+    PasswordRecovery recovery, {
+    required bool updated,
+  }) async {
+    if (!mounted) return;
     if (!updated) {
       unawaited(_revokeRecovery(recovery));
     } else if (ref.read(authSessionProvider).value?.account.id ==
         recovery.accountId) {
-      try {
-        await ref.read(authSessionProvider.notifier).signOut();
-      } on Exception catch (error) {
-        if (mounted) _goTo(_EntryPage.signIn, linkError: error);
-      }
+      await ref.read(authSessionProvider.notifier).signOut();
     }
+    if (!mounted || ref.read(authSessionProvider).value != null) return;
+    _verificationEmail = null;
+    _recoveredEmail = updated ? recovery.email : null;
+    _goTo(_EntryPage.signIn);
   }
 
   Future<void> _revokeRecovery(PasswordRecovery recovery) async {
@@ -154,23 +177,13 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
         _goTo(_EntryPage.signIn);
       }
     });
-    if (_handlingLink) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    if (_recovery case final recovery?) {
-      return NewPasswordScreen(
-        recovery: recovery,
-        onCancel: () => _closeRecovery(updated: false),
-        onUpdated: () => _closeRecovery(updated: true),
-      );
-    }
     if (auth.value case final session?) {
       return _AuthenticatedEntry(
         key: ValueKey(session.account.id),
         account: session.account,
       );
     }
-    if (auth.isLoading && _page != _EntryPage.demo) {
+    if (_handlingLink || (auth.isLoading && _page != _EntryPage.demo)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return switch (_page) {

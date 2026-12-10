@@ -22,7 +22,8 @@ final authLinksProvider = Provider<AuthLinks>(
 
 enum AuthLinkKind {
   google,
-  reset;
+  reset,
+  emailConfirmed;
 
   static AuthLinkKind? fromUri(Uri uri) {
     if (uri.scheme != 'com.example.finmanage' ||
@@ -34,6 +35,7 @@ enum AuthLinkKind {
     return switch (uri.path) {
       '/google' => AuthLinkKind.google,
       '/reset' => AuthLinkKind.reset,
+      '/email-confirmed' => AuthLinkKind.emailConfirmed,
       _ => null,
     };
   }

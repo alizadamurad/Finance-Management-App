@@ -4,6 +4,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const maxRequestBytes = 16 * 1024;
 const googleRedirect = 'com.example.finmanage://auth/google';
 const recoveryRedirect = 'com.example.finmanage://auth/reset';
+export const authCodePattern = /^[A-Za-z0-9_-]{1,128}$/;
 
 class AuthError extends Error {
   constructor(status, code) {
@@ -131,7 +132,7 @@ function sessionFrom({ user, access_token: accessToken, refresh_token: refreshTo
   };
 }
 
-export function createAuthHandler(projectUrl, publishableKey, sendJson) {
+export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRedirects) {
   async function callAuth(path, { body, accessToken, method = 'POST', timeout = 8000 } = {}) {
     const response = await fetch(new URL('/auth/v1/' + path, projectUrl), {
       method,
@@ -156,7 +157,7 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
 
   async function exchangeCode(request) {
     const { code, verifier } = await readBody(request);
-    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(code) ||
+    if (typeof code !== 'string' || !authCodePattern.test(code) ||
         typeof verifier !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(verifier)) {
       throw new AuthError(400, 'invalid_auth_link');
     }
@@ -176,7 +177,10 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
       // Confirmation verifies the address. Sign-in after confirmation creates the session.
       // PKCE keeps session tokens out of the browser redirect.
       const verifier = randomBytes(32).toString('base64url');
-      const data = await callAuth('signup', {
+      const query = emailRedirects
+        ? '?' + new URLSearchParams({ redirect_to: emailRedirects.confirm })
+        : '';
+      const data = await callAuth('signup' + query, {
         body: {
           ...credentials,
           data: { full_name: name },
@@ -231,7 +235,9 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
     },
     '/api/v1/auth/password-reset/request': async (request, response) => {
       const { email, challenge } = await readBody(request);
-      const query = new URLSearchParams({ redirect_to: recoveryRedirect });
+      const query = new URLSearchParams({
+        redirect_to: emailRedirects?.reset ?? recoveryRedirect,
+      });
       await callAuth('recover?' + query, {
         body: {
           email: readEmail(email),

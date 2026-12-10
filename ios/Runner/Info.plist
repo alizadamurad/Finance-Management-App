@@ -30,6 +30,12 @@
 				<string>com.example.finmanage</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.414280971526-ur96gu083lhck6e1ca52ot4bd7dr6nmq</string>
+			</array>
+		</dict>
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>

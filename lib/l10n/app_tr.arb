@@ -558,7 +558,6 @@
   "authSamePassword": "Mevcut şifrenden farklı bir şifre seç.",
   "authLinkExpired": "Bu bağlantı geçersiz veya süresi dolmuş. Finmanage’den işlemi yeniden başlat.",
   "authGoogleUnavailable": "Google ile giriş şu anda kullanılamıyor.",
-  "authGoogleBrowserUnavailable": "Google ile giriş için tarayıcı açılamadı.",
   "authVerifyEmail": "Gelen kutunu kontrol edip e-posta adresini doğrula. Ardından buradan giriş yap.",
   "authInvalidCredentials": "E-posta adresini ve şifreni kontrol et.",
   "authEmailNotConfirmed": "Giriş yapmadan önce e-posta adresini doğrula.",

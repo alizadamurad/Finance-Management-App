@@ -1,6 +1,5 @@
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/auth/data/auth_links.dart';
-import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
 import 'package:finmanage/features/auth/presentation/auth_input_validation.dart';
 import 'package:finmanage/features/auth/presentation/password_reset_request_sheet.dart';
@@ -9,7 +8,6 @@ import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/entry_components.dart';
 
@@ -98,11 +96,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
       _error = null;
     });
     try {
-      final url = await ref.read(authLinksProvider).startGoogleSignIn();
-      if (!mounted) return;
-      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        throw const AuthFailure('google_browser_unavailable');
-      }
+      await ref.read(authSessionProvider.notifier).signInWithGoogle();
     } on Exception catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {

@@ -233,6 +233,17 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
     '/api/v1/auth/google/complete': async (request, response) => {
       sendJson(response, 200, sessionFrom(await exchangeCode(request)));
     },
+    '/api/v1/auth/google/sign-in': async (request, response) => {
+      const { idToken, accessToken } = await readBody(request);
+      if (typeof idToken !== 'string' || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(idToken) ||
+          typeof accessToken !== 'string' || !/^[!-~]+$/.test(accessToken)) {
+        throw new AuthError(400, 'invalid_request');
+      }
+      const data = await callAuth('token?grant_type=id_token', {
+        body: { provider: 'google', id_token: idToken, access_token: accessToken },
+      });
+      sendJson(response, 200, sessionFrom(data));
+    },
     '/api/v1/auth/password-reset/request': async (request, response) => {
       const { email, challenge } = await readBody(request);
       const query = new URLSearchParams({

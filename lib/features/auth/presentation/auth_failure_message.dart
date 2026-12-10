@@ -11,8 +11,6 @@ String authFailureMessage(AppLocalizations l10n, Object error) =>
       AuthFailure(code: 'invalid_auth_link' || 'session_expired') =>
         l10n.authLinkExpired,
       AuthFailure(code: 'google_unavailable') => l10n.authGoogleUnavailable,
-      AuthFailure(code: 'google_browser_unavailable') =>
-        l10n.authGoogleBrowserUnavailable,
       AuthFailure(code: 'rate_limited') => l10n.authRateLimited,
       AuthFailure(code: 'email_delivery_unavailable') =>
         l10n.authEmailDeliveryUnavailable,

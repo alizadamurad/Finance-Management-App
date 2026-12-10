@@ -933,10 +933,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Google ile giriş şu anda kullanılamıyor.';
 
   @override
-  String get authGoogleBrowserUnavailable =>
-      'Google ile giriş için tarayıcı açılamadı.';
-
-  @override
   String get authVerifyEmail =>
       'Gelen kutunu kontrol edip e-posta adresini doğrula. Ardından buradan giriş yap.';
 

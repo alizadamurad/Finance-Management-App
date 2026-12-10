@@ -934,10 +934,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google sign-in is currently unavailable.';
 
   @override
-  String get authGoogleBrowserUnavailable =>
-      'Couldn’t open your browser for Google sign-in.';
-
-  @override
   String get authVerifyEmail =>
       'Check your inbox and confirm your email address, then sign in here.';
 

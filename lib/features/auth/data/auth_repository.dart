@@ -75,25 +75,14 @@ class AuthRepository {
     await _post('refresh', body: {'refreshToken': refreshToken}),
   );
 
-  Future<Uri> startGoogleSignIn(String challenge) async {
-    final response = await _post(
-      'google/start',
-      body: {'challenge': challenge},
-    );
-    if (_decode(response) case {'url': final String url}) {
-      final uri = Uri.tryParse(url);
-      if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
-        return uri;
-      }
-    }
-    throw const AuthFailure('auth_unavailable');
-  }
-
-  Future<AuthSession> completeGoogleSignIn(
-    String code,
-    String verifier,
-  ) async => _readSession(
-    await _post('google/complete', body: {'code': code, 'verifier': verifier}),
+  Future<AuthSession> signInWithGoogle({
+    required String idToken,
+    required String accessToken,
+  }) async => _readSession(
+    await _post(
+      'google/sign-in',
+      body: {'idToken': idToken, 'accessToken': accessToken},
+    ),
   );
 
   Future<void> requestPasswordReset(String email, String challenge) async {

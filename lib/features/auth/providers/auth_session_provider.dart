@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/auth_repository.dart';
 import '../data/auth_session.dart';
 import '../data/auth_storage.dart';
+import '../data/google_authentication.dart';
 
 final authSessionProvider =
     AsyncNotifierProvider<AuthSessionController, AuthSession?>(
@@ -57,10 +58,15 @@ class AuthSessionController extends AsyncNotifier<AuthSession?> {
     await _saveSession(session);
   }
 
-  Future<void> completeGoogleSignIn(String code, String verifier) async {
+  Future<void> signInWithGoogle() async {
+    final tokens = await ref.read(googleAuthenticationProvider)();
+    if (tokens == null || !ref.mounted) return;
     final session = await ref
         .read(authRepositoryProvider)
-        .completeGoogleSignIn(code, verifier);
+        .signInWithGoogle(
+          idToken: tokens.idToken,
+          accessToken: tokens.accessToken,
+        );
     await _saveSession(session);
   }
 

@@ -37,21 +37,17 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 
 Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
 
-### Google girişi ve şifre yenileme
+### Android ve iOS’ta Google girişi
 
-Android ve iOS'ta Google girişi sistem tarayıcısında açılır. Şifre yenileme bağlantısını isteği başlattığın cihazda aç. Her iki akış da uygulamaya tek kullanımlık kodla döner.
+Flutter, `google_sign_in` ile Google hesap seçicisini açar ve Google belirteçlerini `POST /api/v1/auth/google/sign-in` üzerinden Node.js API’ye gönderir. API bu belirteçleri Supabase oturumuyla değiştirir. Flutter oturumu e-posta girişindeki güvenli depoda saklar.
 
-1. Supabase **Authentication → URL Configuration → Redirect URLs** listesine aşağıdaki iki adresi ekle. Bunlar Google girişi ve tarayıcı ara sayfası yapılandırılmamış şifre yenileme akışı için kullanılır. [Supabase yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
+1. Google Auth Platform’un **Clients** bölümünde Web, Android ve iOS istemcilerini aynı Google Cloud projesinde tut. Android istemcisi `com.example.finmanage` paket adıyla her imzalama sertifikasının SHA‑1 parmak izini eşleştirir. Başka bir geliştirme anahtarı veya doğrudan dağıtılan bir sürüm kullanılıyorsa onun SHA‑1’i için ayrı Android istemcisi oluştur. Google Play dağıtımı için **Play App Signing** sertifikasının SHA‑1’ini kullan. [Android kurulumu](https://pub.dev/packages/google_sign_in_android)
+2. iOS istemcisinin bundle kimliği `com.example.finmanage`. Farklı bir iOS istemcisiyle derlerken `--dart-define=GOOGLE_IOS_CLIENT_ID=<ios-client-id>` kullan ve `ios/Runner/Info.plist` içindeki ters URL şemasını buna göre güncelle. [iOS kurulumu](https://pub.dev/packages/google_sign_in_ios)
+3. Supabase **Authentication → Sign In / Providers → Google** ekranında Web istemci kimliğini ilk sırada tut, Android ve iOS kimliklerini virgülle ekle. Flutter varsayılan olarak projenin Web istemcisini kullanır. Farklı bir Google Cloud projesiyle derlerken `--dart-define=GOOGLE_WEB_CLIENT_ID=<web-client-id>` kullan. Google OAuth projesi test modundaysa test cihazındaki Google hesabını Google Auth Platform’un **Audience → Test users** listesine ekle. [Supabase Google kurulumu](https://supabase.com/docs/guides/auth/social-sign-in/auth-google?platform=flutter)
 
-   ```text
-   com.example.finmanage://auth/google
-   com.example.finmanage://auth/reset
-   ```
+Yerel testi başlatmadan önce Node.js servisini yeniden başlat ve Flutter uygulamasını yeniden derle. Daha önce kurulmuş sürümlerin Google girişi için mevcut Google Web istemcisinin Supabase callback adresi, Supabase’in `com.example.finmanage://auth/google` yönlendirmesi ve Node.js’in `/google/start` ile `/google/complete` uçları kullanılmaya devam eder.
 
-2. Google Auth Platform'da **Web application** türünde OAuth istemcisi oluştur. **Authorized redirect URIs** alanına Supabase Google sağlayıcı ekranında gösterilen `https://<project-ref>.supabase.co/auth/v1/callback` adresini ekle. Google onay ekranı test modundaysa giriş yapacağın hesabı test kullanıcılarına ekle. [Google sağlayıcı kurulumu](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
-3. Google **Client ID** ve **Client Secret** değerlerini Supabase **Authentication → Providers → Google** ekranına kaydet ve sağlayıcıyı etkinleştir.
-
-Yerel testi başlatmadan önce Node.js servisini yeniden çalıştır ve Flutter uygulamasını yeniden derle. Şifre yenilemeyi varsayılan SMTP ile test ederken Supabase proje ekibine ait bir e-posta adresi kullan. [Supabase e-posta gönderimi](https://supabase.com/docs/guides/auth/auth-smtp)
+Tarayıcı dönüş sayfası yapılandırılmamış şifre yenileme akışında `com.example.finmanage://auth/reset` adresini Supabase **Authentication → URL Configuration → Redirect URLs** listesinde tut. [Supabase yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
 
 ### E-posta şablonları ve hedef sayfalar
 

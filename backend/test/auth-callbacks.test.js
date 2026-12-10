@@ -97,3 +97,42 @@ test('signup and recovery ask Supabase to return to the configured pages', async
     assert.equal(response.status, status);
   }
 });
+
+test('native Google sign-in exchanges Google credentials for a Supabase session', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    user: { id: 'account', email: 'test@example.com', user_metadata: { full_name: 'Test' } },
+    access_token: 'session-access',
+    refresh_token: 'session-refresh',
+  }));
+  const sendJson = (response, status, body) => response.writeHead(status).end(body);
+  const handleAuth = createAuthHandler(new URL('https://project.supabase.co'), 'test-key', sendJson);
+
+  const path = '/api/v1/auth/google/sign-in';
+  const headers = { 'content-type': 'application/json' };
+  const invalid = Object.assign(Readable.from([Buffer.from('{"idToken":"invalid"}')]), {
+    method: 'POST', headers,
+  });
+  const rejected = captureResponse();
+  await handleAuth(invalid, rejected, path);
+  assert.deepEqual(rejected.body, { error: 'invalid_request' });
+  assert.equal(rejected.status, 400);
+  assert.equal(upstream.mock.callCount(), 0);
+
+  const request = Object.assign(Readable.from([Buffer.from(JSON.stringify({
+    idToken: 'google.token.signature', accessToken: 'google-access',
+  }))]), { method: 'POST', headers });
+  const accepted = captureResponse();
+  await handleAuth(request, accepted, path);
+
+  const [url, options] = upstream.mock.calls[0].arguments;
+  assert.equal(url.href, 'https://project.supabase.co/auth/v1/token?grant_type=id_token');
+  assert.deepEqual(JSON.parse(options.body), {
+    provider: 'google', id_token: 'google.token.signature', access_token: 'google-access',
+  });
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(accepted.body, {
+    user: { id: 'account', email: 'test@example.com', name: 'Test' },
+    accessToken: 'session-access',
+    refreshToken: 'session-refresh',
+  });
+});

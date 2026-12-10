@@ -80,19 +80,8 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
         _verificationEmail = null;
         _recoveredEmail = null;
         _goTo(_EntryPage.signIn);
-      } else if (kind == AuthLinkKind.google) {
-        if (session != null) return;
-        await links.complete(
-          kind,
-          uri,
-          ref.read(authSessionProvider.notifier).completeGoogleSignIn,
-        );
       } else {
-        final recovery = await links.complete(
-          kind,
-          uri,
-          ref.read(authRepositoryProvider).exchangePasswordReset,
-        );
+        final recovery = await links.completePasswordReset(uri);
         if (!mounted) return;
         final updated =
             await Navigator.of(context).push<bool>(

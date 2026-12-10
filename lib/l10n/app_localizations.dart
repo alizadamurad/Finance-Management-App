@@ -1766,12 +1766,6 @@ abstract class AppLocalizations {
   /// **'Google sign-in is currently unavailable.'**
   String get authGoogleUnavailable;
 
-  /// No description provided for @authGoogleBrowserUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn’t open your browser for Google sign-in.'**
-  String get authGoogleBrowserUnavailable;
-
   /// No description provided for @authVerifyEmail.
   ///
   /// In en, this message translates to:

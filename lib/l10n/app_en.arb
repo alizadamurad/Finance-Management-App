@@ -312,7 +312,6 @@
   "authSamePassword": "Choose a password you haven’t just used for this account.",
   "authLinkExpired": "This link is invalid or has expired. Start again in Finmanage.",
   "authGoogleUnavailable": "Google sign-in is currently unavailable.",
-  "authGoogleBrowserUnavailable": "Couldn’t open your browser for Google sign-in.",
   "authVerifyEmail": "Check your inbox and confirm your email address, then sign in here.",
   "authInvalidCredentials": "Check your email address and password.",
   "authEmailNotConfirmed": "Confirm your email address before signing in.",

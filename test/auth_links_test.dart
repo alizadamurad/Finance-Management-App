@@ -6,6 +6,7 @@ import 'package:finmanage/app/finmanage_app.dart';
 import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/features/auth/data/auth_links.dart';
 import 'package:finmanage/features/auth/data/auth_repository.dart';
+import 'package:finmanage/features/auth/data/google_authentication.dart';
 import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
@@ -36,34 +37,28 @@ void main() {
     expect(container.read(authSessionProvider).value, isNull);
   });
 
-  testWidgets('Google return exchanges the code with the original verifier', (
+  testWidgets('native Google sign-in saves the session issued by the API', (
     tester,
   ) async {
-    String? challenge;
     final client = MockClient((request) async {
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      if (request.url.path.endsWith('/google/start')) {
-        challenge = body['challenge'] as String;
-        return http.Response(
-          '{"url":"https://example.com/auth/v1/authorize"}',
-          200,
-        );
-      }
-      expect(request.url.path, '/api/v1/auth/google/complete');
-      expect(body['code'], 'google-test-code');
-      expect(_challenge(body['verifier'] as String), challenge);
+      expect(request.url.path, '/api/v1/auth/google/sign-in');
+      expect(jsonDecode(request.body), {
+        'idToken': 'google-id-token',
+        'accessToken': 'google-access-token',
+      });
       return http.Response(
         '{"user":{"id":"google-account","name":"Ada","email":"ada@example.com"},'
         '"accessToken":"access","refreshToken":"refresh"}',
         200,
       );
     });
-    final (container, links) = await _openApp(tester, client);
-    final url = await container.read(authLinksProvider).startGoogleSignIn();
-    expect(url.scheme, 'https');
-    links.add(
-      Uri.parse('com.example.finmanage://auth/google?code=google-test-code'),
+    final (container, _) = await _openApp(
+      tester,
+      client,
+      authenticateGoogle: () async =>
+          (idToken: 'google-id-token', accessToken: 'google-access-token'),
     );
+    await _tapGoogleSignIn(tester);
     await tester.pumpAndSettle();
     expect(
       container.read(authSessionProvider).value?.account.id,
@@ -71,6 +66,30 @@ void main() {
     );
     expect(find.byType(EntrySalaryScreen), findsOneWidget);
   });
+
+  testWidgets(
+    'canceling Google account selection keeps the sign-in form open',
+    (tester) async {
+      final client = MockClient(
+        (request) async => fail('Unexpected API request: ${request.url.path}'),
+      );
+      final (container, _) = await _openApp(
+        tester,
+        client,
+        authenticateGoogle: () async => null,
+      );
+      await _tapGoogleSignIn(tester);
+      await tester.pumpAndSettle();
+
+      expect(container.read(authSessionProvider).value, isNull);
+      expect(find.text(_l10n.entrySignInTitle), findsOneWidget);
+      final button = find.widgetWithText(
+        OutlinedButton,
+        _l10n.entryGoogleSignIn,
+      );
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+    },
+  );
 
   testWidgets('password recovery keeps its token out of the app session', (
     tester,
@@ -204,10 +223,21 @@ String _challenge(String verifier) => base64Url
     .encode(sha256.convert(ascii.encode(verifier)).bytes)
     .replaceAll('=', '');
 
+Future<void> _tapGoogleSignIn(WidgetTester tester) async {
+  final signIn = find.widgetWithText(TextButton, _l10n.entrySignIn);
+  await tester.ensureVisible(signIn);
+  await tester.tap(signIn);
+  await tester.pumpAndSettle();
+  final google = find.widgetWithText(OutlinedButton, _l10n.entryGoogleSignIn);
+  await tester.ensureVisible(google);
+  await tester.tap(google);
+}
+
 Future<(ProviderContainer, StreamController<Uri>)> _openApp(
   WidgetTester tester,
-  MockClient client,
-) async {
+  MockClient client, {
+  Future<GoogleTokens?> Function()? authenticateGoogle,
+}) async {
   FlutterSecureStorage.setMockInitialValues({});
   SharedPreferences.setMockInitialValues({'finmanage_locale': 'en'});
   final preferences = await SharedPreferences.getInstance();
@@ -219,6 +249,8 @@ Future<(ProviderContainer, StreamController<Uri>)> _openApp(
         AuthRepository(client, Uri.parse('https://example.com')),
       ),
       authLinkStreamProvider.overrideWithValue(links.stream),
+      if (authenticateGoogle != null)
+        googleAuthenticationProvider.overrideWithValue(authenticateGoogle),
     ],
   );
   addTearDown(container.dispose);

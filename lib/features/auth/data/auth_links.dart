@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth_repository.dart';
+import 'auth_session.dart';
 import 'auth_storage.dart';
 
 bool get supportsAuthLinks =>
@@ -21,7 +22,6 @@ final authLinksProvider = Provider<AuthLinks>(
 );
 
 enum AuthLinkKind {
-  google,
   reset,
   emailConfirmed;
 
@@ -33,7 +33,6 @@ enum AuthLinkKind {
       return null;
     }
     return switch (uri.path) {
-      '/google' => AuthLinkKind.google,
       '/reset' => AuthLinkKind.reset,
       '/email-confirmed' => AuthLinkKind.emailConfirmed,
       _ => null,
@@ -47,20 +46,8 @@ class AuthLinks {
   final AuthRepository _repository;
   final _random = Random.secure();
 
-  Future<Uri> startGoogleSignIn() =>
-      _start(AuthLinkKind.google, _repository.startGoogleSignIn);
-
-  Future<void> requestPasswordReset(String email) => _start(
-    AuthLinkKind.reset,
-    (challenge) => _repository.requestPasswordReset(email, challenge),
-  );
-
-  Future<T> complete<T>(
-    AuthLinkKind kind,
-    Uri link,
-    Future<T> Function(String code, String verifier) exchange,
-  ) async {
-    final key = _key(kind);
+  Future<PasswordRecovery> completePasswordReset(Uri link) async {
+    final key = _recoveryKey;
     final code = link.queryParameters['code'];
     if (code == null || code.isEmpty) {
       throw const AuthFailure('invalid_auth_link');
@@ -69,7 +56,7 @@ class AuthLinks {
     if (verifier == null || verifier.isEmpty) {
       throw const AuthFailure('invalid_auth_link');
     }
-    final result = await exchange(code, verifier);
+    final result = await _repository.exchangePasswordReset(code, verifier);
     try {
       final pending = await useAuthStorage(() => authStorage.read(key: key));
       if (pending == verifier) {
@@ -81,11 +68,8 @@ class AuthLinks {
     return result;
   }
 
-  Future<T> _start<T>(
-    AuthLinkKind kind,
-    Future<T> Function(String challenge) request,
-  ) async {
-    final key = _key(kind);
+  Future<void> requestPasswordReset(String email) async {
+    final key = _recoveryKey;
     final verifier = base64Url
         .encode(List<int>.generate(32, (_) => _random.nextInt(256)))
         .replaceAll('=', '');
@@ -95,7 +79,7 @@ class AuthLinks {
     final previous = await useAuthStorage(() => authStorage.read(key: key));
     await useAuthStorage(() => authStorage.write(key: key, value: verifier));
     try {
-      return await request(challenge);
+      await _repository.requestPasswordReset(email, challenge);
     } on AuthFailure catch (error) {
       final status = error.statusCode;
       if (status != null && status >= 400 && status < 500) {
@@ -107,9 +91,9 @@ class AuthLinks {
     }
   }
 
-  String _key(AuthLinkKind kind) {
+  String get _recoveryKey {
     final apiKey = _repository.storageKey;
     if (apiKey == null) throw const AuthFailure('api_not_configured');
-    return '$apiKey.link.${kind.name}';
+    return '$apiKey.link.reset';
   }
 }

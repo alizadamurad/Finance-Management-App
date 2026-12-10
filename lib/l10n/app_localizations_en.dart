@@ -893,6 +893,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryForgotPassword => 'Forgot password';
 
   @override
+  String get authResetTitle => 'Reset your password';
+
+  @override
+  String get authResetIntro => 'Enter the email address you use for Finmanage.';
+
+  @override
+  String get authSendResetLink => 'Send reset link';
+
+  @override
+  String get authResetSent =>
+      'If an account exists for this address, you’ll receive a reset link. Open it on this device.';
+
+  @override
+  String get authNewPassword => 'New password';
+
+  @override
+  String get authConfirmPassword => 'Confirm new password';
+
+  @override
+  String get authPasswordsDoNotMatch => 'The passwords do not match.';
+
+  @override
+  String get authUpdatePassword => 'Save new password';
+
+  @override
+  String get authPasswordUpdated =>
+      'Your password was updated. Sign in with your new password.';
+
+  @override
+  String get authSamePassword =>
+      'Choose a password you haven’t just used for this account.';
+
+  @override
+  String get authLinkExpired =>
+      'This link is invalid or has expired. Start again in Finmanage.';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Google sign-in is currently unavailable.';
+
+  @override
+  String get authGoogleBrowserUnavailable =>
+      'Couldn’t open your browser for Google sign-in.';
+
+  @override
   String get authVerifyEmail =>
       'Check your inbox and confirm your email address, then sign in here.';
 

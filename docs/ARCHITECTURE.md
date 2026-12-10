@@ -54,4 +54,6 @@ Uygulama durumu Riverpod ile yönetilir. Provider/Notifier'lar ekranların ihtiy
 
 E-posta ile kayıt, giriş ve oturum yenileme işlemleri Node.js üzerinden Supabase Auth'a gider. Flutter'daki `AuthRepository` HTTP yanıtlarını hesap ve oturum modellerine dönüştürür. Riverpod oturum durumunu yönetir. Mobil cihazda yenileme anahtarı işletim sisteminin güvenli deposunda saklanır. Kullanıcıya ait finans verileri eklendiğinde erişim kuralları Supabase Row Level Security ile de uygulanır.
 
+Google girişi ve şifre yenileme PKCE kullanır. Flutter geçici doğrulayıcıyı cihazın güvenli deposunda saklar. Dönüş kodunu ve doğrulayıcıyı Node.js API'ye gönderir. Şifre yenileme yetkisi yalnızca yenileme ekranında kullanılır ve uygulama oturumuna kaydedilmez.
+
 Yönlendirme, yerel kalıcılık ve analitik seçimleri henüz yapılmadı. Gereksinim, bakım durumu, test edilebilirlik ve platform desteği karşılaştırıldıktan sonra karar ADR ile kaydedilecektir.

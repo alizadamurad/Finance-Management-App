@@ -47,3 +47,15 @@ class AuthSession {
   final String accessToken;
   final String refreshToken;
 }
+
+class PasswordRecovery {
+  const PasswordRecovery({
+    required this.accountId,
+    required this.email,
+    required this.accessToken,
+  });
+
+  final String accountId;
+  final String email;
+  final String accessToken;
+}

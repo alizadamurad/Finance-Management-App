@@ -4,7 +4,7 @@ Finmanage, kişisel bütçe ve finans takibi için geliştirilecek Flutter mobil
 
 ## Durum
 
-E-posta ile kayıt, giriş ve oturum yönetimi Node.js API üzerinden Supabase Auth'a bağlıdır. Demo oturumu örnek verileri kullanır. Finans verileri henüz API üzerinden kaydedilmez.
+E-posta kaydı, Google ile giriş, şifre yenileme ve oturum yönetimi Node.js API üzerinden Supabase Auth'a bağlıdır. Demo oturumu örnek verileri kullanır. Finans verileri henüz API üzerinden kaydedilmez.
 
 ## Başlangıç
 
@@ -36,6 +36,22 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 ```
 
 Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
+
+### Google girişi ve şifre yenileme
+
+Android ve iOS'ta Google girişi sistem tarayıcısında açılır. Şifre yenileme bağlantısını isteği başlattığın cihazda aç. Her iki akış da uygulamaya tek kullanımlık kodla döner.
+
+1. Supabase **Authentication → URL Configuration → Redirect URLs** listesine aşağıdaki iki adresi ekle. Mevcut **Site URL** ayarı e-posta ile hesap doğrulaması için kullanılmaya devam eder. [Supabase yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
+
+   ```text
+   com.example.finmanage://auth/google
+   com.example.finmanage://auth/reset
+   ```
+
+2. Google Auth Platform'da **Web application** türünde OAuth istemcisi oluştur. **Authorized redirect URIs** alanına Supabase Google sağlayıcı ekranında gösterilen `https://<project-ref>.supabase.co/auth/v1/callback` adresini ekle. Google onay ekranı test modundaysa giriş yapacağın hesabı test kullanıcılarına ekle. [Google sağlayıcı kurulumu](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+3. Google **Client ID** ve **Client Secret** değerlerini Supabase **Authentication → Providers → Google** ekranına kaydet ve sağlayıcıyı etkinleştir.
+
+Yerel testi başlatmadan önce Node.js servisini yeniden çalıştır ve Flutter uygulamasını yeniden derle. Şifre yenilemeyi varsayılan SMTP ile test ederken Supabase proje ekibine ait bir e-posta adresi kullan. [Supabase e-posta gönderimi](https://supabase.com/docs/guides/auth/auth-smtp)
 
 ### Flutter doğrulaması
 

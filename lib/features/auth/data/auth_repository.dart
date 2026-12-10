@@ -75,6 +75,71 @@ class AuthRepository {
     await _post('refresh', body: {'refreshToken': refreshToken}),
   );
 
+  Future<Uri> startGoogleSignIn(String challenge) async {
+    final response = await _post(
+      'google/start',
+      body: {'challenge': challenge},
+    );
+    if (_decode(response) case {'url': final String url}) {
+      final uri = Uri.tryParse(url);
+      if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
+        return uri;
+      }
+    }
+    throw const AuthFailure('auth_unavailable');
+  }
+
+  Future<AuthSession> completeGoogleSignIn(
+    String code,
+    String verifier,
+  ) async => _readSession(
+    await _post('google/complete', body: {'code': code, 'verifier': verifier}),
+  );
+
+  Future<void> requestPasswordReset(String email, String challenge) async {
+    await _post(
+      'password-reset/request',
+      body: {'email': email, 'challenge': challenge},
+    );
+  }
+
+  Future<PasswordRecovery> exchangePasswordReset(
+    String code,
+    String verifier,
+  ) async {
+    final response = await _post(
+      'password-reset/exchange',
+      body: {'code': code, 'verifier': verifier},
+    );
+    if (_decode(response)
+        case {
+          'accountId': final String accountId,
+          'email': final String email,
+          'accessToken': final String accessToken,
+        }
+        when accountId.isNotEmpty &&
+            email.isNotEmpty &&
+            accessToken.isNotEmpty) {
+      return PasswordRecovery(
+        accountId: accountId,
+        email: email,
+        accessToken: accessToken,
+      );
+    }
+    throw const AuthFailure('auth_unavailable');
+  }
+
+  Future<void> updatePassword(
+    PasswordRecovery recovery,
+    String password,
+  ) async {
+    await _post(
+      'password-reset/complete',
+      body: {'password': password},
+      accessToken: recovery.accessToken,
+    );
+  }
+
   Future<void> signOut(String accessToken) async {
     await _post('logout', accessToken: accessToken);
   }

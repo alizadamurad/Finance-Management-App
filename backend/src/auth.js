@@ -2,6 +2,8 @@ import { createHash, randomBytes } from 'node:crypto';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const maxRequestBytes = 16 * 1024;
+const googleRedirect = 'com.example.finmanage://auth/google';
+const recoveryRedirect = 'com.example.finmanage://auth/reset';
 
 class AuthError extends Error {
   constructor(status, code) {
@@ -39,13 +41,43 @@ async function readBody(request) {
   return body;
 }
 
-function readCredentials({ email, password }) {
-  const address = typeof email === 'string' ? email.trim() : '';
-  if (address.length > 254 || !emailPattern.test(address) ||
-      typeof password !== 'string' || password.length === 0) {
+function readEmail(value) {
+  const email = typeof value === 'string' ? value.trim() : '';
+  if (email.length > 254 || !emailPattern.test(email)) {
     throw new AuthError(400, 'invalid_request');
   }
-  return { email: address, password };
+  return email;
+}
+
+function readCredentials({ email, password }) {
+  if (typeof password !== 'string' || password.length === 0) {
+    throw new AuthError(400, 'invalid_request');
+  }
+  return { email: readEmail(email), password };
+}
+
+function validateNewPassword(password) {
+  if (typeof password !== 'string' ||
+      password.length < 8 || Buffer.byteLength(password) > 72) {
+    throw new AuthError(400, 'weak_password');
+  }
+}
+
+function readChallenge(challenge) {
+  if (typeof challenge !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) {
+    throw new AuthError(400, 'invalid_request');
+  }
+  return challenge;
+}
+
+function readBearer(request) {
+  const token = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? '')?.[1];
+  if (!token) throw new AuthError(401, 'session_expired');
+  return token;
+}
+
+function sendNoContent(response) {
+  response.writeHead(204, { 'Cache-Control': 'no-store' }).end();
 }
 
 function publicAuthError(status, code) {
@@ -58,6 +90,15 @@ function publicAuthError(status, code) {
       return new AuthError(403, 'email_not_confirmed');
     case 'weak_password':
       return new AuthError(400, 'weak_password');
+    case 'same_password':
+      return new AuthError(422, 'same_password');
+    case 'flow_state_expired':
+    case 'flow_state_not_found':
+    case 'bad_code_verifier':
+    case 'otp_expired':
+      return new AuthError(400, 'invalid_auth_link');
+    case 'provider_disabled':
+      return new AuthError(503, 'google_unavailable');
     case 'email_address_not_authorized':
       return new AuthError(422, 'email_delivery_unavailable');
     case 'refresh_token_not_found':
@@ -91,9 +132,9 @@ function sessionFrom({ user, access_token: accessToken, refresh_token: refreshTo
 }
 
 export function createAuthHandler(projectUrl, publishableKey, sendJson) {
-  async function callAuth(path, body, accessToken) {
+  async function callAuth(path, { body, accessToken, method = 'POST', timeout = 8000 } = {}) {
     const response = await fetch(new URL('/auth/v1/' + path, projectUrl), {
-      method: 'POST',
+      method,
       headers: {
         apikey: publishableKey,
         ...(body && { 'Content-Type': 'application/json' }),
@@ -101,7 +142,7 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
       },
       body: body && JSON.stringify(body),
       redirect: 'error',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeout),
     });
     if (response.status === 204) return;
     const data = await response.json().catch(() => null);
@@ -113,24 +154,35 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
     return data;
   }
 
+  async function exchangeCode(request) {
+    const { code, verifier } = await readBody(request);
+    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(code) ||
+        typeof verifier !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(verifier)) {
+      throw new AuthError(400, 'invalid_auth_link');
+    }
+    return callAuth('token?grant_type=pkce', {
+      body: { auth_code: code, code_verifier: verifier },
+    });
+  }
+
   const routes = {
     '/api/v1/auth/register': async (request, response) => {
       const body = await readBody(request);
       const credentials = readCredentials(body);
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (!name || name.length > 120) throw new AuthError(400, 'invalid_request');
-      if (credentials.password.length < 8 || Buffer.byteLength(credentials.password) > 72) {
-        throw new AuthError(400, 'weak_password');
-      }
+      validateNewPassword(credentials.password);
 
       // Confirmation verifies the address. Sign-in after confirmation creates the session.
       // PKCE keeps session tokens out of the browser redirect.
       const verifier = randomBytes(32).toString('base64url');
       const data = await callAuth('signup', {
-        ...credentials,
-        data: { full_name: name },
-        code_challenge: createHash('sha256').update(verifier).digest('base64url'),
-        code_challenge_method: 's256',
+        body: {
+          ...credentials,
+          data: { full_name: name },
+          code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+          code_challenge_method: 's256',
+        },
       });
       if (data.access_token) {
         sendJson(response, 201, sessionFrom(data));
@@ -140,7 +192,7 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
     },
     '/api/v1/auth/login': async (request, response) => {
       const credentials = readCredentials(await readBody(request));
-      const data = await callAuth('token?grant_type=password', credentials);
+      const data = await callAuth('token?grant_type=password', { body: credentials });
       sendJson(response, 200, sessionFrom(data));
     },
     '/api/v1/auth/refresh': async (request, response) => {
@@ -148,14 +200,62 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson) {
       if (typeof refreshToken !== 'string' || !refreshToken.trim()) {
         throw new AuthError(400, 'invalid_request');
       }
-      const data = await callAuth('token?grant_type=refresh_token', { refresh_token: refreshToken });
+      const data = await callAuth('token?grant_type=refresh_token', {
+        body: { refresh_token: refreshToken },
+      });
       sendJson(response, 200, sessionFrom(data));
     },
     '/api/v1/auth/logout': async (request, response) => {
-      const token = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? '')?.[1];
-      if (!token) throw new AuthError(401, 'session_expired');
-      await callAuth('logout?scope=local', undefined, token);
-      response.writeHead(204, { 'Cache-Control': 'no-store' }).end();
+      await callAuth('logout?scope=local', { accessToken: readBearer(request) });
+      sendNoContent(response);
+    },
+    '/api/v1/auth/google/start': async (request, response) => {
+      const { challenge } = await readBody(request);
+      const codeChallenge = readChallenge(challenge);
+      const settings = await callAuth('settings', { method: 'GET' });
+      if (settings.external?.google !== true) {
+        throw new AuthError(503, 'google_unavailable');
+      }
+      const url = new URL('/auth/v1/authorize', projectUrl);
+      url.search = new URLSearchParams({
+        provider: 'google',
+        redirect_to: googleRedirect,
+        code_challenge: codeChallenge,
+        code_challenge_method: 's256',
+        prompt: 'select_account',
+      });
+      sendJson(response, 200, { url: url.href });
+    },
+    '/api/v1/auth/google/complete': async (request, response) => {
+      sendJson(response, 200, sessionFrom(await exchangeCode(request)));
+    },
+    '/api/v1/auth/password-reset/request': async (request, response) => {
+      const { email, challenge } = await readBody(request);
+      const query = new URLSearchParams({ redirect_to: recoveryRedirect });
+      await callAuth('recover?' + query, {
+        body: {
+          email: readEmail(email),
+          code_challenge: readChallenge(challenge),
+          code_challenge_method: 's256',
+        },
+      });
+      sendNoContent(response);
+    },
+    '/api/v1/auth/password-reset/exchange': async (request, response) => {
+      const { user, access_token: accessToken } = await exchangeCode(request);
+      if (!user?.id || !user.email || !accessToken) {
+        throw new AuthError(503, 'auth_unavailable');
+      }
+      sendJson(response, 200, { accountId: user.id, email: user.email, accessToken });
+    },
+    '/api/v1/auth/password-reset/complete': async (request, response) => {
+      const accessToken = readBearer(request);
+      const { password } = await readBody(request);
+      validateNewPassword(password);
+      await callAuth('user', { method: 'PUT', body: { password }, accessToken });
+      // The password has already changed. A logout failure must not mask that.
+      await callAuth('logout?scope=local', { accessToken, timeout: 2000 }).catch(() => {});
+      sendNoContent(response);
     },
   };
 

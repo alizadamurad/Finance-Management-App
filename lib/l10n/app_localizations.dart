@@ -1694,6 +1694,84 @@ abstract class AppLocalizations {
   /// **'Forgot password'**
   String get entryForgotPassword;
 
+  /// No description provided for @authResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address you use for Finmanage.'**
+  String get authResetIntro;
+
+  /// No description provided for @authSendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get authSendResetLink;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this address, you’ll receive a reset link. Open it on this device.'**
+  String get authResetSent;
+
+  /// No description provided for @authNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get authNewPassword;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get authPasswordsDoNotMatch;
+
+  /// No description provided for @authUpdatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get authUpdatePassword;
+
+  /// No description provided for @authPasswordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was updated. Sign in with your new password.'**
+  String get authPasswordUpdated;
+
+  /// No description provided for @authSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password you haven’t just used for this account.'**
+  String get authSamePassword;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Start again in Finmanage.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is currently unavailable.'**
+  String get authGoogleUnavailable;
+
+  /// No description provided for @authGoogleBrowserUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open your browser for Google sign-in.'**
+  String get authGoogleBrowserUnavailable;
+
   /// No description provided for @authVerifyEmail.
   ///
   /// In en, this message translates to:

@@ -1,10 +1,15 @@
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/auth/data/auth_links.dart';
+import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
+import 'package:finmanage/features/auth/presentation/auth_input_validation.dart';
+import 'package:finmanage/features/auth/presentation/password_reset_request_sheet.dart';
 import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/entry_components.dart';
 
@@ -17,6 +22,8 @@ class EntryAuthScreen extends ConsumerStatefulWidget {
     required this.onDemo,
     required this.onVerificationRequired,
     this.verificationEmail,
+    this.recoveredEmail,
+    this.linkError,
   });
 
   final bool isSignUp;
@@ -25,6 +32,8 @@ class EntryAuthScreen extends ConsumerStatefulWidget {
   final VoidCallback onDemo;
   final ValueChanged<String> onVerificationRequired;
   final String? verificationEmail;
+  final String? recoveredEmail;
+  final Object? linkError;
 
   @override
   ConsumerState<EntryAuthScreen> createState() => _EntryAuthScreenState();
@@ -33,12 +42,17 @@ class EntryAuthScreen extends ConsumerStatefulWidget {
 class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
-  late final _email = TextEditingController(text: widget.verificationEmail);
+  late final _email = TextEditingController(
+    text: widget.recoveredEmail ?? widget.verificationEmail,
+  );
   final _password = TextEditingController();
   bool _passwordHidden = true;
   bool _googleSignInInProgress = false;
   bool _submitting = false;
-  Object? _error;
+  bool _resetLinkRequested = false;
+  late Object? _error = widget.linkError;
+
+  bool get _busy => _submitting || _googleSignInInProgress;
 
   @override
   void dispose() {
@@ -49,7 +63,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
   }
 
   Future<void> _submit() async {
-    if (_submitting || _form.currentState?.validate() != true) return;
+    if (_busy || _form.currentState?.validate() != true) return;
     FocusScope.of(context).unfocus();
     final auth = ref.read(authSessionProvider.notifier);
     final email = _email.text.trim();
@@ -77,14 +91,33 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
   }
 
   Future<void> _signInWithGoogle() async {
-    if (_googleSignInInProgress) return;
+    if (_busy) return;
     FocusScope.of(context).unfocus();
-    setState(() => _googleSignInInProgress = true);
+    setState(() {
+      _googleSignInInProgress = true;
+      _error = null;
+    });
     try {
-      // Show the loading state until Google sign-in is wired up.
-      await Future<void>.delayed(const Duration(milliseconds: 750));
+      final url = await ref.read(authLinksProvider).startGoogleSignIn();
+      if (!mounted) return;
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        throw const AuthFailure('google_browser_unavailable');
+      }
+    } on Exception catch (error) {
+      if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _googleSignInInProgress = false);
+    }
+  }
+
+  Future<void> _requestPasswordReset() async {
+    FocusScope.of(context).unfocus();
+    final requested = await showPasswordResetRequest(context, _email.text);
+    if (mounted && requested) {
+      setState(() {
+        _error = null;
+        _resetLinkRequested = true;
+      });
     }
   }
 
@@ -103,7 +136,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              EntryHeader(onBack: widget.onBack, backEnabled: !_submitting),
+              EntryHeader(onBack: widget.onBack, backEnabled: !_busy),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -171,7 +204,14 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                   ],
                 ),
               ),
-              if (widget.verificationEmail != null)
+              if (_resetLinkRequested)
+                Semantics(
+                  liveRegion: true,
+                  child: EntryNotice(message: l10n.authResetSent),
+                )
+              else if (widget.recoveredEmail != null)
+                EntryNotice(message: l10n.authPasswordUpdated)
+              else if (widget.verificationEmail != null)
                 EntryNotice(message: l10n.authVerifyEmail),
               Form(
                 key: _form,
@@ -209,7 +249,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                           context,
                           l10n.entryEmailHint,
                         ),
-                        validator: (value) => _validateEmail(value, l10n),
+                        validator: (value) => validateAuthEmail(value, l10n),
                       ),
                     ),
                     _Field(
@@ -260,7 +300,9 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
-                          onPressed: null,
+                          onPressed: _busy || !supportsAuthLinks
+                              ? null
+                              : _requestPasswordReset,
                           child: Text(l10n.entryForgotPassword),
                         ),
                       ),
@@ -276,7 +318,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                       ),
                     EntryPrimaryButton(
                       label: signUp ? l10n.entrySignUp : l10n.entrySignIn,
-                      onPressed: _submitting ? null : _submit,
+                      onPressed: _busy ? null : _submit,
                       isLoading: _submitting,
                     ),
                   ],
@@ -296,7 +338,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                 ],
               ),
               OutlinedButton.icon(
-                onPressed: _googleSignInInProgress || _submitting
+                onPressed: _busy || !supportsAuthLinks
                     ? null
                     : _signInWithGoogle,
                 icon: _googleSignInInProgress
@@ -330,7 +372,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: _submitting ? null : widget.onSwitch,
+                    onPressed: _busy ? null : widget.onSwitch,
                     child: Text(signUp ? l10n.entrySignIn : l10n.entrySignUp),
                   ),
                 ],
@@ -343,7 +385,7 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: _submitting ? null : widget.onDemo,
+                  onTap: _busy ? null : widget.onDemo,
                   child: Padding(
                     padding: const EdgeInsets.all(9),
                     child: Row(
@@ -401,19 +443,11 @@ class _EntryAuthScreenState extends ConsumerState<EntryAuthScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_submitting) widget.onBack();
+        if (!didPop && !_busy) widget.onBack();
       },
       child: page,
     );
   }
-}
-
-String? _validateEmail(String? value, AppLocalizations l10n) {
-  final email = value?.trim() ?? '';
-  return email.length <= 254 &&
-          RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
-      ? null
-      : l10n.entryEmailInvalid;
 }
 
 InputDecoration _fieldDecoration(

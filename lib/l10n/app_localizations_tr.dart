@@ -893,6 +893,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entryForgotPassword => 'Şifremi unuttum';
 
   @override
+  String get authResetTitle => 'Şifreni yenile';
+
+  @override
+  String get authResetIntro => 'Finmanage’de kullandığın e-posta adresini gir.';
+
+  @override
+  String get authSendResetLink => 'Yenileme bağlantısı gönder';
+
+  @override
+  String get authResetSent =>
+      'Bu adresle kayıtlı bir hesap varsa yenileme bağlantısı alacaksın. Bağlantıyı bu cihazda aç.';
+
+  @override
+  String get authNewPassword => 'Yeni şifre';
+
+  @override
+  String get authConfirmPassword => 'Yeni şifreyi doğrula';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Şifreler eşleşmiyor.';
+
+  @override
+  String get authUpdatePassword => 'Yeni şifreyi kaydet';
+
+  @override
+  String get authPasswordUpdated =>
+      'Şifren güncellendi. Yeni şifrenle giriş yap.';
+
+  @override
+  String get authSamePassword => 'Mevcut şifrenden farklı bir şifre seç.';
+
+  @override
+  String get authLinkExpired =>
+      'Bu bağlantı geçersiz veya süresi dolmuş. Finmanage’den işlemi yeniden başlat.';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Google ile giriş şu anda kullanılamıyor.';
+
+  @override
+  String get authGoogleBrowserUnavailable =>
+      'Google ile giriş için tarayıcı açılamadı.';
+
+  @override
   String get authVerifyEmail =>
       'Gelen kutunu kontrol edip e-posta adresini doğrula. Ardından buradan giriş yap.';
 

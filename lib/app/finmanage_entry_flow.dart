@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/auth/data/auth_links.dart';
+import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/auth/data/auth_session.dart';
 import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
+import 'package:finmanage/features/auth/presentation/new_password_screen.dart';
 import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/features/entry/presentation/entry_auth_screen.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
@@ -31,11 +36,92 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   _EntryPage _page = _EntryPage.onboarding;
   _EntryPage _demoReturnPage = _EntryPage.onboarding;
   String? _verificationEmail;
+  String? _recoveredEmail;
+  Object? _linkError;
+  PasswordRecovery? _recovery;
+  bool _handlingLink = false;
+  late final StreamSubscription<Uri> _linkSubscription;
 
-  void _goTo(_EntryPage page) {
+  @override
+  void initState() {
+    super.initState();
+    _linkSubscription = ref
+        .read(authLinkStreamProvider)
+        .listen(_completeAuthLink);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_linkSubscription.cancel());
+    super.dispose();
+  }
+
+  void _goTo(_EntryPage page, {Object? linkError}) {
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    setState(() => _page = page);
+    setState(() {
+      _page = page;
+      _linkError = linkError;
+    });
+  }
+
+  Future<void> _completeAuthLink(Uri uri) async {
+    final kind = AuthLinkKind.fromUri(uri);
+    if (kind == null || _handlingLink || _recovery != null) return;
+    final links = ref.read(authLinksProvider);
+    setState(() => _handlingLink = true);
+    try {
+      final session = await ref
+          .read(authSessionProvider.future)
+          .onError((_, _) => null);
+      if (!mounted || session != null) return;
+
+      if (kind == AuthLinkKind.google) {
+        await links.complete(
+          kind,
+          uri,
+          ref.read(authSessionProvider.notifier).completeGoogleSignIn,
+        );
+      } else {
+        final recovery = await links.complete(
+          kind,
+          uri,
+          ref.read(authRepositoryProvider).exchangePasswordReset,
+        );
+        if (mounted) setState(() => _recovery = recovery);
+      }
+    } on Exception catch (error) {
+      if (mounted) _goTo(_EntryPage.signIn, linkError: error);
+    } finally {
+      if (mounted) setState(() => _handlingLink = false);
+    }
+  }
+
+  Future<void> _closeRecovery({required bool updated}) async {
+    final recovery = _recovery;
+    if (recovery == null) return;
+    _recovery = null;
+    _verificationEmail = null;
+    _recoveredEmail = updated ? recovery.email : null;
+    _goTo(_EntryPage.signIn);
+    if (!updated) {
+      unawaited(_revokeRecovery(recovery));
+    } else if (ref.read(authSessionProvider).value?.account.id ==
+        recovery.accountId) {
+      try {
+        await ref.read(authSessionProvider.notifier).signOut();
+      } on Exception catch (error) {
+        if (mounted) _goTo(_EntryPage.signIn, linkError: error);
+      }
+    }
+  }
+
+  Future<void> _revokeRecovery(PasswordRecovery recovery) async {
+    try {
+      await ref.read(authRepositoryProvider).signOut(recovery.accessToken);
+    } on AuthFailure {
+      // The recovery token is discarded locally even when the API is offline.
+    }
   }
 
   void _openDemo() {
@@ -44,6 +130,7 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   }
 
   void _verificationRequired(String email) {
+    _recoveredEmail = null;
     _verificationEmail = email;
     _goTo(_EntryPage.signIn);
   }
@@ -63,9 +150,20 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
     ref.listen(authSessionProvider, (previous, next) {
       if (previous?.value != null && next.hasValue && next.value == null) {
         _verificationEmail = null;
+        _recoveredEmail = null;
         _goTo(_EntryPage.signIn);
       }
     });
+    if (_handlingLink) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_recovery case final recovery?) {
+      return NewPasswordScreen(
+        recovery: recovery,
+        onCancel: () => _closeRecovery(updated: false),
+        onUpdated: () => _closeRecovery(updated: true),
+      );
+    }
     if (auth.value case final session?) {
       return _AuthenticatedEntry(
         key: ValueKey(session.account.id),
@@ -91,6 +189,8 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
         ),
         onDemo: _openDemo,
         onVerificationRequired: _verificationRequired,
+        linkError: _page == _EntryPage.signIn ? _linkError : null,
+        recoveredEmail: _page == _EntryPage.signIn ? _recoveredEmail : null,
         verificationEmail: _page == _EntryPage.signIn
             ? _verificationEmail
             : null,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
+import { appLinkForCallback } from '../auth-design/callback-link.js';
 import { createAuthHandler } from '../src/auth.js';
 import { createAuthCallbackHandler, emailRedirectsFor } from '../src/auth-callbacks.js';
 
@@ -62,6 +63,13 @@ test('missing, repeated and failed codes show the link error page', () => {
   assert.equal(visit('/auth/reset-password', 'POST').status, 405);
   assert.equal(visit('/auth-design.css').headers['Content-Type'], 'text/css; charset=utf-8');
   assert.equal(visit('/plus-jakarta-sans.ttf', 'HEAD').body, undefined);
+});
+
+test('the hosted callback handles browser fragments without reflecting errors', () => {
+  const query = new URLSearchParams('code=test-recovery-code');
+  const fragment = new URLSearchParams('error_code=otp_expired');
+  assert.equal(appLinkForCallback('/auth/reset-password', query, fragment), null);
+  assert.equal(appLinkForCallback('/unknown', query), null);
 });
 
 test('signup and recovery ask Supabase to return to the configured pages', async (t) => {

@@ -75,6 +75,14 @@ Proje kökünden `npm --prefix backend run auth:preview` komutunu çalıştır. 
 
 `AUTH_CALLBACK_ORIGIN` tanımlandığında yeni kayıt ve şifre sıfırlama e-postaları Node.js’in tarayıcı sayfalarına döner. Bu ayar olmadan kayıt için Supabase **Site URL**, şifre sıfırlama için mevcut mobil bağlantı kullanılır. `auth:preview` komutu tasarımları örnek bağlantılarla ayrı olarak gösterir.
 
+#### HTTPS dönüş sayfalarını yayımlama
+
+`npm --prefix backend run auth:export` komutu `build/finmanage-auth-pages` klasörünü oluşturur. Bu klasörü Netlify Drop gibi bir statik barındırma hizmetine yükle. İki dönüş sayfası, cihazda kurulu Finmanage’i açar. Kayıt ve şifre yenileme isteklerini Flutter’dan alan Node.js API kendi adresinde çalışır. [Netlify Drop](https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/)
+
+1. Barındırma hizmetinin verdiği HTTPS adresine `/auth/email-confirmed` ve `/auth/reset-password` yollarını ekle. İki tam URL’yi Supabase **Redirect URLs** listesine kaydet.
+2. `backend/.env` içindeki `AUTH_CALLBACK_ORIGIN` değerini bu HTTPS adresine ayarla ve API’yi yeniden başlat. Supabase şablonları aynı `{{ .ConfirmationURL }}` alanını kullanır.
+3. Kayıt ve şifre sıfırlama e-postalarını bir test hesabıyla aç. **Finmanage’i aç** düğmesini kurulu uygulamada dene. Şifre sıfırlama bağlantısını isteğin başlatıldığı cihazda aç.
+
 ### Flutter doğrulaması
 
 Statik analiz ve test komutları:

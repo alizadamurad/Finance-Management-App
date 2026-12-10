@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { authCodePattern } from '../auth-design/callback-link.js';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const maxRequestBytes = 16 * 1024;
 const googleRedirect = 'com.example.finmanage://auth/google';
 const recoveryRedirect = 'com.example.finmanage://auth/reset';
-export const authCodePattern = /^[A-Za-z0-9_-]{1,128}$/;
 
 class AuthError extends Error {
   constructor(status, code) {

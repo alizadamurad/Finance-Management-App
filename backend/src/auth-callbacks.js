@@ -1,9 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { authCodePattern } from './auth.js';
-
-const confirmPath = '/auth/email-confirmed';
-const resetPath = '/auth/reset-password';
-const openSignIn = 'com.example.finmanage://auth/email-confirmed';
+import {
+  appLinkForCallback, confirmationPath, recoveryPath, signInLink,
+} from '../auth-design/callback-link.js';
 
 export function emailRedirectsFor(value) {
   if (!value) return undefined;
@@ -13,7 +11,7 @@ export function emailRedirectsFor(value) {
       origin.username || origin.password || origin.search || origin.hash) {
     throw new Error('Set AUTH_CALLBACK_ORIGIN to an HTTPS origin or an HTTP loopback origin.');
   }
-  return { confirm: origin.origin + confirmPath, reset: origin.origin + resetPath };
+  return { confirm: origin.origin + confirmationPath, reset: origin.origin + recoveryPath };
 }
 
 function readAsset(path) {
@@ -34,14 +32,14 @@ export async function createAuthCallbackHandler() {
   ]);
 
   const pages = new Map([
-    [confirmPath, confirmation.toString('utf8')],
-    [resetPath, recovery.toString('utf8')],
+    [confirmationPath, confirmation.toString('utf8')],
+    [recoveryPath, recovery.toString('utf8')],
   ]);
   const assets = new Map([
     ['/auth-design.css', { type: 'text/css; charset=utf-8', body: css }],
     ['/plus-jakarta-sans.ttf', { type: 'font/ttf', body: font }],
   ]);
-  const invalidPage = renderPage(invalid.toString('utf8'), openSignIn);
+  const invalidPage = renderPage(invalid.toString('utf8'), signInLink);
 
   return function handleAuthCallback(request, response, path) {
     if (!pages.has(path) && !assets.has(path)) return false;
@@ -59,18 +57,10 @@ export async function createAuthCallbackHandler() {
     }
 
     const params = new URL(request.url, 'http://127.0.0.1').searchParams;
-    const codes = params.getAll('code');
-    const code = codes[0];
-    const valid = codes.length === 1 && authCodePattern.test(code) &&
-      !params.has('error') && !params.has('error_code');
-    // Supabase verifies the email before redirecting. The confirmation code
-    // creates no app session. Recovery still requires Flutter's PKCE verifier.
-    const appUrl = path === resetPath && valid
-      ? 'com.example.finmanage://auth/reset?' + new URLSearchParams({ code })
-      : openSignIn;
-    const body = valid ? renderPage(pages.get(path), appUrl) : invalidPage;
+    const appUrl = appLinkForCallback(path, params);
+    const body = appUrl ? renderPage(pages.get(path), appUrl) : invalidPage;
 
-    response.writeHead(valid ? 200 : 400, {
+    response.writeHead(appUrl ? 200 : 400, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',

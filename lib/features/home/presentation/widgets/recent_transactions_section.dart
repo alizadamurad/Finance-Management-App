@@ -192,4 +192,6 @@ Color _categoryColor(TransactionCategory category) => switch (category) {
   TransactionCategory.other => FinoCategoryColors.diger,
   TransactionCategory.salary => FinoCategoryColors.income,
   TransactionCategory.savings => FinoCategoryColors.savings,
+  TransactionCategory.debt => FinoCategoryColors.fatura,
+  TransactionCategory.opening => FinoCategoryColors.income,
 };

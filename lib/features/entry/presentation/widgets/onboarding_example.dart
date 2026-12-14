@@ -7,7 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum EntryExample { budget, savings, subscriptions }
+enum EntryExample {
+  budget,
+  savings,
+  subscriptions,
+  debts,
+  statistics,
+  analysis,
+}
 
 class OnboardingExample extends ConsumerWidget {
   const OnboardingExample({super.key, required this.example});
@@ -48,6 +55,30 @@ class OnboardingExample extends ConsumerWidget {
         l10n.entrySubsDetail,
         const Color(0xFF3F3328),
         const Color(0xFF77563D),
+      ),
+      EntryExample.debts => (
+        LucideIcons.receipt,
+        l10n.debtHeader,
+        l10n.entryDebtTitle,
+        l10n.entryDebtDetail,
+        const Color(0xFF182E51),
+        const Color(0xFF304870),
+      ),
+      EntryExample.statistics => (
+        LucideIcons.chartNoAxesColumnIncreasing,
+        l10n.statsTitle,
+        l10n.entryStatsTitle,
+        l10n.entryStatsDetail,
+        const Color(0xFF0C4340),
+        const Color(0xFF0F6950),
+      ),
+      EntryExample.analysis => (
+        LucideIcons.sparkles,
+        l10n.entryAiSample,
+        l10n.entryAiTitle,
+        l10n.entryAiDetail,
+        const Color(0xFF28214C),
+        const Color(0xFF4B389C),
       ),
     };
 
@@ -116,6 +147,117 @@ class OnboardingExample extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 7,
                   children: switch (example) {
+                    EntryExample.debts => [
+                      _Metric(
+                        label: l10n.debtOutstanding,
+                        value: money(9000),
+                        badge:
+                            '${NumberFormat.percentPattern(locale.toString()).format(.625)} ${l10n.debtPaid}',
+                      ),
+                      LinearProgressIndicator(
+                        value: .625,
+                        minHeight: 7,
+                        color: colors.safe,
+                        backgroundColor: colors.subtleBg,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      _ExampleRow(
+                        icon: LucideIcons.calendar,
+                        title: l10n.debtNext,
+                        detail: DateFormat.MMMMd(locale.toString())
+                            .format(DateTime(2026, 12, 2)),
+                        amount: money(1500),
+                        purple: true,
+                      ),
+                    ],
+                    EntryExample.statistics => [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(l10n.entryWeek, style: text.labelSmall),
+                          ),
+                          Text(
+                            '${DateFormat.EEEE(locale.toString()).format(DateTime(2026, 11, 27))} · ${money(980)}',
+                            style: text.labelSmall?.copyWith(
+                              color: colors.danger,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: 5,
+                        children: [
+                          for (final (index, height) in [
+                            31,
+                            57,
+                            23,
+                            46,
+                            98,
+                            42,
+                            16,
+                          ].indexed)
+                            Expanded(
+                              child: Column(
+                                spacing: 6,
+                                children: [
+                                  Container(
+                                    height: height * .78,
+                                    decoration: BoxDecoration(
+                                      color: index == 4
+                                          ? colors.danger
+                                          : colors.safe,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                  ),
+                                  FittedBox(
+                                    child: Text(
+                                      [
+                                        l10n.weekdayMondayShort,
+                                        l10n.weekdayTuesdayShort,
+                                        l10n.weekdayWednesdayShort,
+                                        l10n.weekdayThursdayShort,
+                                        l10n.weekdayFridayShort,
+                                        l10n.weekdaySaturdayShort,
+                                        l10n.weekdaySundayShort,
+                                      ][index],
+                                      style: text.labelSmall,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                    EntryExample.analysis => [
+                      _ExampleRow(
+                        icon: LucideIcons.sparkles,
+                        title: l10n.entryDining,
+                        detail: l10n.entryCompare,
+                        purple: true,
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: colors.aiBg,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          l10n.entryDiningSample,
+                          style: text.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        l10n.entryMeal,
+                        style: text.labelSmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
                     EntryExample.budget => [
                       _Metric(
                         label: l10n.entryBudgetRemaining,

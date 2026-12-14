@@ -308,12 +308,6 @@ abstract class AppLocalizations {
   /// **'Expense'**
   String get homeExpense;
 
-  /// No description provided for @homeRemainingBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining Budget'**
-  String get homeRemainingBudget;
-
   /// No description provided for @homeSavingsGoals.
   ///
   /// In en, this message translates to:
@@ -482,12 +476,6 @@ abstract class AppLocalizations {
   /// **'Over budget'**
   String get statsBudgetExceeded;
 
-  /// No description provided for @statsRemainingThreeDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily for 3 days'**
-  String get statsRemainingThreeDays;
-
   /// No description provided for @statsPerDaySuffix.
   ///
   /// In en, this message translates to:
@@ -553,12 +541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current expenses'**
   String get statsCurrentExpenses;
-
-  /// No description provided for @statsUpcomingFixedBills.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming subscriptions and fixed bills'**
-  String get statsUpcomingFixedBills;
 
   /// No description provided for @statsPlannedSavings.
   ///
@@ -695,13 +677,13 @@ abstract class AppLocalizations {
   /// No description provided for @statsCategoryChanges.
   ///
   /// In en, this message translates to:
-  /// **'Category changes vs previous month'**
+  /// **'Changes by category'**
   String get statsCategoryChanges;
 
   /// No description provided for @statsCompareMonths.
   ///
   /// In en, this message translates to:
-  /// **'{current} vs {previous} · Tap a row to set a cap'**
+  /// **'{current} / {previous} · Tap for details'**
   String statsCompareMonths(String current, String previous);
 
   /// No description provided for @statsFilterAll.
@@ -713,19 +695,31 @@ abstract class AppLocalizations {
   /// No description provided for @statsFilterIncreasing.
   ///
   /// In en, this message translates to:
-  /// **'Increasing'**
+  /// **'Increased'**
   String get statsFilterIncreasing;
 
   /// No description provided for @statsFilterDecreasing.
   ///
   /// In en, this message translates to:
-  /// **'Decreasing'**
+  /// **'Decreased'**
   String get statsFilterDecreasing;
+
+  /// No description provided for @statsCategoryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get statsCategoryNew;
+
+  /// No description provided for @statsCategoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for this filter.'**
+  String get statsCategoryEmpty;
 
   /// No description provided for @statsCapLabel.
   ///
   /// In en, this message translates to:
-  /// **'Cap: {amount}'**
+  /// **'Cap · {amount}'**
   String statsCapLabel(String amount);
 
   /// No description provided for @savingsTitle.
@@ -896,12 +890,6 @@ abstract class AppLocalizations {
   /// **'Add to savings'**
   String get savingsTransfer;
 
-  /// No description provided for @savingsCurrentBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Current: {current} / {target}'**
-  String savingsCurrentBalance(String current, String target);
-
   /// No description provided for @savingsPresetHome.
   ///
   /// In en, this message translates to:
@@ -937,12 +925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} added to {name}'**
   String savingsBudgetAdded(String name, String amount);
-
-  /// No description provided for @savingsTransferNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Savings account transfer'**
-  String get savingsTransferNote;
 
   /// No description provided for @homeNew.
   ///
@@ -1403,7 +1385,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryWelcomeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Keep your daily budget, savings goals and upcoming payments in one place.'**
+  /// **'Plan your budget, track debt and explore spending habits with AI.'**
   String get entryWelcomeIntro;
 
   /// No description provided for @entrySamplePreview.
@@ -1886,47 +1868,17 @@ abstract class AppLocalizations {
   /// **'Budget setup'**
   String get entryBudgetSetup;
 
-  /// No description provided for @entrySalaryRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required step'**
-  String get entrySalaryRequired;
-
   /// No description provided for @entrySalaryTitle.
   ///
   /// In en, this message translates to:
-  /// **'What’s your monthly salary?'**
+  /// **'Set up your budget.'**
   String get entrySalaryTitle;
 
   /// No description provided for @entrySalaryIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter your monthly take-home pay. Fino uses it to calculate what’s left in your budget.'**
+  /// **'Enter your pay once. It will be added to your balance on the day you choose each month.'**
   String get entrySalaryIntro;
-
-  /// No description provided for @entrySalaryHow.
-  ///
-  /// In en, this message translates to:
-  /// **'How is my budget calculated?'**
-  String get entrySalaryHow;
-
-  /// No description provided for @entrySalaryIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Salary + other income'**
-  String get entrySalaryIncome;
-
-  /// No description provided for @entrySalaryCosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Spending'**
-  String get entrySalaryCosts;
-
-  /// No description provided for @entrySalaryBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Income − expenses'**
-  String get entrySalaryBalance;
 
   /// No description provided for @entrySalaryNet.
   ///
@@ -1934,16 +1886,10 @@ abstract class AppLocalizations {
   /// **'Monthly take-home pay'**
   String get entrySalaryNet;
 
-  /// No description provided for @entrySalaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. 35000.50'**
-  String get entrySalaryHint;
-
   /// No description provided for @entrySalaryHelp.
   ///
   /// In en, this message translates to:
-  /// **'You can change it later in your profile under Salary & Regular Income.'**
+  /// **'You can pause automatic pay in Profile.'**
   String get entrySalaryHelp;
 
   /// No description provided for @entrySalaryInvalid.
@@ -1955,14 +1901,8 @@ abstract class AppLocalizations {
   /// No description provided for @entrySalaryContinue.
   ///
   /// In en, this message translates to:
-  /// **'Save salary and continue'**
+  /// **'Save and continue'**
   String get entrySalaryContinue;
-
-  /// No description provided for @entrySalaryAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Your salary is saved to your account for future sign-ins.'**
-  String get entrySalaryAccount;
 
   /// No description provided for @entryProfileRetry.
   ///
@@ -3139,6 +3079,666 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sample comparisons and suggestions based on the report’s records.'**
   String get statsAiDataNote;
+
+  /// No description provided for @entryDebtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is left to pay?'**
+  String get entryDebtTitle;
+
+  /// No description provided for @entryDebtDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your progress and see what’s due next.'**
+  String get entryDebtDetail;
+
+  /// No description provided for @entryStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day cost you most?'**
+  String get entryStatsTitle;
+
+  /// No description provided for @entryStatsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your weekly peak and compare categories month to month.'**
+  String get entryStatsDetail;
+
+  /// No description provided for @entryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly spending'**
+  String get entryWeek;
+
+  /// No description provided for @entryAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See what drives your spending.'**
+  String get entryAiTitle;
+
+  /// No description provided for @entryAiDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare similar budgets and explore small changes that add up.'**
+  String get entryAiDetail;
+
+  /// No description provided for @entryAiSample.
+  ///
+  /// In en, this message translates to:
+  /// **'AI analysis · Premium'**
+  String get entryAiSample;
+
+  /// No description provided for @entryDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining out'**
+  String get entryDining;
+
+  /// No description provided for @entryCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar budgets'**
+  String get entryCompare;
+
+  /// No description provided for @entryDiningSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining out takes 8% of your income. The sample group averages 5%.'**
+  String get entryDiningSample;
+
+  /// No description provided for @entryMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Try one extra meal at home each week.'**
+  String get entryMeal;
+
+  /// No description provided for @firstPay.
+  ///
+  /// In en, this message translates to:
+  /// **'First automatic payday'**
+  String get firstPay;
+
+  /// No description provided for @nextPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payday'**
+  String get nextPay;
+
+  /// No description provided for @payDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Payday'**
+  String get payDay;
+
+  /// No description provided for @payDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String payDayNumber(int day);
+
+  /// No description provided for @payRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats monthly'**
+  String get payRepeat;
+
+  /// No description provided for @payPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic pay paused'**
+  String get payPaused;
+
+  /// No description provided for @openingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Current balance'**
+  String get openingAmount;
+
+  /// No description provided for @openingOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get openingOptional;
+
+  /// No description provided for @openingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the money you have available today. It won’t count as income this month.'**
+  String get openingHint;
+
+  /// No description provided for @openingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get openingTitle;
+
+  /// No description provided for @openingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid balance.'**
+  String get openingInvalid;
+
+  /// No description provided for @balanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balanceTitle;
+
+  /// No description provided for @availableBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Available balance'**
+  String get availableBalance;
+
+  /// No description provided for @extraIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra income'**
+  String get extraIncome;
+
+  /// No description provided for @incomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Income name'**
+  String get incomeName;
+
+  /// No description provided for @goalsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get goalsActive;
+
+  /// No description provided for @goalsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get goalsDone;
+
+  /// No description provided for @goalDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get goalDone;
+
+  /// No description provided for @goalMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get goalMark;
+
+  /// No description provided for @goalConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal will move to Completed. Savings and available balance will stay the same.'**
+  String get goalConfirm;
+
+  /// No description provided for @goalComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete goal'**
+  String get goalComplete;
+
+  /// No description provided for @goalsDoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed goals yet'**
+  String get goalsDoneEmpty;
+
+  /// No description provided for @goalStartingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance is money already saved. Your available balance stays the same.'**
+  String get goalStartingHint;
+
+  /// No description provided for @goalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get goalHistory;
+
+  /// No description provided for @goalWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get goalWithdraw;
+
+  /// No description provided for @goalAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw all'**
+  String get goalAll;
+
+  /// No description provided for @goalAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'New savings'**
+  String get goalAfter;
+
+  /// No description provided for @goalMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduces your balance without using your daily limit.'**
+  String get goalMoveHint;
+
+  /// No description provided for @goalOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes back to your balance without counting as income.'**
+  String get goalOutHint;
+
+  /// No description provided for @goalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount within the available balance.'**
+  String get goalError;
+
+  /// No description provided for @goalAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get goalAdded;
+
+  /// No description provided for @goalTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get goalTaken;
+
+  /// No description provided for @goalActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings activity'**
+  String get goalActivity;
+
+  /// No description provided for @goalTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total savings'**
+  String get goalTotal;
+
+  /// No description provided for @goalLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalLink;
+
+  /// No description provided for @debtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get debtTitle;
+
+  /// No description provided for @debtHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt & receivables'**
+  String get debtHeader;
+
+  /// No description provided for @debtTab.
+  ///
+  /// In en, this message translates to:
+  /// **'I owe'**
+  String get debtTab;
+
+  /// No description provided for @creditTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to me'**
+  String get creditTab;
+
+  /// No description provided for @debtOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debt'**
+  String get debtOutstanding;
+
+  /// No description provided for @creditOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed to you'**
+  String get creditOutstanding;
+
+  /// No description provided for @debtOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open records'**
+  String debtOpen(int count);
+
+  /// No description provided for @debtPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get debtPaid;
+
+  /// No description provided for @creditPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get creditPaid;
+
+  /// No description provided for @debtTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get debtTotal;
+
+  /// No description provided for @debtRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaid'**
+  String get debtRepaid;
+
+  /// No description provided for @creditRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get creditRepaid;
+
+  /// No description provided for @debtNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get debtNext;
+
+  /// No description provided for @debtTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what you owe and are owed'**
+  String get debtTrack;
+
+  /// No description provided for @debtLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get debtLate;
+
+  /// No description provided for @debtClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get debtClosed;
+
+  /// No description provided for @debtOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get debtOverdue;
+
+  /// No description provided for @debtRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get debtRemaining;
+
+  /// No description provided for @debtProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid / Total'**
+  String get debtProgress;
+
+  /// No description provided for @creditProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Received / Total'**
+  String get creditProgress;
+
+  /// No description provided for @debtPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get debtPay;
+
+  /// No description provided for @creditPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Record collection'**
+  String get creditPay;
+
+  /// No description provided for @debtEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get debtEmpty;
+
+  /// No description provided for @debtEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by adding an amount and due date.'**
+  String get debtEmptyHint;
+
+  /// No description provided for @debtFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add first record'**
+  String get debtFirst;
+
+  /// No description provided for @debtEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit record'**
+  String get debtEdit;
+
+  /// No description provided for @newCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'New receivable'**
+  String get newCredit;
+
+  /// No description provided for @newDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'New debt'**
+  String get newDebt;
+
+  /// No description provided for @debtName.
+  ///
+  /// In en, this message translates to:
+  /// **'Person or institution'**
+  String get debtName;
+
+  /// No description provided for @debtNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Student loan'**
+  String get debtNameHint;
+
+  /// No description provided for @debtAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get debtAmount;
+
+  /// No description provided for @moneyAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get moneyAmount;
+
+  /// No description provided for @debtReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get debtReceived;
+
+  /// No description provided for @debtDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get debtDue;
+
+  /// No description provided for @debtHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This record tracks an existing debt. Only new payments affect your balance.'**
+  String get debtHint;
+
+  /// No description provided for @debtSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get debtSave;
+
+  /// No description provided for @debtRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get debtRemove;
+
+  /// No description provided for @debtInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the name, amounts and due date. Paid cannot exceed the total.'**
+  String get debtInvalid;
+
+  /// No description provided for @debtDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record?'**
+  String get debtDelete;
+
+  /// No description provided for @debtKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous payments and balance will stay unchanged.'**
+  String get debtKeep;
+
+  /// No description provided for @debtHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history'**
+  String get debtHistory;
+
+  /// No description provided for @debtBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid before tracking'**
+  String get debtBefore;
+
+  /// No description provided for @debtNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get debtNoPayment;
+
+  /// No description provided for @debtAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Full balance'**
+  String get debtAll;
+
+  /// No description provided for @creditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection increases your balance.'**
+  String get creditHint;
+
+  /// No description provided for @debtPayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reduces your available balance.'**
+  String get debtPayHint;
+
+  /// No description provided for @debtPayInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the date and remaining balance.'**
+  String get debtPayInvalid;
+
+  /// No description provided for @debtNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance will be {amount}. Save again to confirm.'**
+  String debtNegative(String amount);
+
+  /// No description provided for @statsCarry.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance and carryover'**
+  String get statsCarry;
+
+  /// No description provided for @statsPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get statsPayments;
+
+  /// No description provided for @statsCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get statsCollected;
+
+  /// No description provided for @statsIncomeMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Income breakdown'**
+  String get statsIncomeMix;
+
+  /// No description provided for @statsOpeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance is excluded from monthly income.'**
+  String get statsOpeningHint;
+
+  /// No description provided for @statsDeposits.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits this month'**
+  String get statsDeposits;
+
+  /// No description provided for @statsWithdrawals.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawals this month'**
+  String get statsWithdrawals;
+
+  /// No description provided for @statsDebtShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaid'**
+  String get statsDebtShare;
+
+  /// No description provided for @statsDebtMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid this month'**
+  String get statsDebtMonth;
+
+  /// No description provided for @statsCreditMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected this month'**
+  String get statsCreditMonth;
+
+  /// No description provided for @statsIncomeDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of income spent on debt'**
+  String get statsIncomeDebt;
+
+  /// No description provided for @statsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String statsDays(int days);
+
+  /// No description provided for @statsOverspent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending exceeded income. Shares are based on total spending.'**
+  String get statsOverspent;
+
+  /// No description provided for @statsSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Wrapped · Sample'**
+  String get statsSampleTitle;
+
+  /// No description provided for @statsSampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore a sample spending story'**
+  String get statsSampleBody;
 }
 
 class _AppLocalizationsDelegate

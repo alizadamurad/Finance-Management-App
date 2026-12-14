@@ -1,3 +1,8 @@
+import 'package:finmanage/features/debts/presentation/debts_screen.dart';
+import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
+import 'package:finmanage/features/finance/presentation/finance_components.dart';
+import 'package:finmanage/features/finance/presentation/payday_preview.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/finance/presentation/sheets/transaction_detail_sheet.dart';
@@ -32,16 +37,7 @@ class HomeScreen extends ConsumerWidget {
     final colors = context.finoColors;
     final data = ref.watch(homePreviewProvider);
     final subscriptions = ref.watch(subscriptionProvider);
-    final monthlySubscriptionTotal = subscriptions
-        .where((subscription) => subscription.active)
-        .fold<double>(
-          0,
-          (total, subscription) => total + subscription.monthlyEquivalent,
-        );
-    final currentData = data.copyWith(
-      monthlySubscriptions: monthlySubscriptionTotal,
-    );
-
+    final l = AppLocalizations.of(context);
     void showPreviewOnlyMessage() {
       final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -85,7 +81,33 @@ class HomeScreen extends ConsumerWidget {
                 onAdjustTap: () => showDailyLimitSheet(context, ref),
               ),
               const SizedBox(height: 14),
-              MonthlySummaryStrip(data: currentData),
+              MonthlySummaryStrip(data: data),
+              if (!data.isDemo && data.salaryAutoRepeat) ...[
+                const SizedBox(height: 14),
+                FinancePanel(
+                  onTap: () => showSalarySheet(
+                    context,
+                    ref,
+                    savedSalary: ref.read(currentUserProvider).value?.salary,
+                  ),
+                  children: [
+                    FinanceRow(
+                      l.nextPay,
+                      cashLabel(
+                        context,
+                        data.monthlySalary,
+                        CurrencySymbolScope.of(context),
+                      ),
+                      icon: Icons.calendar_today_outlined,
+                      subtitle: shortDate(
+                        context,
+                        nextPayday(data.referenceDate, data.salaryDay),
+                      ),
+                      action: true,
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 14),
               SavingsGoalsCard(
                 data: data,
@@ -117,6 +139,8 @@ class HomeScreen extends ConsumerWidget {
                 subscriptions: subscriptions,
                 onManageTap: onManageSubscriptionsTap,
               ),
+              const SizedBox(height: 14),
+              const DebtShortcut(),
               const SizedBox(height: 14),
               RecentTransactionsSection(
                 data: data,

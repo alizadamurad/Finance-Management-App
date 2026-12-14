@@ -1,3 +1,5 @@
+import 'package:finmanage/features/finance/presentation/finance_components.dart';
+
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
@@ -10,10 +12,12 @@ import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class SavingsScreen extends ConsumerWidget {
+import '../savings_transfer.dart';
+
+class SavingsScreen extends ConsumerStatefulWidget {
   const SavingsScreen({
     super.key,
     required this.onBack,
@@ -24,14 +28,36 @@ class SavingsScreen extends ConsumerWidget {
   final String currencySymbol;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SavingsScreen> createState() => _SavingsScreenState();
+}
+
+class _SavingsScreenState extends ConsumerState<SavingsScreen> {
+  bool completed = false;
+  String get currencySymbol => widget.currencySymbol;
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(homePreviewProvider.select((data) => data.savingsGoals), (
+      previous,
+      next,
+    ) {
+      if (previous == null) return;
+      final before = {for (final g in previous) g.id: g.completed};
+      for (final goal in next) {
+        if (before[goal.id] != goal.completed) {
+          setState(() => completed = goal.completed);
+          return;
+        }
+      }
+    });
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final data = ref.watch(homePreviewProvider);
     final goals = data.savingsGoals;
+    final visible = goals.where((g) => g.completed == completed);
+    final active = data.activeGoals.length;
     final locale = Localizations.localeOf(context);
     final symbol = currencySymbol;
-    final totalSaved = goals.fold<double>(0, (sum, goal) => sum + goal.saved);
+    final totalSaved = data.totalSavings;
     final totalTarget = goals.fold<double>(0, (sum, goal) => sum + goal.target);
     final progress = totalTarget <= 0
         ? 0.0
@@ -62,7 +88,7 @@ class SavingsScreen extends ConsumerWidget {
                   _IconButton(
                     icon: LucideIcons.arrowLeft,
                     label: MaterialLocalizations.of(context).backButtonTooltip,
-                    onTap: onBack,
+                    onTap: widget.onBack,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -109,10 +135,25 @@ class SavingsScreen extends ConsumerWidget {
                 saved: savedLabel,
                 target: targetLabel,
                 progress: progress,
-                goalCount: goals.length,
+                goalCount: active,
               ),
               const SizedBox(height: 12),
-              if (goals.isEmpty)
+              FinanceTabs(
+                labels: [
+                  '${l10n.goalsActive} ($active)',
+                  '${l10n.goalsDone} (${goals.length - active})',
+                ],
+                second: completed,
+                onChange: (value) => setState(() => completed = value),
+              ),
+              const SizedBox(height: 12),
+              if (visible.isEmpty && completed)
+                FinancePanel(
+                  children: [
+                    Text(l10n.goalsDoneEmpty, textAlign: TextAlign.center),
+                  ],
+                )
+              else if (visible.isEmpty)
                 _EmptyGoalsCard(
                   onCreate: () => showSavingsGoalEditor(
                     context,
@@ -121,7 +162,7 @@ class SavingsScreen extends ConsumerWidget {
                   ),
                 )
               else
-                for (final goal in goals) ...[
+                for (final goal in visible) ...[
                   _GoalCard(
                     goal: goal,
                     onEdit: () => showSavingsGoalEditor(
@@ -130,12 +171,22 @@ class SavingsScreen extends ConsumerWidget {
                       goal: goal,
                       currencySymbol: currencySymbol,
                     ),
-                    onAdd: () => _showAddBudgetSheet(
+                    onAdd: () => showSavingsTransfer(
                       context,
                       ref,
                       goal,
-                      currencySymbol: currencySymbol,
+                      currencySymbol,
+                      withdraw: false,
                     ),
+                    onWithdraw: () => showSavingsTransfer(
+                      context,
+                      ref,
+                      goal,
+                      currencySymbol,
+                      withdraw: true,
+                    ),
+                    onHistory: () =>
+                        showSavingsHistory(context, data, goal, currencySymbol),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -243,16 +294,19 @@ class _SavingsSummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.savingsOverallTarget(target),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: context.finoText.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              Expanded(
+                flex: 1,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    l10n.savingsOverallTarget(target),
+                    textAlign: TextAlign.end,
+                    style: context.finoText.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -269,11 +323,13 @@ class _GoalCard extends StatelessWidget {
     required this.goal,
     required this.onEdit,
     required this.onAdd,
+    required this.onWithdraw,
+    required this.onHistory,
   });
 
   final SavingsGoalPreview goal;
   final VoidCallback onEdit;
-  final VoidCallback onAdd;
+  final VoidCallback onAdd, onWithdraw, onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +424,7 @@ class _GoalCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  remaining <= 0
+                  goal.completed
                       ? l10n.savingsGoalCompleted
                       : l10n.savingsRemaining(
                           CurrencyFormatter.format(
@@ -387,22 +443,46 @@ class _GoalCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: onAdd,
-                icon: const Icon(LucideIcons.plus, size: 14),
-                label: Text(l10n.savingsAddBudget),
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.safe,
-                  backgroundColor: colors.safeBg,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+              TextButton(
+                onPressed: onHistory,
+                child: Text('${l10n.goalHistory} ›'),
+              ),
+            ],
+          ),
+          Row(
+            spacing: 9,
+            children: [
+              Expanded(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    backgroundColor: colors.subtleBg,
+                    foregroundColor: colors.textPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  textStyle: context.finoText.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                  onPressed: goal.saved > 0 ? onWithdraw : null,
+                  icon: const Icon(LucideIcons.arrowLeft, size: 14),
+                  label: Text(l10n.goalWithdraw),
+                ),
+              ),
+              Expanded(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    backgroundColor: colors.safeBg,
+                    foregroundColor: colors.safe,
+                    disabledForegroundColor: colors.safe,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: FinoRadius.all(12),
+                  onPressed: goal.completed ? null : onAdd,
+                  icon: Icon(
+                    goal.completed ? LucideIcons.check : LucideIcons.plus,
+                    size: 14,
+                  ),
+                  label: Text(
+                    goal.completed ? l10n.goalDone : l10n.savingsAddBudget,
                   ),
                 ),
               ),
@@ -516,7 +596,12 @@ class _IconButton extends StatelessWidget {
         child: SizedBox(
           width: 36,
           height: 36,
-          child: Icon(icon, size: 16, color: colors.textPrimary),
+          child: Icon(
+            icon,
+            size: 16,
+            color: colors.textPrimary,
+            semanticLabel: label,
+          ),
         ),
       ),
     );
@@ -574,7 +659,10 @@ Future<void> showSavingsGoalEditor(
       ..showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).savingsUpdated(saved.customName ?? ''),
+            saved.completed && !goal.completed
+                ? AppLocalizations.of(context).savingsGoalCompleted
+                : AppLocalizations.of(context)
+                      .savingsUpdated(saved.customName ?? ''),
           ),
         ),
       );
@@ -768,6 +856,16 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
                   ],
                 ],
               ),
+              if (!isEditing)
+                Padding(
+                  padding: const EdgeInsets.only(top: 9),
+                  child: Text(
+                    l10n.goalStartingHint,
+                    style: context.finoText.labelSmall?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -792,6 +890,31 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
                   isEditing ? l10n.savingsUpdate : l10n.savingsCreateAccount,
                 ),
               ),
+              if (isEditing && !widget.goal!.completed) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () async {
+                    if (await confirmFinance(
+                          context,
+                          l10n.goalMark,
+                          l10n.goalConfirm,
+                          l10n.goalComplete,
+                        ) &&
+                        context.mounted) {
+                      Navigator.pop(
+                        context,
+                        widget.goal!.copyWith(completed: true),
+                      );
+                    }
+                  },
+                  icon: const Icon(LucideIcons.check, size: 16),
+                  label: Text(l10n.goalMark),
+                  style: TextButton.styleFrom(
+                    backgroundColor: colors.safeBg,
+                    foregroundColor: colors.safe,
+                  ),
+                ),
+              ],
               if (isEditing) ...[
                 const SizedBox(height: 8),
                 TextButton.icon(
@@ -833,6 +956,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
       icon: old?.icon ?? option.icon,
       color: old?.color ?? option.color,
       saved: saved,
+      completed: old?.completed ?? false,
       target: target,
       customName: name,
       monthlyPace:
@@ -912,195 +1036,6 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
   }
 }
 
-Future<void> _showAddBudgetSheet(
-  BuildContext context,
-  WidgetRef ref,
-  SavingsGoalPreview goal, {
-  required String currencySymbol,
-}) async {
-  final amount = await showFinoBottomSheet<double>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => CurrencySymbolScope(
-      symbol: currencySymbol,
-      child: _AddSavingsSheet(goal: goal, currencySymbol: currencySymbol),
-    ),
-  );
-  if (amount == null || !context.mounted) return;
-  final l10n = AppLocalizations.of(context);
-  final goalName = savingsGoalLabel(l10n, goal);
-  ref
-      .read(homePreviewProvider.notifier)
-      .addSavingsToGoal(
-        id: goal.id,
-        amount: amount,
-        transactionTitle: goalName,
-        note: l10n.savingsTransferNote,
-      );
-  final amountLabel = CurrencyFormatter.format(
-    amount,
-    locale: Localizations.localeOf(context),
-    symbol: currencySymbol,
-  );
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(content: Text(l10n.savingsBudgetAdded(goalName, amountLabel))),
-    );
-}
-
-class _AddSavingsSheet extends StatefulWidget {
-  const _AddSavingsSheet({required this.goal, required this.currencySymbol});
-  final SavingsGoalPreview goal;
-  final String currencySymbol;
-
-  @override
-  State<_AddSavingsSheet> createState() => _AddSavingsSheetState();
-}
-
-class _AddSavingsSheetState extends State<_AddSavingsSheet> {
-  late final TextEditingController _controller;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.finoColors;
-    final locale = Localizations.localeOf(context);
-    final symbol = widget.currencySymbol;
-    final current = CurrencyFormatter.format(
-      widget.goal.saved,
-      locale: locale,
-      symbol: symbol,
-    );
-    final target = CurrencyFormatter.format(
-      widget.goal.target,
-      locale: locale,
-      symbol: symbol,
-    );
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: colors.cardBg,
-          borderRadius: FinoRadius.top(FinoRadius.sheet),
-          border: Border.all(color: colors.cardBorder),
-        ),
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SheetHandle(),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${savingsGoalLabel(l10n, widget.goal)} · ${l10n.savingsAddBudget}',
-                        style: context.finoText.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.savingsCurrentBalance(current, target),
-                        style: context.finoText.labelSmall?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(LucideIcons.x, size: 18),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _controller,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [DecimalAmountInputFormatter()],
-              textAlign: TextAlign.center,
-              style: context.finoText.headlineMedium?.copyWith(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-              ),
-              decoration: InputDecoration(
-                hintText: '0',
-                suffixText: symbol,
-                errorText: _error,
-              ),
-              onChanged: (_) => setState(() => _error = null),
-            ),
-            const SizedBox(height: 9),
-            Row(
-              children: [500, 1000, 2500, 5000]
-                  .map(
-                    (value) => Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: OutlinedButton(
-                          onPressed: () => setState(
-                            () => _controller.text = value.toString(),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '+${NumberFormat.decimalPattern(locale.toString()).format(value)}',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 13),
-            FilledButton(
-              onPressed: () {
-                final amount = _parseAmount(_controller.text);
-                if (amount == null || amount <= 0) {
-                  setState(() => _error = l10n.savingsInvalidAmount);
-                  return;
-                }
-                Navigator.pop(context, amount);
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.safe,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(l10n.savingsTransfer),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _LabeledField extends StatelessWidget {
   const _LabeledField({
     required this.label,
@@ -1159,8 +1094,7 @@ class _SheetHandle extends StatelessWidget {
   );
 }
 
-double? _parseAmount(String value) =>
-    double.tryParse(value.trim().replaceAll(',', '.'));
+double? _parseAmount(String value) => parseCash(value);
 
 String _iconKeyForGoal(SavingsGoalPreview? goal) {
   if (goal == null) return 'car';

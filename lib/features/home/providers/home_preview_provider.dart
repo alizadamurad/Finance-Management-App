@@ -1,3 +1,6 @@
+import 'package:finmanage/core/formatting/money_value.dart';
+import 'package:finmanage/features/debts/data/debt.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +18,21 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   final HomePreviewData? _initialData;
 
   @override
-  HomePreviewData build() => _initialData ?? HomePreviewData.prototype;
+  HomePreviewData build() {
+    double monthlyCost() => moneyValue(
+      ref
+          .read(subscriptionProvider)
+          .where((s) => s.active)
+          .fold<double>(0, (sum, s) => sum + s.monthlyEquivalent),
+    );
+    ref.listen(
+      subscriptionProvider,
+      (_, _) => state = state.copyWith(monthlySubscriptions: monthlyCost()),
+    );
+    return (_initialData ?? HomePreviewData.prototype).copyWith(
+      monthlySubscriptions: monthlyCost(),
+    );
+  }
 
   void setUnreadNotificationCount(int count) {
     state = state.copyWith(unreadNotificationCount: count < 0 ? 0 : count);
@@ -27,10 +44,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
 
   void addSavingsGoal(SavingsGoalPreview goal) {
     final goals = [goal, ...state.savingsGoals];
-    state = state.copyWith(
-      savingsGoals: goals,
-      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
-    );
+    state = state.copyWith(savingsGoals: goals);
   }
 
   void updateSavingsGoal(SavingsGoalPreview updated) {
@@ -38,55 +52,114 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       for (final goal in state.savingsGoals)
         if (goal.id == updated.id) updated else goal,
     ];
-    state = state.copyWith(
-      savingsGoals: goals,
-      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
-    );
+    state = state.copyWith(savingsGoals: goals);
   }
 
   void removeSavingsGoal(String id) {
     final goals = state.savingsGoals.where((goal) => goal.id != id).toList();
+    state = state.copyWith(savingsGoals: goals);
+  }
+
+  bool moveSavings({
+    required String id,
+    required double amount,
+    required String title,
+    required bool withdraw,
+  }) {
+    final goal = state.savingsGoals.where((g) => g.id == id).firstOrNull;
+    if (goal == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        (withdraw
+            ? amount > goal.saved
+            : goal.completed || amount > state.monthlyBalance)) {
+      return false;
+    }
+    final updated = goal.copyWith(
+      saved: moneyValue(goal.saved + (withdraw ? -amount : amount)),
+    );
     state = state.copyWith(
-      savingsGoals: goals,
-      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
+      savingsGoals: [
+        for (final g in state.savingsGoals)
+          if (g.id == id) updated else g,
+      ],
+      transactions: [
+        _transfer(
+          id,
+          title,
+          amount,
+          TransactionCategory.savings,
+          withdraw,
+          state.referenceDate,
+        ),
+        ...state.transactions,
+      ],
+    );
+    return true;
+  }
+
+  TransactionPreview _transfer(
+    String id,
+    String title,
+    double amount,
+    TransactionCategory category,
+    bool credit,
+    DateTime date,
+  ) {
+    final now = TimeOfDay.now();
+    return TransactionPreview(
+      title: TransactionPreviewTitle.custom,
+      customTitle: title,
+      category: category,
+      kind: credit ? TransactionKind.income : TransactionKind.expense,
+      amount: amount,
+      date: date,
+      time:
+          "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}",
+      sourceId: id,
     );
   }
 
-  void addSavingsToGoal({
-    required String id,
-    required double amount,
-    required String transactionTitle,
-    required String note,
-  }) {
-    final goalIndex = state.savingsGoals.indexWhere((item) => item.id == id);
-    if (goalIndex < 0) return;
-    final goals = [
-      for (final goal in state.savingsGoals)
-        if (goal.id == id) goal.copyWith(saved: goal.saved + amount) else goal,
-    ];
-    final now = DateTime.now();
-    final isToday = DateUtils.isSameDay(state.referenceDate, now);
-    final isCurrentMonth = _isCurrentMonth(state.referenceDate);
-    final transaction = TransactionPreview(
-      title: TransactionPreviewTitle.custom,
-      customTitle: transactionTitle,
-      category: TransactionCategory.savings,
-      kind: TransactionKind.expense,
-      amount: amount,
-      date: state.referenceDate,
-      time:
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-      note: note,
-    );
+  void saveDebt(Debt debt) {
+    if (debt.total <= 0 || debt.paid < 0 || debt.paid > debt.total) return;
     state = state.copyWith(
-      savingsGoals: goals,
-      totalSavings: goals.fold<double>(0, (total, item) => total + item.saved),
-      monthlyExpenses: isCurrentMonth
-          ? state.monthlyExpenses + amount
-          : state.monthlyExpenses,
-      todaySpent: isToday ? state.todaySpent + amount : state.todaySpent,
-      transactions: [transaction, ...state.transactions],
+      debts: [debt, ...state.debts.where((d) => d.id != debt.id)],
     );
+  }
+
+  void removeDebt(String id) {
+    state = state.copyWith(
+      debts: state.debts.where((d) => d.id != id).toList(),
+    );
+  }
+
+  bool payDebt(String id, double amount, DateTime date) {
+    final debt = state.debts.where((d) => d.id == id).firstOrNull;
+    if (debt == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > debt.remaining ||
+        DateUtils.dateOnly(date).isAfter(state.referenceDate)) {
+      return false;
+    }
+    state = state.copyWith(
+      debts: [
+        for (final d in state.debts)
+          if (d.id == id) d.record(amount) else d,
+      ],
+      transactions: [
+        _transfer(
+          id,
+          debt.title,
+          amount,
+          TransactionCategory.debt,
+          debt.receivable,
+          date,
+        ),
+        ...state.transactions,
+      ],
+    );
+    return true;
   }
 
   void updateTransaction({
@@ -96,7 +169,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     final index = state.transactions.indexWhere(
       (transaction) => identical(transaction, original),
     );
-    if (index == -1) return;
+    if (index == -1 || original.linked || updated.linked) return;
 
     final transactions = [...state.transactions];
     transactions[index] = updated;
@@ -119,7 +192,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     final index = state.transactions.indexWhere(
       (candidate) => identical(candidate, transaction),
     );
-    if (index == -1) return null;
+    if (index == -1 || transaction.linked) return null;
 
     final transactions = [...state.transactions]..removeAt(index);
     state = state.copyWith(
@@ -150,18 +223,11 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     required int salaryDay,
     required bool repeatsMonthly,
   }) {
-    final previousMonthlySalary = state.salaryAutoRepeat
-        ? state.monthlySalary
-        : 0.0;
-    final nextMonthlySalary = repeatsMonthly ? amount : 0.0;
+    // A schedule change must never adjust money already received.
     state = state.copyWith(
       monthlySalary: amount,
       salaryDay: salaryDay,
       salaryAutoRepeat: repeatsMonthly,
-      monthlyIncome:
-          (state.monthlyIncome - previousMonthlySalary + nextMonthlySalary)
-              .clamp(0, double.infinity)
-              .toDouble(),
     );
   }
 
@@ -173,6 +239,11 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     required String time,
     String? note,
   }) {
+    if (amount <= 0 ||
+        !amount.isFinite ||
+        DateUtils.dateOnly(date).isAfter(state.referenceDate)) {
+      return;
+    }
     final customTitle = note?.trim();
     final transaction = TransactionPreview(
       title: TransactionPreviewTitle.custom,
@@ -185,6 +256,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       date: date,
       time: time,
     );
+    if (transaction.linked) return;
     final isCurrentMonth =
         date.year == state.referenceDate.year &&
         date.month == state.referenceDate.month;

@@ -44,6 +44,8 @@ String transactionCategoryLabel(
   TransactionCategory.other => l10n.homeCategoryOther,
   TransactionCategory.salary => l10n.quickAddCategorySalary,
   TransactionCategory.savings => l10n.quickAddCategorySavings,
+  TransactionCategory.debt => l10n.debtTitle,
+  TransactionCategory.opening => l10n.openingTitle,
 };
 
 String transactionDateLabel(

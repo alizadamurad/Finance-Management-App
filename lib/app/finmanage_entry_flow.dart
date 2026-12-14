@@ -228,15 +228,22 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
   bool _savingSetup = false;
   bool _signingOut = false;
 
-  Future<void> _finishSetup(double salary) async {
+  double _openingBalance = 0;
+  Future<void> _finishSetup(
+    double salary,
+    int day,
+    double openingBalance,
+  ) async {
     if (_savingSetup || _signingOut) return;
     setState(() => _savingSetup = true);
+    _openingBalance = openingBalance;
     try {
       await ref
           .read(currentUserProvider.notifier)
           .saveSalary(
             SalarySettings(
               amountMinor: (salary * 100).round(),
+              payday: day,
               currency: ref.read(finoCurrencyProvider),
             ),
           );
@@ -318,6 +325,7 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
     final home = _home ??= HomePreviewData.empty(
       firstName: user.firstName,
       monthlySalary: salary.amount,
+      openingBalance: _openingBalance,
       salaryDay: salary.payday,
       salaryAutoRepeat: salary.repeatsMonthly,
     );

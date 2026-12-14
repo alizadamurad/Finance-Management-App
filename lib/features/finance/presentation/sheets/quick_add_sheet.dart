@@ -57,6 +57,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   TransactionCategory _category = TransactionCategory.coffee;
   DateTime? _selectedDate;
   String? _amountError;
+  double? _confirmedBalance;
   String? _captureFeedback;
 
   @override
@@ -85,7 +86,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             TransactionCategory.bills,
             TransactionCategory.other,
           ]
-        : const [TransactionCategory.salary, TransactionCategory.savings];
+        : const [TransactionCategory.salary];
     final amount = _parseAmount(_amountController.text);
 
     return Padding(
@@ -148,7 +149,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   ),
                   inputFormatters: [DecimalAmountInputFormatter()],
                   textAlign: TextAlign.center,
-                  onChanged: (_) => setState(() => _amountError = null),
+                  onChanged: (_) => setState(() {
+                    _amountError = null;
+                    _confirmedBalance = null;
+                  }),
                   style: context.finoText.headlineMedium?.copyWith(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
@@ -157,6 +161,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   decoration: InputDecoration(
                     hintText: '0',
                     errorText: _amountError,
+                    errorMaxLines: 3,
                     suffixText: symbol,
                     hintStyle: context.finoText.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -185,7 +190,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                             );
                             _amountController.text = (current + preset)
                                 .toString();
-                            setState(() => _amountError = null);
+                            setState(() {
+                              _amountError = null;
+                              _confirmedBalance = null;
+                            });
                           },
                         ),
                       ),
@@ -245,25 +253,26 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                GridView.builder(
-                  itemCount: categories.length,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: isExpense ? 4 : 2,
-                    mainAxisExtent: 64,
-                    crossAxisSpacing: 6,
-                    mainAxisSpacing: 6,
+                if (isExpense)
+                  GridView.builder(
+                    itemCount: categories.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: isExpense ? 4 : 2,
+                      mainAxisExtent: 64,
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 6,
+                    ),
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+                      return _CategoryTile(
+                        category: category,
+                        selected: _category == category,
+                        onTap: () => setState(() => _category = category),
+                      );
+                    },
                   ),
-                  itemBuilder: (context, index) {
-                    final category = categories[index];
-                    return _CategoryTile(
-                      category: category,
-                      selected: _category == category,
-                      onTap: () => setState(() => _category = category),
-                    );
-                  },
-                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _noteController,
@@ -272,7 +281,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   hintLocales: const [Locale('tr'), Locale('az'), Locale('en')],
                   autocorrect: true,
                   enableSuggestions: true,
-                  decoration: InputDecoration(hintText: l10n.quickAddNote),
+                  decoration: InputDecoration(
+                    hintText: isExpense ? l10n.quickAddNote : l10n.incomeName,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
@@ -347,6 +358,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   void _changeKind(TransactionKind next) {
     setState(() {
       _kind = next;
+      _confirmedBalance = null;
+      _amountError = null;
       _category = next == TransactionKind.expense
           ? TransactionCategory.coffee
           : TransactionCategory.salary;
@@ -368,11 +381,27 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   void _save() {
     final l10n = AppLocalizations.of(context);
     final amount = _parseAmount(_amountController.text);
-    if (amount <= 0) {
+    if (!amount.isFinite || amount <= 0 || amount > 999999999.99) {
       setState(() => _amountError = l10n.quickAddInvalidAmount);
       return;
     }
     final data = ref.read(homePreviewProvider);
+    final remaining = data.monthlyBalance - amount;
+    if (_kind == TransactionKind.expense &&
+        remaining < 0 &&
+        remaining != _confirmedBalance) {
+      setState(() {
+        _confirmedBalance = remaining;
+        _amountError = l10n.debtNegative(
+          CurrencyFormatter.format(
+            remaining,
+            locale: Localizations.localeOf(context),
+            symbol: widget.currencySymbol,
+          ),
+        );
+      });
+      return;
+    }
     final date = _selectedDate ?? data.referenceDate;
     final time = DateFormat.Hm(Localizations.localeOf(context).toString())
         .format(DateTime.now());
@@ -732,6 +761,8 @@ String _categoryLabel(AppLocalizations l10n, TransactionCategory category) =>
       TransactionCategory.other => l10n.quickAddCategoryOther,
       TransactionCategory.salary => l10n.quickAddCategorySalary,
       TransactionCategory.savings => l10n.quickAddCategorySavings,
+      TransactionCategory.debt => l10n.debtTitle,
+      TransactionCategory.opening => l10n.openingTitle,
     };
 
 Color _categoryColor(TransactionCategory category) => switch (category) {
@@ -744,4 +775,6 @@ Color _categoryColor(TransactionCategory category) => switch (category) {
   TransactionCategory.other => FinoCategoryColors.diger,
   TransactionCategory.salary => FinoCategoryColors.income,
   TransactionCategory.savings => FinoCategoryColors.savings,
+  TransactionCategory.debt => FinoCategoryColors.fatura,
+  TransactionCategory.opening => FinoCategoryColors.income,
 };

@@ -123,9 +123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeExpense => 'Expense';
 
   @override
-  String get homeRemainingBudget => 'Remaining Budget';
-
-  @override
   String get homeSavingsGoals => 'My Savings Goals';
 
   @override
@@ -217,9 +214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsBudgetExceeded => 'Over budget';
 
   @override
-  String get statsRemainingThreeDays => 'Daily for 3 days';
-
-  @override
   String get statsPerDaySuffix => '/day';
 
   @override
@@ -259,10 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsCurrentExpenses => 'Current expenses';
-
-  @override
-  String get statsUpcomingFixedBills =>
-      'Upcoming subscriptions and fixed bills';
 
   @override
   String get statsPlannedSavings => 'Planned savings contributions';
@@ -339,25 +329,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsDailySpendLabel => 'spent';
 
   @override
-  String get statsCategoryChanges => 'Category changes vs previous month';
+  String get statsCategoryChanges => 'Changes by category';
 
   @override
   String statsCompareMonths(String current, String previous) {
-    return '$current vs $previous · Tap a row to set a cap';
+    return '$current / $previous · Tap for details';
   }
 
   @override
   String get statsFilterAll => 'All';
 
   @override
-  String get statsFilterIncreasing => 'Increasing';
+  String get statsFilterIncreasing => 'Increased';
 
   @override
-  String get statsFilterDecreasing => 'Decreasing';
+  String get statsFilterDecreasing => 'Decreased';
+
+  @override
+  String get statsCategoryNew => 'New';
+
+  @override
+  String get statsCategoryEmpty => 'No results for this filter.';
 
   @override
   String statsCapLabel(String amount) {
-    return 'Cap: $amount';
+    return 'Cap · $amount';
   }
 
   @override
@@ -456,11 +452,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savingsTransfer => 'Add to savings';
 
   @override
-  String savingsCurrentBalance(String current, String target) {
-    return 'Current: $current / $target';
-  }
-
-  @override
   String get savingsPresetHome => 'Home';
 
   @override
@@ -483,9 +474,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String savingsBudgetAdded(String name, String amount) {
     return '$amount added to $name';
   }
-
-  @override
-  String get savingsTransferNote => 'Savings account transfer';
 
   @override
   String get homeNew => '+ New';
@@ -730,7 +718,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryWelcomeIntro =>
-      'Keep your daily budget, savings goals and upcoming payments in one place.';
+      'Plan your budget, track debt and explore spending habits with AI.';
 
   @override
   String get entrySamplePreview => 'Sample preview';
@@ -1002,46 +990,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryBudgetSetup => 'Budget setup';
 
   @override
-  String get entrySalaryRequired => 'Required step';
-
-  @override
-  String get entrySalaryTitle => 'What’s your monthly salary?';
+  String get entrySalaryTitle => 'Set up your budget.';
 
   @override
   String get entrySalaryIntro =>
-      'Enter your monthly take-home pay. Fino uses it to calculate what’s left in your budget.';
-
-  @override
-  String get entrySalaryHow => 'How is my budget calculated?';
-
-  @override
-  String get entrySalaryIncome => 'Salary + other income';
-
-  @override
-  String get entrySalaryCosts => 'Spending';
-
-  @override
-  String get entrySalaryBalance => 'Income − expenses';
+      'Enter your pay once. It will be added to your balance on the day you choose each month.';
 
   @override
   String get entrySalaryNet => 'Monthly take-home pay';
 
   @override
-  String get entrySalaryHint => 'e.g. 35000.50';
-
-  @override
-  String get entrySalaryHelp =>
-      'You can change it later in your profile under Salary & Regular Income.';
+  String get entrySalaryHelp => 'You can pause automatic pay in Profile.';
 
   @override
   String get entrySalaryInvalid => 'Enter a valid amount greater than zero.';
 
   @override
-  String get entrySalaryContinue => 'Save salary and continue';
-
-  @override
-  String get entrySalaryAccount =>
-      'Your salary is saved to your account for future sign-ins.';
+  String get entrySalaryContinue => 'Save and continue';
 
   @override
   String get entryProfileRetry => 'Try again';
@@ -1703,4 +1668,354 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsAiDataNote =>
       'Sample comparisons and suggestions based on the report’s records.';
+
+  @override
+  String get entryDebtTitle => 'How much is left to pay?';
+
+  @override
+  String get entryDebtDetail => 'Track your progress and see what’s due next.';
+
+  @override
+  String get entryStatsTitle => 'Which day cost you most?';
+
+  @override
+  String get entryStatsDetail =>
+      'Find your weekly peak and compare categories month to month.';
+
+  @override
+  String get entryWeek => 'Weekly spending';
+
+  @override
+  String get entryAiTitle => 'See what drives your spending.';
+
+  @override
+  String get entryAiDetail =>
+      'Compare similar budgets and explore small changes that add up.';
+
+  @override
+  String get entryAiSample => 'AI analysis · Premium';
+
+  @override
+  String get entryDining => 'Dining out';
+
+  @override
+  String get entryCompare => 'Similar budgets';
+
+  @override
+  String get entryDiningSample =>
+      'Dining out takes 8% of your income. The sample group averages 5%.';
+
+  @override
+  String get entryMeal => 'Try one extra meal at home each week.';
+
+  @override
+  String get firstPay => 'First automatic payday';
+
+  @override
+  String get nextPay => 'Next payday';
+
+  @override
+  String get payDay => 'Payday';
+
+  @override
+  String payDayNumber(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get payRepeat => 'Repeats monthly';
+
+  @override
+  String get payPaused => 'Automatic pay paused';
+
+  @override
+  String get openingAmount => 'Current balance';
+
+  @override
+  String get openingOptional => 'Optional';
+
+  @override
+  String get openingHint =>
+      'Enter the money you have available today. It won’t count as income this month.';
+
+  @override
+  String get openingTitle => 'Opening balance';
+
+  @override
+  String get openingInvalid => 'Enter a valid balance.';
+
+  @override
+  String get balanceTitle => 'Balance';
+
+  @override
+  String get availableBalance => 'Available balance';
+
+  @override
+  String get extraIncome => 'Extra income';
+
+  @override
+  String get incomeName => 'Income name';
+
+  @override
+  String get goalsActive => 'Active';
+
+  @override
+  String get goalsDone => 'Completed';
+
+  @override
+  String get goalDone => 'Completed';
+
+  @override
+  String get goalMark => 'Mark as completed';
+
+  @override
+  String get goalConfirm =>
+      'Your goal will move to Completed. Savings and available balance will stay the same.';
+
+  @override
+  String get goalComplete => 'Complete goal';
+
+  @override
+  String get goalsDoneEmpty => 'No completed goals yet';
+
+  @override
+  String get goalStartingHint =>
+      'Starting balance is money already saved. Your available balance stays the same.';
+
+  @override
+  String get goalHistory => 'History';
+
+  @override
+  String get goalWithdraw => 'Withdraw';
+
+  @override
+  String get goalAll => 'Withdraw all';
+
+  @override
+  String get goalAfter => 'New savings';
+
+  @override
+  String get goalMoveHint =>
+      'Reduces your balance without using your daily limit.';
+
+  @override
+  String get goalOutHint =>
+      'Goes back to your balance without counting as income.';
+
+  @override
+  String get goalError => 'Enter an amount within the available balance.';
+
+  @override
+  String get goalAdded => 'Added';
+
+  @override
+  String get goalTaken => 'Withdrawn';
+
+  @override
+  String get goalActivity => 'Savings activity';
+
+  @override
+  String get goalTotal => 'Total savings';
+
+  @override
+  String get goalLink => 'Goals';
+
+  @override
+  String get debtTitle => 'Debts';
+
+  @override
+  String get debtHeader => 'Debt & receivables';
+
+  @override
+  String get debtTab => 'I owe';
+
+  @override
+  String get creditTab => 'Owed to me';
+
+  @override
+  String get debtOutstanding => 'Outstanding debt';
+
+  @override
+  String get creditOutstanding => 'Still owed to you';
+
+  @override
+  String debtOpen(int count) {
+    return '$count open records';
+  }
+
+  @override
+  String get debtPaid => 'Paid';
+
+  @override
+  String get creditPaid => 'Received';
+
+  @override
+  String get debtTotal => 'Total';
+
+  @override
+  String get debtRepaid => 'Repaid';
+
+  @override
+  String get creditRepaid => 'Collected';
+
+  @override
+  String get debtNext => 'Next due';
+
+  @override
+  String get debtTrack => 'Track what you owe and are owed';
+
+  @override
+  String get debtLate => 'Past due';
+
+  @override
+  String get debtClosed => 'Settled';
+
+  @override
+  String get debtOverdue => 'Overdue';
+
+  @override
+  String get debtRemaining => 'Remaining';
+
+  @override
+  String get debtProgress => 'Paid / Total';
+
+  @override
+  String get creditProgress => 'Received / Total';
+
+  @override
+  String get debtPay => 'Record payment';
+
+  @override
+  String get creditPay => 'Record collection';
+
+  @override
+  String get debtEmpty => 'No records yet';
+
+  @override
+  String get debtEmptyHint => 'Start by adding an amount and due date.';
+
+  @override
+  String get debtFirst => 'Add first record';
+
+  @override
+  String get debtEdit => 'Edit record';
+
+  @override
+  String get newCredit => 'New receivable';
+
+  @override
+  String get newDebt => 'New debt';
+
+  @override
+  String get debtName => 'Person or institution';
+
+  @override
+  String get debtNameHint => 'e.g. Student loan';
+
+  @override
+  String get debtAmount => 'Total amount';
+
+  @override
+  String get moneyAmount => 'Amount';
+
+  @override
+  String get debtReceived => 'Received';
+
+  @override
+  String get debtDue => 'Due date';
+
+  @override
+  String get debtHint =>
+      'This record tracks an existing debt. Only new payments affect your balance.';
+
+  @override
+  String get debtSave => 'Save';
+
+  @override
+  String get debtRemove => 'Delete record';
+
+  @override
+  String get debtInvalid =>
+      'Check the name, amounts and due date. Paid cannot exceed the total.';
+
+  @override
+  String get debtDelete => 'Delete this record?';
+
+  @override
+  String get debtKeep => 'Previous payments and balance will stay unchanged.';
+
+  @override
+  String get debtHistory => 'Payment history';
+
+  @override
+  String get debtBefore => 'Paid before tracking';
+
+  @override
+  String get debtNoPayment => 'No payments yet';
+
+  @override
+  String get debtAll => 'Full balance';
+
+  @override
+  String get creditHint => 'Collection increases your balance.';
+
+  @override
+  String get debtPayHint => 'Payment reduces your available balance.';
+
+  @override
+  String get debtPayInvalid => 'Check the date and remaining balance.';
+
+  @override
+  String debtNegative(String amount) {
+    return 'Your balance will be $amount. Save again to confirm.';
+  }
+
+  @override
+  String get statsCarry => 'Opening balance and carryover';
+
+  @override
+  String get statsPayments => 'Debt payments';
+
+  @override
+  String get statsCollected => 'Collections';
+
+  @override
+  String get statsIncomeMix => 'Income breakdown';
+
+  @override
+  String get statsOpeningHint =>
+      'Opening balance is excluded from monthly income.';
+
+  @override
+  String get statsDeposits => 'Deposits this month';
+
+  @override
+  String get statsWithdrawals => 'Withdrawals this month';
+
+  @override
+  String get statsDebtShare => 'Repaid';
+
+  @override
+  String get statsDebtMonth => 'Paid this month';
+
+  @override
+  String get statsCreditMonth => 'Collected this month';
+
+  @override
+  String get statsIncomeDebt => 'Share of income spent on debt';
+
+  @override
+  String statsDays(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get statsOverspent =>
+      'Spending exceeded income. Shares are based on total spending.';
+
+  @override
+  String get statsSampleTitle => 'Monthly Wrapped · Sample';
+
+  @override
+  String get statsSampleBody => 'Explore a sample spending story';
 }

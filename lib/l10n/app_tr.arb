@@ -59,7 +59,6 @@
   },
   "homeIncome": "Gelir",
   "homeExpense": "Gider",
-  "homeRemainingBudget": "Kalan Bütçe",
   "homeSavingsGoals": "Birikim Hedeflerim",
   "homeGoalsTotal": "Toplam {amount} • {count} hedef",
   "@homeGoalsTotal": {
@@ -112,7 +111,6 @@
   "statsSafeToSpend": "Gerçek Harcanabilir Alan",
   "statsNetSafe": "Net Güvenli Alan",
   "statsBudgetExceeded": "Bütçe Aşımı",
-  "statsRemainingThreeDays": "Kalan 3 günlük",
   "statsPerDaySuffix": "/gün",
   "statsCashBurn": "Nakit Yakım Hızı",
   "statsControlledPace": "Kontrollü Hız · %{percent} avantaj",
@@ -152,7 +150,6 @@
   "statsViewDetails": "Detayı Gör",
   "statsMonthlyIncome": "Toplam Aylık Gelir",
   "statsCurrentExpenses": "Mevcut Harcamalar",
-  "statsUpcomingFixedBills": "Yaklaşan abonelikler ve sabit faturalar",
   "statsPlannedSavings": "Planlı birikim hedef payı",
   "statsNetAvailable": "Gerçek Harcanabilir Alan",
   "statsDailyStreak": "{count} Günlük Limit Serisi",
@@ -203,7 +200,7 @@
   "statsPeak": "Zirve",
   "statsDailySpendLabel": "harcandı",
   "statsCategoryChanges": "Önceki Aya Göre Kategori Farkları",
-  "statsCompareMonths": "{current} vs {previous} · Tavan için satıra dokun",
+  "statsCompareMonths": "{current} / {previous} · Detay için dokun",
   "@statsCompareMonths": {
     "placeholders": {
       "current": {
@@ -217,7 +214,9 @@
   "statsFilterAll": "Tümü",
   "statsFilterIncreasing": "Artanlar",
   "statsFilterDecreasing": "Azalanlar",
-  "statsCapLabel": "Tavan: {amount}",
+  "statsCategoryNew": "Yeni",
+  "statsCategoryEmpty": "Bu filtreye uygun işlem yok.",
+  "statsCapLabel": "Tavan · {amount}",
   "@statsCapLabel": {
     "placeholders": {
       "amount": {
@@ -294,17 +293,6 @@
   "savingsInvalidValues": "Hedef adı ve geçerli bir hedef tutar girin.",
   "savingsInvalidAmount": "Sıfırdan büyük bir tutar girin.",
   "savingsTransfer": "Birikime Aktar",
-  "savingsCurrentBalance": "Mevcut: {current} / {target}",
-  "@savingsCurrentBalance": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "savingsPresetHome": "Ev",
   "savingsPresetTrip": "Tatil",
   "savingsPresetEmergency": "Acil Durum",
@@ -335,7 +323,6 @@
       }
     }
   },
-  "savingsTransferNote": "Birikim hesabına aktarım",
   "homeNew": "+ Yeni",
   "homeSeeAll": "Tümü",
   "homeTargetAmount": "Hedef: {amount}",
@@ -459,7 +446,7 @@
   "profileEmail": "E-posta",
   "entryWelcomeTitle": "Paran için",
   "entryWelcomeAccent": "net bir plan.",
-  "entryWelcomeIntro": "Günlük bütçeni, birikim hedeflerini ve yaklaşan ödemelerini tek yerde takip et.",
+  "entryWelcomeIntro": "Bütçeni planla, borçlarını takip et ve AI ile harcama alışkanlıklarını keşfet.",
   "entrySamplePreview": "Örnek görünüm",
   "entryBudgetTitle": "Bugün ne kadar harcayabilirsin?",
   "entryBudgetDetail": "Harcamalarını ekle. Günlük limitinden ne kadar kaldığını anında gör.",
@@ -578,19 +565,12 @@
   "entryDemoData": "Örnek veriler",
   "entryDemoExit": "Demodan çık",
   "entryBudgetSetup": "Bütçe kurulumu",
-  "entrySalaryRequired": "Zorunlu adım",
-  "entrySalaryTitle": "Aylık maaşın ne kadar?",
-  "entrySalaryIntro": "Eline geçen net aylık maaşı gir. Fino bu tutarı kalan bütçeni hesaplamak için kullanır.",
-  "entrySalaryHow": "Bütçe nasıl hesaplanır?",
-  "entrySalaryIncome": "Maaş + ek gelir",
-  "entrySalaryCosts": "Harcamalar",
-  "entrySalaryBalance": "Gelir − gider",
+  "entrySalaryTitle": "Bütçeni oluşturalım.",
+  "entrySalaryIntro": "Maaşını bir kez gir. Her ay seçtiğin gün mevcut bakiyene eklensin.",
   "entrySalaryNet": "Net aylık maaş",
-  "entrySalaryHint": "Örn. 35000,50",
-  "entrySalaryHelp": "Daha sonra Profil’de Maaş ve Düzenli Gelirler bölümünden değiştirebilirsin.",
+  "entrySalaryHelp": "Maaş tekrarını Profil’den kapatabilirsin.",
   "entrySalaryInvalid": "Sıfırdan büyük, geçerli bir tutar gir.",
-  "entrySalaryContinue": "Maaşı kaydet ve devam et",
-  "entrySalaryAccount": "Maaş tutarın sonraki girişlerin için hesabına kaydedilir.",
+  "entrySalaryContinue": "Kaydet ve devam et",
   "entryProfileRetry": "Tekrar dene",
   "profileNameHint": "Adınızı girin",
   "profileNameInvalid": "En fazla 120 karakterlik bir ad girin.",
@@ -953,5 +933,143 @@
     }
   },
   "statsAiAnswerPriorityDefault": "Bir düzenli gider seçip sonraki yenilemeden önce ne sıklıkla kullandığını not et.",
-  "statsAiDataNote": "Karşılaştırma değerleri örnektir. Öneriler rapordaki kayıtlara göre değişir."
+  "statsAiDataNote": "Karşılaştırma değerleri örnektir. Öneriler rapordaki kayıtlara göre değişir.",
+  "entryDebtTitle": "Borcunun ne kadarı kaldı?",
+  "entryDebtDetail": "Her ödemeyle kalan tutarı ve sıradaki vadeyi gör.",
+  "entryStatsTitle": "En çok hangi gün harcadın?",
+  "entryStatsDetail": "Haftalık zirveni bul, kategorileri geçen ayla karşılaştır.",
+  "entryWeek": "Haftalık harcama",
+  "entryAiTitle": "Harcamalarının ardını gör.",
+  "entryAiDetail": "Benzer bütçelerle kıyasla ve küçük değişikliklerin etkisini keşfet.",
+  "entryAiSample": "AI Analiz · Premium",
+  "entryDining": "Restoran harcamaları",
+  "entryCompare": "Benzer bütçelerle kıyaslama",
+  "entryDiningSample": "Gelirinin %8’i restoranlara gidiyor. Örnek grupta bu oran %5.",
+  "entryMeal": "Haftada bir öğünü evde dene.",
+  "firstPay": "İlk otomatik maaş",
+  "nextPay": "Sıradaki maaş",
+  "payDay": "Maaş günü",
+  "payDayNumber": "Ayın {day}. günü",
+  "@payDayNumber": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "payRepeat": "Her ay tekrarlanır",
+  "payPaused": "Otomatik maaş kapalı",
+  "openingAmount": "Mevcut bakiyen",
+  "openingOptional": "İsteğe bağlı",
+  "openingHint": "Bugün kullanabildiğin tutarı yaz. Bu bakiye aylık gelirine dahil edilmez.",
+  "openingTitle": "Başlangıç bakiyesi",
+  "openingInvalid": "Geçerli bir bakiye gir.",
+  "balanceTitle": "Bakiye",
+  "availableBalance": "Kullanılabilir bakiye",
+  "extraIncome": "Ek gelir",
+  "incomeName": "Gelir adı",
+  "goalsActive": "Aktif",
+  "goalsDone": "Tamamlananlar",
+  "goalDone": "Tamamlandı",
+  "goalMark": "Tamamlandı olarak işaretle",
+  "goalConfirm": "Hedefin tamamlananlara taşınacak. Birikimin ve bakiyen değişmeyecek.",
+  "goalComplete": "Hedefi tamamla",
+  "goalsDoneEmpty": "Henüz tamamlanan hedef yok",
+  "goalStartingHint": "Başlangıç bakiyesi daha önce biriktirdiğin paradır. Ana bakiyenden düşülmez.",
+  "goalHistory": "Hareketler",
+  "goalWithdraw": "Para çek",
+  "goalAll": "Tamamını çek",
+  "goalAfter": "Yeni birikim",
+  "goalMoveHint": "Bakiyenden düşer. Günlük limitini etkilemez.",
+  "goalOutHint": "Ana bakiyene döner. Gelir sayılmaz.",
+  "goalError": "Kullanılabilir tutar içinde bir miktar gir.",
+  "goalAdded": "Eklendi",
+  "goalTaken": "Çekildi",
+  "goalActivity": "Birikim hareketleri",
+  "goalTotal": "Toplam birikim",
+  "goalLink": "Hedefler",
+  "debtTitle": "Borçlar",
+  "debtHeader": "Borç ve alacaklar",
+  "debtTab": "Borçlarım",
+  "creditTab": "Alacaklarım",
+  "debtOutstanding": "Kalan borç",
+  "creditOutstanding": "Kalan alacak",
+  "debtOpen": "{count} açık kayıt",
+  "@debtOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "debtPaid": "Ödendi",
+  "creditPaid": "Alındı",
+  "debtTotal": "Toplam",
+  "debtRepaid": "Ödenen",
+  "creditRepaid": "Tahsil edilen",
+  "debtNext": "Sıradaki vade",
+  "debtTrack": "Borç ve alacaklarını takip et",
+  "debtLate": "Geciken ödeme",
+  "debtClosed": "Kapandı",
+  "debtOverdue": "Gecikti",
+  "debtRemaining": "Kalan",
+  "debtProgress": "Ödenen / Toplam",
+  "creditProgress": "Alınan / Toplam",
+  "debtPay": "Ödeme ekle",
+  "creditPay": "Tahsilat ekle",
+  "debtEmpty": "Henüz kayıt yok",
+  "debtEmptyHint": "Tutarı ve vade tarihini ekleyerek başla.",
+  "debtFirst": "İlk kaydı oluştur",
+  "debtEdit": "Kaydı düzenle",
+  "newCredit": "Yeni alacak",
+  "newDebt": "Yeni borç",
+  "debtName": "Kişi veya kurum",
+  "debtNameHint": "Örn. Eğitim kredisi",
+  "debtAmount": "Toplam tutar",
+  "moneyAmount": "Tutar",
+  "debtReceived": "Alınan",
+  "debtDue": "Vade tarihi",
+  "debtHint": "Bu kayıt bakiyeni değiştirmez. Sadece eklediğin yeni ödemeler bakiyeye yansır.",
+  "debtSave": "Kaydet",
+  "debtRemove": "Kaydı sil",
+  "debtInvalid": "Adı, tutarları ve vadeyi kontrol et. Ödenen tutar toplamı aşamaz.",
+  "debtDelete": "Bu kaydı silmek istiyor musun?",
+  "debtKeep": "Önceki ödemeler ve bakiye korunur.",
+  "debtHistory": "Ödeme geçmişi",
+  "debtBefore": "Başlangıçta ödenen",
+  "debtNoPayment": "Henüz ödeme yok",
+  "debtAll": "Kalanın tamamı",
+  "creditHint": "Tahsilat bakiyene eklenir.",
+  "debtPayHint": "Ödeme bakiyenden düşer.",
+  "debtPayInvalid": "Tarihi ve kalan tutarı kontrol et.",
+  "debtNegative": "Bakiyen {amount} olacak. Onaylamak için tekrar kaydet.",
+  "@debtNegative": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCarry": "Başlangıç ve devreden bakiye",
+  "statsPayments": "Borç ödemeleri",
+  "statsCollected": "Tahsilatlar",
+  "statsIncomeMix": "Gelir dağılımı",
+  "statsOpeningHint": "Başlangıç bakiyen aylık gelire dahil değil.",
+  "statsDeposits": "Bu ay eklenen",
+  "statsWithdrawals": "Bu ay çekilen",
+  "statsDebtShare": "Ödenen pay",
+  "statsDebtMonth": "Bu ay ödenen",
+  "statsCreditMonth": "Bu ay tahsil edilen",
+  "statsIncomeDebt": "Borç ödemelerinin aylık gelirindeki payı",
+  "statsDays": "Kalan {days} gün",
+  "@statsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsOverspent": "Giderler geliri aştı. Paylar toplam gider üzerinden hesaplandı.",
+  "statsSampleTitle": "Aylık Wrapped · Örnek",
+  "statsSampleBody": "Örnek harcama hikayesini keşfet"
 }

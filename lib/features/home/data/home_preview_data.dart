@@ -1,3 +1,5 @@
+import 'package:finmanage/core/formatting/money_value.dart';
+import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -16,16 +18,20 @@ class HomePreviewData {
     this.salaryAutoRepeat = true,
     this.dailyStreakBeforeToday = 6,
     this.bestDailyStreak = 12,
-    required this.totalSavings,
+    this.isDemo = false,
+    this.openingBalance = 0,
+    List<Debt> debts = const [],
     required this.unreadNotificationCount,
     required List<SavingsGoalPreview> savingsGoals,
     required List<TransactionPreview> transactions,
-  }) : savingsGoals = List.unmodifiable(savingsGoals),
+  }) : debts = List.unmodifiable(debts),
+       savingsGoals = List.unmodifiable(savingsGoals),
        transactions = List.unmodifiable(transactions);
 
   factory HomePreviewData.empty({
     required String firstName,
     double monthlySalary = 0,
+    double openingBalance = 0,
     int salaryDay = 1,
     bool salaryAutoRepeat = true,
   }) => HomePreviewData(
@@ -33,7 +39,8 @@ class HomePreviewData {
     referenceDate: DateTime.now(),
     dailyLimit: 0,
     todaySpent: 0,
-    monthlyIncome: salaryAutoRepeat ? monthlySalary : 0,
+    monthlyIncome: 0,
+    openingBalance: openingBalance,
     monthlyExpenses: 0,
     monthlySubscriptions: 0,
     monthlySalary: monthlySalary,
@@ -41,24 +48,59 @@ class HomePreviewData {
     salaryAutoRepeat: salaryAutoRepeat,
     dailyStreakBeforeToday: 0,
     bestDailyStreak: 0,
-    totalSavings: 0,
+
     unreadNotificationCount: 0,
     savingsGoals: const [],
-    transactions: const [],
+    transactions: [
+      if (openingBalance > 0)
+        TransactionPreview(
+          title: TransactionPreviewTitle.custom,
+          category: TransactionCategory.opening,
+          amount: openingBalance,
+          kind: TransactionKind.income,
+          date: DateTime.now(),
+          time: '00:00',
+        ),
+    ],
   );
 
   static final prototype = HomePreviewData(
     firstName: 'Mert',
-    referenceDate: DateTime.now(),
+    referenceDate: DateTime(2026, 11, 27),
     dailyLimit: 850,
     todaySpent: 530,
     monthlyIncome: 64500,
-    monthlyExpenses: 12090,
+    monthlyExpenses: 27420,
     monthlySubscriptions: 3027,
     monthlySalary: 58000,
     salaryDay: 1,
     salaryAutoRepeat: true,
-    totalSavings: 807500,
+    isDemo: true,
+    openingBalance: 2650,
+    debts: [
+      Debt(
+        id: 'd1',
+        title: 'Garanti BBVA',
+        total: 24000,
+        paid: 15000,
+        due: DateTime(2026, 12, 2),
+      ),
+      Debt(
+        id: 'd2',
+        title: 'Deniz',
+        total: 6000,
+        paid: 3000,
+        due: DateTime(2026, 12, 12),
+      ),
+      Debt(
+        id: 'd3',
+        title: 'Ece',
+        total: 4500,
+        paid: 1200,
+        due: DateTime(2026, 12, 7),
+        receivable: true,
+      ),
+    ],
     unreadNotificationCount: 1,
     savingsGoals: [
       SavingsGoalPreview(
@@ -94,7 +136,7 @@ class HomePreviewData {
         target: 1200000,
       ),
     ],
-    transactions: [
+    transactions: _sampleMonth([
       TransactionPreview(
         title: TransactionPreviewTitle.kronotrop,
         category: TransactionCategory.coffee,
@@ -226,8 +268,64 @@ class HomePreviewData {
         time: '09:50',
         note: 'Kasım faturası',
       ),
-    ],
+    ]),
   );
+
+  static List<TransactionPreview> _sampleMonth(List<TransactionPreview> items) {
+    void record(
+      int day,
+      TransactionCategory category,
+      double amount, {
+      String? id,
+      String? title,
+      bool credit = false,
+    }) {
+      items.add(
+        TransactionPreview(
+          title: TransactionPreviewTitle.custom,
+          customTitle: title,
+          category: category,
+          amount: amount,
+          date: DateTime(2026, 11, day),
+          time: '12:00',
+          sourceId: id,
+          kind: credit ? TransactionKind.income : TransactionKind.expense,
+        ),
+      );
+    }
+
+    record(5, TransactionCategory.debt, 1500, id: 'd1', title: 'Garanti BBVA');
+    record(
+      8,
+      TransactionCategory.debt,
+      400,
+      id: 'd3',
+      title: 'Ece',
+      credit: true,
+    );
+    record(9, TransactionCategory.savings, 4500, id: 'g1');
+    record(12, TransactionCategory.savings, 1500, id: 'g2');
+    const totals = {
+      TransactionCategory.market: 6420,
+      TransactionCategory.dining: 5180,
+      TransactionCategory.shopping: 4390,
+      TransactionCategory.bills: 4860,
+      TransactionCategory.coffee: 3120,
+      TransactionCategory.transport: 3450,
+    };
+    for (final entry in totals.entries) {
+      final difference =
+          entry.value -
+          items
+              .where((t) => t.category == entry.key)
+              .fold<double>(0, (sum, t) => sum + t.amount);
+      final count = entry.key == TransactionCategory.coffee ? 10 : 2;
+      for (int i = 0; i < count; i++) {
+        record(2 + 2 * i, entry.key, difference / count);
+      }
+    }
+    return items..sort((a, b) => b.date.compareTo(a.date));
+  }
 
   final String firstName;
   final DateTime referenceDate;
@@ -241,15 +339,68 @@ class HomePreviewData {
   final bool salaryAutoRepeat;
   final int dailyStreakBeforeToday;
   final int bestDailyStreak;
-  final double totalSavings;
+  final bool isDemo;
+  final double openingBalance;
+  final List<Debt> debts;
+  List<Debt> debtList({bool receivable = false}) =>
+      debts.where((d) => d.receivable == receivable).toList()
+        ..sort((a, b) => a.due.compareTo(b.due));
+  Iterable<SavingsGoalPreview> get activeGoals =>
+      savingsGoals.where((g) => !g.completed);
+  double get totalSavings =>
+      moneyValue(savingsGoals.fold<double>(0, (sum, g) => sum + g.saved));
+  bool inMonth(TransactionPreview tx) =>
+      DateUtils.isSameMonth(tx.date, referenceDate);
+  double _flow(TransactionCategory category, TransactionKind kind) =>
+      moneyValue(
+        transactions
+            .where(
+              (tx) => tx.category == category && tx.kind == kind && inMonth(tx),
+            )
+            .fold<double>(0, (sum, tx) => sum + tx.amount),
+      );
+  double get deposited =>
+      _flow(TransactionCategory.savings, TransactionKind.expense);
+  double get withdrawn =>
+      _flow(TransactionCategory.savings, TransactionKind.income);
+  double get repayments =>
+      _flow(TransactionCategory.debt, TransactionKind.expense);
+  double get collections =>
+      _flow(TransactionCategory.debt, TransactionKind.income);
+  double get extraIncome =>
+      _flow(TransactionCategory.salary, TransactionKind.income);
+  double get carryover => moneyValue(
+    openingBalance +
+        transactions
+            .where(
+              (t) =>
+                  !inMonth(t) &&
+                  t.category != TransactionCategory.opening &&
+                  t.date.isBefore(referenceDate),
+            )
+            .fold<double>(
+              0,
+              (sum, t) =>
+                  sum +
+                  (t.kind == TransactionKind.income ? t.amount : -t.amount),
+            ),
+  );
   final int unreadNotificationCount;
   final List<SavingsGoalPreview> savingsGoals;
   final List<TransactionPreview> transactions;
   List<TransactionPreview> get recentTransactions =>
       transactions.take(4).toList(growable: false);
 
-  double get monthlyExpenseTotal => monthlyExpenses + monthlySubscriptions;
-  double get monthlyBalance => monthlyIncome - monthlyExpenseTotal;
+  double get monthlyExpenseTotal =>
+      moneyValue(monthlyExpenses + monthlySubscriptions + repayments);
+  double get monthlyBalance => moneyValue(
+    carryover +
+        monthlyIncome -
+        monthlyExpenseTotal +
+        collections +
+        withdrawn -
+        deposited,
+  );
   double get dailyLimitRatio => dailyLimit <= 0 ? 0 : todaySpent / dailyLimit;
   double get remainingDailyAmount => dailyLimit - todaySpent;
 
@@ -263,8 +414,14 @@ class HomePreviewData {
     final today = DateUtils.dateOnly(referenceDate);
     if (DateUtils.isSameDay(date, today)) return todaySpent;
     if (date.isAfter(today)) return null;
-    return [480.0, 0.0, 640.0, 590.0, 530.0, 1120.0, 0.0][index];
+    return spendingOn(date);
   });
+
+  double spendingOn(DateTime date) => moneyValue(
+    transactions
+        .where((t) => t.isExpense && DateUtils.isSameDay(date, t.date))
+        .fold<double>(0, (sum, t) => sum + t.amount),
+  );
 
   HomePreviewData copyWith({
     String? firstName,
@@ -278,7 +435,7 @@ class HomePreviewData {
     bool? salaryAutoRepeat,
     int? dailyStreakBeforeToday,
     int? bestDailyStreak,
-    double? totalSavings,
+    List<Debt>? debts,
     int? unreadNotificationCount,
     List<SavingsGoalPreview>? savingsGoals,
     List<TransactionPreview>? transactions,
@@ -296,7 +453,9 @@ class HomePreviewData {
     dailyStreakBeforeToday:
         dailyStreakBeforeToday ?? this.dailyStreakBeforeToday,
     bestDailyStreak: bestDailyStreak ?? this.bestDailyStreak,
-    totalSavings: totalSavings ?? this.totalSavings,
+    debts: debts ?? this.debts,
+    isDemo: isDemo,
+    openingBalance: openingBalance,
     unreadNotificationCount:
         unreadNotificationCount ?? this.unreadNotificationCount,
     savingsGoals: savingsGoals ?? this.savingsGoals,
@@ -317,7 +476,9 @@ class SavingsGoalPreview {
     required this.target,
     this.customName,
     this.monthlyPace = 5000,
-  });
+    bool completed = false,
+  }) : completed = completed || saved >= target;
+  final bool completed;
 
   final String id;
   final SavingsGoalKind kind;
@@ -330,6 +491,7 @@ class SavingsGoalPreview {
 
   SavingsGoalPreview copyWith({
     double? saved,
+    bool? completed,
     double? target,
     String? customName,
   }) => SavingsGoalPreview(
@@ -338,13 +500,15 @@ class SavingsGoalPreview {
     icon: icon,
     color: color,
     saved: saved ?? this.saved,
+    completed: completed ?? this.completed,
     target: target ?? this.target,
     customName: customName ?? this.customName,
     monthlyPace: monthlyPace,
   );
 
-  int get progressPercent =>
-      target <= 0 ? 0 : ((saved / target) * 100).round().clamp(0, 100).toInt();
+  int get progressPercent => target <= 0
+      ? 0
+      : ((saved / target) * 100).round().clamp(0, saved < target ? 99 : 100);
   double get progress =>
       target <= 0 ? 0 : (saved / target).clamp(0, 1).toDouble();
 }
@@ -367,6 +531,8 @@ enum TransactionCategory {
   other,
   salary,
   savings,
+  debt,
+  opening,
 }
 
 enum TransactionKind { expense, income }
@@ -382,6 +548,8 @@ extension TransactionCategoryIcon on TransactionCategory {
     TransactionCategory.other => LucideIcons.ellipsis,
     TransactionCategory.salary => LucideIcons.wallet,
     TransactionCategory.savings => LucideIcons.piggyBank,
+    TransactionCategory.debt => LucideIcons.receipt,
+    TransactionCategory.opening => LucideIcons.wallet,
   };
 }
 
@@ -396,6 +564,7 @@ class TransactionPreview {
     this.kind = TransactionKind.expense,
     this.customTitle,
     this.note,
+    this.sourceId,
   });
 
   final TransactionPreviewTitle title;
@@ -406,6 +575,12 @@ class TransactionPreview {
   final TransactionKind kind;
   final String? customTitle;
   final String? note;
+  final String? sourceId;
+  bool get linked =>
+      category == TransactionCategory.savings ||
+      category == TransactionCategory.debt ||
+      category == TransactionCategory.opening;
+  bool get isExpense => !linked && kind == TransactionKind.expense;
 
   TransactionPreview copyWith({
     double? amount,
@@ -425,5 +600,6 @@ class TransactionPreview {
     kind: kind ?? this.kind,
     customTitle: clearCustomTitle ? null : customTitle ?? this.customTitle,
     note: note ?? this.note,
+    sourceId: sourceId,
   );
 }

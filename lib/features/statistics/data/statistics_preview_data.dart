@@ -1,32 +1,64 @@
+import 'package:finmanage/core/formatting/money_value.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 
 class StatisticsPreviewData {
-  const StatisticsPreviewData({
-    this.fixedBills = 4850,
-    this.plannedSavings = 12500,
-    this.monthlyBudget = 42800,
-    this.calendarElapsedPercent = 87,
-    this.passedDaysUnderLimit = 24,
-    this.totalDays = 30,
-  });
-
-  final double fixedBills;
-  final double plannedSavings;
-  final double monthlyBudget;
-  final int calendarElapsedPercent;
-  final int passedDaysUnderLimit;
-  final int totalDays;
-
-  static const prototype = StatisticsPreviewData();
-
-  List<MonthlyCategoryPreview> get categories => const [
-    MonthlyCategoryPreview(TransactionCategory.market, 6420, 6830, 7500),
-    MonthlyCategoryPreview(TransactionCategory.dining, 5180, 4045),
-    MonthlyCategoryPreview(TransactionCategory.shopping, 4390, 5165, 5000),
-    MonthlyCategoryPreview(TransactionCategory.bills, 4860, 4910, 5200),
-    MonthlyCategoryPreview(TransactionCategory.coffee, 3120, 2645, 3000),
-    MonthlyCategoryPreview(TransactionCategory.transport, 3450, 3560),
-  ];
+  StatisticsPreviewData(HomePreviewData home) {
+    final date = home.referenceDate;
+    final days = DateTime(date.year, date.month + 1, 0).day;
+    remainingDays = days - date.day;
+    calendarElapsedPercent = (date.day * 100 / days).round();
+    plannedSavings = home.isDemo
+        ? (12500 - home.deposited).clamp(0, 12500).toDouble()
+        : 0;
+    monthlyBudget = home.monthlyIncome + home.carryover;
+    final current = <TransactionCategory, double>{};
+    final previous = <TransactionCategory, double>{
+      if (home.isDemo) ...{
+        TransactionCategory.market: 6830,
+        TransactionCategory.dining: 4045,
+        TransactionCategory.shopping: 5165,
+        TransactionCategory.bills: 4910,
+        TransactionCategory.coffee: 2645,
+        TransactionCategory.transport: 3560,
+      },
+    };
+    final last = DateTime(date.year, date.month - 1);
+    for (final t in home.transactions.where((t) => t.isExpense)) {
+      if (home.inMonth(t)) {
+        current[t.category] = (current[t.category] ?? 0) + t.amount;
+      } else if (t.date.year == last.year && t.date.month == last.month) {
+        previous[t.category] = (previous[t.category] ?? 0) + t.amount;
+      }
+    }
+    fixedBills = current[TransactionCategory.bills] ?? 0;
+    const demoCaps = {
+      TransactionCategory.market: 7500.0,
+      TransactionCategory.shopping: 5000.0,
+      TransactionCategory.bills: 5200.0,
+      TransactionCategory.coffee: 3000.0,
+    };
+    categories = [
+      for (final c in const [
+        TransactionCategory.market,
+        TransactionCategory.dining,
+        TransactionCategory.shopping,
+        TransactionCategory.bills,
+        TransactionCategory.coffee,
+        TransactionCategory.transport,
+        TransactionCategory.other,
+      ])
+        if ((current[c] ?? 0) > 0 || (previous[c] ?? 0) > 0)
+          MonthlyCategoryPreview(
+            c,
+            moneyValue(current[c] ?? 0),
+            moneyValue(previous[c] ?? 0),
+            home.isDemo ? demoCaps[c] : null,
+          ),
+    ];
+  }
+  late final double fixedBills, plannedSavings, monthlyBudget;
+  late final int calendarElapsedPercent, remainingDays;
+  late final List<MonthlyCategoryPreview> categories;
 }
 
 class MonthlyCategoryPreview {
@@ -42,7 +74,7 @@ class MonthlyCategoryPreview {
   final double previousAmount;
   final double? limit;
 
-  double get change => currentAmount - previousAmount;
+  double get change => moneyValue(currentAmount - previousAmount);
   double get changePercent =>
       previousAmount == 0 ? 0 : change / previousAmount * 100;
 }

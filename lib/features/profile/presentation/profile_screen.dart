@@ -1,3 +1,5 @@
+import 'package:finmanage/features/debts/presentation/debts_screen.dart';
+import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
@@ -159,10 +161,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: LucideIcons.wallet,
                   title: l10n.profileSalary,
-                  subtitle: l10n.profileSalaryValue(
-                    salary,
-                    savedSalary?.payday ?? data.salaryDay,
-                  ),
+                  subtitle:
+                      !(savedSalary?.repeatsMonthly ?? data.salaryAutoRepeat)
+                      ? '$salary · ${l10n.payPaused}'
+                      : l10n.profileSalaryValue(
+                          salary,
+                          savedSalary?.payday ?? data.salaryDay,
+                        ),
                   onTap: () =>
                       showSalarySheet(context, ref, savedSalary: savedSalary),
                 ),
@@ -186,6 +191,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     savings,
                   ),
                   onTap: widget.onOpenSavingsTap,
+                ),
+                _ProfileMenuItem(
+                  icon: LucideIcons.receipt,
+                  title: l10n.debtTitle,
+                  subtitle: CurrencyFormatter.format(
+                    data.debtList().outstanding,
+                    locale: locale,
+                    symbol: symbol,
+                  ),
+                  onTap: () => openDebts(context),
                 ),
                 _ProfileCoachTone(
                   selectedTone: _coachTone,

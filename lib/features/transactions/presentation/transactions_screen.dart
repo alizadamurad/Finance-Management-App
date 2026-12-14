@@ -457,6 +457,9 @@ class _CategoryFilters extends StatelessWidget {
       (TransactionCategory.shopping, l10n.quickAddCategoryShopping),
       (TransactionCategory.bills, l10n.quickAddCategoryBills),
       (TransactionCategory.salary, l10n.homeIncome),
+      (TransactionCategory.savings, l10n.quickAddCategorySavings),
+      (TransactionCategory.debt, l10n.debtTitle),
+      (TransactionCategory.opening, l10n.openingTitle),
     ];
     return SizedBox(
       height: 32,
@@ -563,7 +566,12 @@ class _TransactionDateHeading extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final expenseTotal = transactions
-        .where((item) => item.kind == TransactionKind.expense)
+        .where(
+          (item) =>
+              item.isExpense ||
+              item.category == TransactionCategory.debt &&
+                  item.kind == TransactionKind.expense,
+        )
         .fold<double>(0, (sum, item) => sum + item.amount);
     final dateLabel = transactionDateLabel(
       l10n,
@@ -1123,6 +1131,8 @@ Color _categoryColor(TransactionCategory category) => switch (category) {
   TransactionCategory.other => FinoCategoryColors.diger,
   TransactionCategory.salary => FinoCategoryColors.income,
   TransactionCategory.savings => FinoCategoryColors.savings,
+  TransactionCategory.debt => FinoCategoryColors.fatura,
+  TransactionCategory.opening => FinoCategoryColors.income,
 };
 
 Color _subscriptionCategoryColor(SubscriptionCategory category) =>

@@ -46,7 +46,7 @@ class MonthlySummaryStrip extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _SummaryCard(
-            label: l10n.homeRemainingBudget,
+            label: l10n.balanceTitle,
             value: CurrencyFormatter.format(
               data.monthlyBalance,
               locale: locale,

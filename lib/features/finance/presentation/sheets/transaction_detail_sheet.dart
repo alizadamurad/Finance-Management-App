@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/presentation/finance_components.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_colors.dart';
@@ -28,6 +29,30 @@ Future<void> showTransactionDetailSheet(
   required String currencySymbol,
 }) async {
   final l10n = AppLocalizations.of(context);
+  if (transaction.linked) {
+    final credit = transaction.kind == TransactionKind.income;
+    final action = switch (transaction.category) {
+      TransactionCategory.debt => credit ? l10n.creditRepaid : l10n.debtRepaid,
+      TransactionCategory.savings => credit ? l10n.goalTaken : l10n.goalAdded,
+      _ => l10n.openingTitle,
+    };
+    await financeSheet<void>(
+      context,
+      transaction.customTitle ?? l10n.openingTitle,
+      (_) => FinancePanel(
+        inset: true,
+        children: [
+          FinanceRow(
+            action,
+            '${credit ? '+' : '−'}${cashLabel(context, transaction.amount, currencySymbol)}',
+            icon: transaction.category.icon,
+            subtitle: shortDate(context, transaction.date),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
   final result = await showFinoBottomSheet<_DetailResult>(
     context: context,
     isScrollControlled: true,
@@ -119,7 +144,7 @@ class _TransactionDetailSheetState
       symbol: widget.currencySymbol,
     );
     final categories = isIncome
-        ? const [TransactionCategory.salary, TransactionCategory.savings]
+        ? const [TransactionCategory.salary]
         : const [
             TransactionCategory.market,
             TransactionCategory.dining,
@@ -128,7 +153,6 @@ class _TransactionDetailSheetState
             TransactionCategory.shopping,
             TransactionCategory.bills,
             TransactionCategory.other,
-            TransactionCategory.savings,
           ];
     final referenceDate = ref.watch(homePreviewProvider).referenceDate;
 

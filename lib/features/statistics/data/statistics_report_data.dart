@@ -106,8 +106,7 @@ class StatisticsReportData {
     final expenses = home.transactions
         .where(
           (entry) =>
-              entry.kind == TransactionKind.expense &&
-              entry.category != TransactionCategory.savings &&
+              entry.isExpense &&
               entry.amount > 0 &&
               entry.date.year == asOf.year &&
               entry.date.month == asOf.month &&

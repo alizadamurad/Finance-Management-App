@@ -1,0 +1,325 @@
+import 'package:finmanage/features/finance/presentation/finance_components.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:finmanage/core/currency/currency_symbol_scope.dart';
+import 'package:finmanage/core/settings/shared_preferences_provider.dart';
+import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/core/theme/fino_theme_type.dart';
+import 'package:finmanage/features/debts/data/debt.dart';
+import 'package:finmanage/features/debts/presentation/debts_screen.dart';
+import 'package:finmanage/features/home/data/home_preview_data.dart';
+import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:finmanage/features/finance/presentation/payday_preview.dart';
+import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
+import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
+import 'package:finmanage/features/savings/presentation/screens/savings_screen.dart';
+import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
+import 'package:finmanage/features/statistics/presentation/widgets/statistics_overview_widgets.dart';
+import 'package:finmanage/l10n/app_localizations.dart';
+
+void main() {
+  const goal = SavingsGoalPreview(
+    id: 's',
+    kind: SavingsGoalKind.car,
+    icon: Icons.directions_car,
+    color: Colors.blue,
+    saved: 7.50,
+    target: 10,
+  );
+  late ProviderContainer container;
+  HomePreviewData home() => container.read(homePreviewProvider);
+  HomePreviewController controller() =>
+      container.read(homePreviewProvider.notifier);
+  setUp(() {
+    container = ProviderContainer(
+      overrides: [
+        subscriptionProvider.overrideWith(
+          () => SubscriptionController(const []),
+        ),
+        homePreviewProvider.overrideWith(
+          () => HomePreviewController(
+            HomePreviewData.empty(
+              firstName: 'Ada',
+              openingBalance: 100.25,
+              monthlySalary: 1200,
+            ),
+          ),
+        ),
+      ],
+    );
+  });
+  tearDown(() => container.dispose());
+  test('Pay dates roll over the year and clamp to month end', () {
+    expect(nextPayday(DateTime(2026, 12, 30), 1), DateTime(2027, 1, 1));
+    expect(nextPayday(DateTime(2028, 2, 2), 31), DateTime(2028, 2, 29));
+    expect(nextPayday(DateTime(2026, 4, 30), 31), DateTime(2026, 5, 31));
+  });
+  test('Completing and deleting a goal do not create money or spending', () {
+    final api = controller();
+    api.addSavingsGoal(goal);
+    bool move(double amount, {bool out = false}) =>
+        api.moveSavings(id: 's', amount: amount, title: 'Car', withdraw: out);
+    expect(home().monthlyIncome, 0);
+    expect(move(101), isFalse);
+    expect(move(2.5), isTrue);
+    expect(home().activeGoals, isEmpty);
+    expect(home().savingsGoals.single.completed, isTrue);
+    expect(home().monthlyBalance, 97.75);
+    expect(home().deposited, 2.5);
+    expect(home().todaySpent, 0);
+    expect(home().monthlyExpenses, 0);
+    expect(move(10.01, out: true), isFalse);
+    expect(move(1.5, out: true), isTrue);
+    expect(home().monthlyBalance, 99.25);
+    expect(home().monthlyIncome, 0);
+    expect(home().savingsGoals.single.completed, isTrue);
+    expect(move(1), isFalse);
+    final count = home().transactions.length;
+    api.removeSavingsGoal('s');
+    expect(home().monthlyBalance, 99.25);
+    expect(home().transactions.length, count);
+    api.addSavingsGoal(goal.copyWith(target: 7.5));
+    expect(home().activeGoals, isEmpty);
+  });
+  test(
+    'Receivables and debt payments affect balance once and respect dates',
+    () {
+      final api = controller();
+      final today = home().referenceDate;
+      for (final id in ['loan', 'credit']) {
+        api.saveDebt(
+          Debt(
+            id: id,
+            title: id,
+            total: 20,
+            paid: 10,
+            due: today,
+            receivable: id == 'credit',
+          ),
+        );
+      }
+      expect(home().monthlyBalance, 100.25);
+      expect(api.payDebt('loan', 5.25, today), isTrue);
+      expect(api.payDebt('loan', 5, today), isFalse);
+      expect(
+        api.payDebt('loan', 1, today.add(const Duration(days: 1))),
+        isFalse,
+      );
+      expect(api.payDebt('credit', 10, today), isTrue);
+      expect(home().monthlyBalance, 105);
+      expect(home().monthlyExpenseTotal, 5.25);
+      expect(home().repayments, 5.25);
+      expect(home().collections, 10);
+      expect(home().monthlyIncome, 0);
+      expect(home().todaySpent, 0);
+      api.removeDebt('credit');
+      api.updateSalary(amount: 1500, salaryDay: 31, repeatsMonthly: false);
+      expect(home().monthlyBalance, 105);
+    },
+  );
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    String lang = 'en',
+    bool demo = false,
+  }) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          if (!demo)
+            subscriptionProvider.overrideWith(
+              () => SubscriptionController(const []),
+            ),
+          homePreviewProvider.overrideWith(
+            () => HomePreviewController(
+              demo ? HomePreviewData.prototype : home(),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: Locale(lang),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: FinoTheme.build(
+            lang == 'tr'
+                ? FinoThemeType.midnightDark
+                : FinoThemeType.emeraldLight,
+          ),
+          home: CurrencySymbolScope(symbol: '₺', child: child),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+    await tester.tap(finder.first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'Depositing the exact remainder selects Completed and keeps the daily limit',
+    (tester) async {
+      controller().addSavingsGoal(goal);
+      await pump(tester, SavingsScreen(onBack: () {}, currencySymbol: '₺'));
+      await tap(tester, find.text('Add funds'));
+      await tester.enterText(find.byType(TextField).first, '2,50');
+      await tap(tester, find.widgetWithText(FilledButton, 'Add to savings'));
+      expect(find.text('Completed (1)'), findsOneWidget);
+      expect(find.text('Withdraw'), findsOneWidget);
+      await tap(tester, find.text('Active (0)'));
+      expect(find.text('Withdraw'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Early completion keeps real progress, allows withdrawal and simple delete',
+    (tester) async {
+      controller().addSavingsGoal(goal);
+      await pump(tester, SavingsScreen(onBack: () {}, currencySymbol: '₺'));
+      await tap(tester, find.byIcon(LucideIcons.pencil));
+      await tap(tester, find.text('Mark as completed'));
+      await tap(tester, find.text('Complete goal'));
+      expect(find.text('Completed (1)'), findsOneWidget);
+      expect(find.text('Goal completed!'), findsWidgets);
+      await tap(tester, find.text('Withdraw'));
+      await tap(tester, find.text('Withdraw all'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Withdraw'));
+      await tap(tester, find.textContaining('History'));
+      expect(find.widgetWithText(FinanceRow, 'Withdrawn'), findsOneWidget);
+      await tap(tester, find.byType(CloseButton));
+      await tap(tester, find.byIcon(LucideIcons.pencil));
+      await tap(tester, find.text('Delete Savings Account'));
+      await tap(tester, find.text('Delete'));
+      expect(find.text('Completed (0)'), findsOneWidget);
+    },
+  );
+  testWidgets('Debt tabs, payment and history open in dark mode', (
+    tester,
+  ) async {
+    await pump(tester, const DebtsScreen(), lang: 'tr', demo: true);
+    await tap(tester, find.text('Ödeme ekle'));
+    await tester.enterText(find.byType(TextField).first, '50,25');
+    await tap(tester, find.text('Kaydet'));
+    await tap(tester, find.text('Garanti BBVA'));
+    expect(find.text('Ödeme geçmişi'), findsOneWidget);
+    await tap(tester, find.byType(CloseButton));
+    await tap(tester, find.text('Alacaklarım'));
+    expect(find.text('Tahsilat ekle'), findsOneWidget);
+    await tap(tester, find.text('Ekle'));
+    expect(find.text('Yeni alacak'), findsOneWidget);
+  });
+  testWidgets(
+    'Category comparison uses inline details, per-category bars and filters',
+    (tester) async {
+      await pump(tester, const StatisticsScreen(), lang: 'tr', demo: true);
+      final card = find.byType(CategoryComparisonCard);
+      Finder inCard(Finder matching) =>
+          find.descendant(of: card, matching: matching);
+      final bars = inCard(find.byType(LinearProgressIndicator));
+      final market = inCard(find.text('Market'));
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      expect(bars, findsNothing);
+      expect(
+        inCard(find.text('Ekim 2026 6.830 ₺ → Kasım 2026 6.420 ₺')),
+        findsOneWidget,
+      );
+      await tap(tester, market);
+      expect(inCard(find.text('Tavan · 7.500 ₺')), findsOneWidget);
+      expect(inCard(find.text('-410 ₺')), findsOneWidget);
+      expect(tester.widget<LinearProgressIndicator>(bars.first).value, 1);
+      expect(
+        tester.widget<LinearProgressIndicator>(bars.last).value,
+        closeTo(6420 / 6830, .0001),
+      );
+      await tap(tester, inCard(find.text('Artanlar')));
+      expect(market, findsNothing);
+      expect(bars, findsNothing);
+      await tap(tester, inCard(find.text('Azalanlar')));
+      expect(market, findsOneWidget);
+      await tap(tester, inCard(find.text('Tümü')));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      expect(position.extentAfter, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('First spend in a category has no invented percentage or cap', (
+    tester,
+  ) async {
+    controller().addTransaction(
+      amount: 12.34,
+      category: TransactionCategory.market,
+      kind: TransactionKind.expense,
+      date: home().referenceDate,
+      time: '08:30',
+    );
+    await pump(tester, const StatisticsScreen());
+    final card = find.byType(CategoryComparisonCard);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tap(tester, find.descendant(of: card, matching: find.text('New')));
+    expect(find.text('+12.34 ₺'), findsOneWidget);
+    expect(find.textContaining('Cap ·'), findsNothing);
+    await tap(tester, find.text('Decreased'));
+    expect(find.text('No results for this filter.'), findsOneWidget);
+  });
+  for (final lang in ['tr', 'en']) {
+    testWidgets('New onboarding slides and setup fit phone width ($lang)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        OnboardingScreen(onSignUp: () {}, onSignIn: () {}, onDemo: () {}),
+        lang: lang,
+      );
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      await pump(
+        tester,
+        EntrySalaryScreen(onBack: () {}, onContinue: (_, _, _) {}),
+        lang: lang,
+      );
+      expect(find.byType(PaydayPreview), findsOneWidget);
+    });
+    testWidgets('Overview displays all three money flow cards ($lang)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const StatisticsScreen(),
+        lang: lang,
+        demo: lang == 'tr',
+      );
+      final l = AppLocalizations.of(
+        tester.element(find.byType(StatisticsScreen)),
+      );
+      await tap(tester, find.text(l.statsViewDetails));
+      await tester.scrollUntilVisible(
+        find.text(l.statsCreditMonth),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l.goalActivity), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

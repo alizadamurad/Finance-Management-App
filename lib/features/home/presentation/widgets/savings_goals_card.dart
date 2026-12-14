@@ -30,7 +30,7 @@ class SavingsGoalsCard extends StatelessWidget {
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
     final currencySymbol = CurrencySymbolScope.of(context);
-    final goals = data.savingsGoals.take(2).toList(growable: false);
+    final goals = data.activeGoals.take(2).toList(growable: false);
 
     return HomeCard(
       child: Column(

@@ -114,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(FinmanageShell), findsNothing);
 
-      final field = find.byType(TextFormField);
+      final field = find.byKey(const ValueKey('salaryAmount'));
       expect(field, findsOneWidget);
       await tester.enterText(field, '0');
       final continueButton = find.widgetWithText(

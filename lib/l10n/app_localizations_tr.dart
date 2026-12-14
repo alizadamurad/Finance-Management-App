@@ -122,9 +122,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeExpense => 'Gider';
 
   @override
-  String get homeRemainingBudget => 'Kalan Bütçe';
-
-  @override
   String get homeSavingsGoals => 'Birikim Hedeflerim';
 
   @override
@@ -216,9 +213,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsBudgetExceeded => 'Bütçe Aşımı';
 
   @override
-  String get statsRemainingThreeDays => 'Kalan 3 günlük';
-
-  @override
   String get statsPerDaySuffix => '/gün';
 
   @override
@@ -258,10 +252,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statsCurrentExpenses => 'Mevcut Harcamalar';
-
-  @override
-  String get statsUpcomingFixedBills =>
-      'Yaklaşan abonelikler ve sabit faturalar';
 
   @override
   String get statsPlannedSavings => 'Planlı birikim hedef payı';
@@ -342,7 +332,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String statsCompareMonths(String current, String previous) {
-    return '$current vs $previous · Tavan için satıra dokun';
+    return '$current / $previous · Detay için dokun';
   }
 
   @override
@@ -355,8 +345,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsFilterDecreasing => 'Azalanlar';
 
   @override
+  String get statsCategoryNew => 'Yeni';
+
+  @override
+  String get statsCategoryEmpty => 'Bu filtreye uygun işlem yok.';
+
+  @override
   String statsCapLabel(String amount) {
-    return 'Tavan: $amount';
+    return 'Tavan · $amount';
   }
 
   @override
@@ -456,11 +452,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get savingsTransfer => 'Birikime Aktar';
 
   @override
-  String savingsCurrentBalance(String current, String target) {
-    return 'Mevcut: $current / $target';
-  }
-
-  @override
   String get savingsPresetHome => 'Ev';
 
   @override
@@ -483,9 +474,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String savingsBudgetAdded(String name, String amount) {
     return '$amount, $name hedefine eklendi';
   }
-
-  @override
-  String get savingsTransferNote => 'Birikim hesabına aktarım';
 
   @override
   String get homeNew => '+ Yeni';
@@ -732,7 +720,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get entryWelcomeIntro =>
-      'Günlük bütçeni, birikim hedeflerini ve yaklaşan ödemelerini tek yerde takip et.';
+      'Bütçeni planla, borçlarını takip et ve AI ile harcama alışkanlıklarını keşfet.';
 
   @override
   String get entrySamplePreview => 'Örnek görünüm';
@@ -1002,46 +990,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entryBudgetSetup => 'Bütçe kurulumu';
 
   @override
-  String get entrySalaryRequired => 'Zorunlu adım';
-
-  @override
-  String get entrySalaryTitle => 'Aylık maaşın ne kadar?';
+  String get entrySalaryTitle => 'Bütçeni oluşturalım.';
 
   @override
   String get entrySalaryIntro =>
-      'Eline geçen net aylık maaşı gir. Fino bu tutarı kalan bütçeni hesaplamak için kullanır.';
-
-  @override
-  String get entrySalaryHow => 'Bütçe nasıl hesaplanır?';
-
-  @override
-  String get entrySalaryIncome => 'Maaş + ek gelir';
-
-  @override
-  String get entrySalaryCosts => 'Harcamalar';
-
-  @override
-  String get entrySalaryBalance => 'Gelir − gider';
+      'Maaşını bir kez gir. Her ay seçtiğin gün mevcut bakiyene eklensin.';
 
   @override
   String get entrySalaryNet => 'Net aylık maaş';
 
   @override
-  String get entrySalaryHint => 'Örn. 35000,50';
-
-  @override
-  String get entrySalaryHelp =>
-      'Daha sonra Profil’de Maaş ve Düzenli Gelirler bölümünden değiştirebilirsin.';
+  String get entrySalaryHelp => 'Maaş tekrarını Profil’den kapatabilirsin.';
 
   @override
   String get entrySalaryInvalid => 'Sıfırdan büyük, geçerli bir tutar gir.';
 
   @override
-  String get entrySalaryContinue => 'Maaşı kaydet ve devam et';
-
-  @override
-  String get entrySalaryAccount =>
-      'Maaş tutarın sonraki girişlerin için hesabına kaydedilir.';
+  String get entrySalaryContinue => 'Kaydet ve devam et';
 
   @override
   String get entryProfileRetry => 'Tekrar dene';
@@ -1698,4 +1663,352 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get statsAiDataNote =>
       'Karşılaştırma değerleri örnektir. Öneriler rapordaki kayıtlara göre değişir.';
+
+  @override
+  String get entryDebtTitle => 'Borcunun ne kadarı kaldı?';
+
+  @override
+  String get entryDebtDetail =>
+      'Her ödemeyle kalan tutarı ve sıradaki vadeyi gör.';
+
+  @override
+  String get entryStatsTitle => 'En çok hangi gün harcadın?';
+
+  @override
+  String get entryStatsDetail =>
+      'Haftalık zirveni bul, kategorileri geçen ayla karşılaştır.';
+
+  @override
+  String get entryWeek => 'Haftalık harcama';
+
+  @override
+  String get entryAiTitle => 'Harcamalarının ardını gör.';
+
+  @override
+  String get entryAiDetail =>
+      'Benzer bütçelerle kıyasla ve küçük değişikliklerin etkisini keşfet.';
+
+  @override
+  String get entryAiSample => 'AI Analiz · Premium';
+
+  @override
+  String get entryDining => 'Restoran harcamaları';
+
+  @override
+  String get entryCompare => 'Benzer bütçelerle kıyaslama';
+
+  @override
+  String get entryDiningSample =>
+      'Gelirinin %8’i restoranlara gidiyor. Örnek grupta bu oran %5.';
+
+  @override
+  String get entryMeal => 'Haftada bir öğünü evde dene.';
+
+  @override
+  String get firstPay => 'İlk otomatik maaş';
+
+  @override
+  String get nextPay => 'Sıradaki maaş';
+
+  @override
+  String get payDay => 'Maaş günü';
+
+  @override
+  String payDayNumber(int day) {
+    return 'Ayın $day. günü';
+  }
+
+  @override
+  String get payRepeat => 'Her ay tekrarlanır';
+
+  @override
+  String get payPaused => 'Otomatik maaş kapalı';
+
+  @override
+  String get openingAmount => 'Mevcut bakiyen';
+
+  @override
+  String get openingOptional => 'İsteğe bağlı';
+
+  @override
+  String get openingHint =>
+      'Bugün kullanabildiğin tutarı yaz. Bu bakiye aylık gelirine dahil edilmez.';
+
+  @override
+  String get openingTitle => 'Başlangıç bakiyesi';
+
+  @override
+  String get openingInvalid => 'Geçerli bir bakiye gir.';
+
+  @override
+  String get balanceTitle => 'Bakiye';
+
+  @override
+  String get availableBalance => 'Kullanılabilir bakiye';
+
+  @override
+  String get extraIncome => 'Ek gelir';
+
+  @override
+  String get incomeName => 'Gelir adı';
+
+  @override
+  String get goalsActive => 'Aktif';
+
+  @override
+  String get goalsDone => 'Tamamlananlar';
+
+  @override
+  String get goalDone => 'Tamamlandı';
+
+  @override
+  String get goalMark => 'Tamamlandı olarak işaretle';
+
+  @override
+  String get goalConfirm =>
+      'Hedefin tamamlananlara taşınacak. Birikimin ve bakiyen değişmeyecek.';
+
+  @override
+  String get goalComplete => 'Hedefi tamamla';
+
+  @override
+  String get goalsDoneEmpty => 'Henüz tamamlanan hedef yok';
+
+  @override
+  String get goalStartingHint =>
+      'Başlangıç bakiyesi daha önce biriktirdiğin paradır. Ana bakiyenden düşülmez.';
+
+  @override
+  String get goalHistory => 'Hareketler';
+
+  @override
+  String get goalWithdraw => 'Para çek';
+
+  @override
+  String get goalAll => 'Tamamını çek';
+
+  @override
+  String get goalAfter => 'Yeni birikim';
+
+  @override
+  String get goalMoveHint => 'Bakiyenden düşer. Günlük limitini etkilemez.';
+
+  @override
+  String get goalOutHint => 'Ana bakiyene döner. Gelir sayılmaz.';
+
+  @override
+  String get goalError => 'Kullanılabilir tutar içinde bir miktar gir.';
+
+  @override
+  String get goalAdded => 'Eklendi';
+
+  @override
+  String get goalTaken => 'Çekildi';
+
+  @override
+  String get goalActivity => 'Birikim hareketleri';
+
+  @override
+  String get goalTotal => 'Toplam birikim';
+
+  @override
+  String get goalLink => 'Hedefler';
+
+  @override
+  String get debtTitle => 'Borçlar';
+
+  @override
+  String get debtHeader => 'Borç ve alacaklar';
+
+  @override
+  String get debtTab => 'Borçlarım';
+
+  @override
+  String get creditTab => 'Alacaklarım';
+
+  @override
+  String get debtOutstanding => 'Kalan borç';
+
+  @override
+  String get creditOutstanding => 'Kalan alacak';
+
+  @override
+  String debtOpen(int count) {
+    return '$count açık kayıt';
+  }
+
+  @override
+  String get debtPaid => 'Ödendi';
+
+  @override
+  String get creditPaid => 'Alındı';
+
+  @override
+  String get debtTotal => 'Toplam';
+
+  @override
+  String get debtRepaid => 'Ödenen';
+
+  @override
+  String get creditRepaid => 'Tahsil edilen';
+
+  @override
+  String get debtNext => 'Sıradaki vade';
+
+  @override
+  String get debtTrack => 'Borç ve alacaklarını takip et';
+
+  @override
+  String get debtLate => 'Geciken ödeme';
+
+  @override
+  String get debtClosed => 'Kapandı';
+
+  @override
+  String get debtOverdue => 'Gecikti';
+
+  @override
+  String get debtRemaining => 'Kalan';
+
+  @override
+  String get debtProgress => 'Ödenen / Toplam';
+
+  @override
+  String get creditProgress => 'Alınan / Toplam';
+
+  @override
+  String get debtPay => 'Ödeme ekle';
+
+  @override
+  String get creditPay => 'Tahsilat ekle';
+
+  @override
+  String get debtEmpty => 'Henüz kayıt yok';
+
+  @override
+  String get debtEmptyHint => 'Tutarı ve vade tarihini ekleyerek başla.';
+
+  @override
+  String get debtFirst => 'İlk kaydı oluştur';
+
+  @override
+  String get debtEdit => 'Kaydı düzenle';
+
+  @override
+  String get newCredit => 'Yeni alacak';
+
+  @override
+  String get newDebt => 'Yeni borç';
+
+  @override
+  String get debtName => 'Kişi veya kurum';
+
+  @override
+  String get debtNameHint => 'Örn. Eğitim kredisi';
+
+  @override
+  String get debtAmount => 'Toplam tutar';
+
+  @override
+  String get moneyAmount => 'Tutar';
+
+  @override
+  String get debtReceived => 'Alınan';
+
+  @override
+  String get debtDue => 'Vade tarihi';
+
+  @override
+  String get debtHint =>
+      'Bu kayıt bakiyeni değiştirmez. Sadece eklediğin yeni ödemeler bakiyeye yansır.';
+
+  @override
+  String get debtSave => 'Kaydet';
+
+  @override
+  String get debtRemove => 'Kaydı sil';
+
+  @override
+  String get debtInvalid =>
+      'Adı, tutarları ve vadeyi kontrol et. Ödenen tutar toplamı aşamaz.';
+
+  @override
+  String get debtDelete => 'Bu kaydı silmek istiyor musun?';
+
+  @override
+  String get debtKeep => 'Önceki ödemeler ve bakiye korunur.';
+
+  @override
+  String get debtHistory => 'Ödeme geçmişi';
+
+  @override
+  String get debtBefore => 'Başlangıçta ödenen';
+
+  @override
+  String get debtNoPayment => 'Henüz ödeme yok';
+
+  @override
+  String get debtAll => 'Kalanın tamamı';
+
+  @override
+  String get creditHint => 'Tahsilat bakiyene eklenir.';
+
+  @override
+  String get debtPayHint => 'Ödeme bakiyenden düşer.';
+
+  @override
+  String get debtPayInvalid => 'Tarihi ve kalan tutarı kontrol et.';
+
+  @override
+  String debtNegative(String amount) {
+    return 'Bakiyen $amount olacak. Onaylamak için tekrar kaydet.';
+  }
+
+  @override
+  String get statsCarry => 'Başlangıç ve devreden bakiye';
+
+  @override
+  String get statsPayments => 'Borç ödemeleri';
+
+  @override
+  String get statsCollected => 'Tahsilatlar';
+
+  @override
+  String get statsIncomeMix => 'Gelir dağılımı';
+
+  @override
+  String get statsOpeningHint => 'Başlangıç bakiyen aylık gelire dahil değil.';
+
+  @override
+  String get statsDeposits => 'Bu ay eklenen';
+
+  @override
+  String get statsWithdrawals => 'Bu ay çekilen';
+
+  @override
+  String get statsDebtShare => 'Ödenen pay';
+
+  @override
+  String get statsDebtMonth => 'Bu ay ödenen';
+
+  @override
+  String get statsCreditMonth => 'Bu ay tahsil edilen';
+
+  @override
+  String get statsIncomeDebt => 'Borç ödemelerinin aylık gelirindeki payı';
+
+  @override
+  String statsDays(int days) {
+    return 'Kalan $days gün';
+  }
+
+  @override
+  String get statsOverspent =>
+      'Giderler geliri aştı. Paylar toplam gider üzerinden hesaplandı.';
+
+  @override
+  String get statsSampleTitle => 'Aylık Wrapped · Örnek';
+
+  @override
+  String get statsSampleBody => 'Örnek harcama hikayesini keşfet';
 }

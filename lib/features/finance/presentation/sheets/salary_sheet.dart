@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/presentation/payday_preview.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
@@ -211,11 +212,15 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
                       keyboardType: TextInputType.number,
                       inputFormatter: FilteringTextInputFormatter.digitsOnly,
                       enabled: !_isSaving,
-                      onChanged: _clearValidationError,
+                      onChanged: () => setState(() => _validationError = null),
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              if (int.tryParse(_dayController.text) case final int day
+                  when day >= 1 && day <= 31)
+                PaydayPreview(day: day, enabled: _repeatsMonthly),
               if (_validationError != null) ...[
                 const SizedBox(height: 6),
                 Text(

@@ -1,3 +1,5 @@
+import 'widgets/finance_statistics.dart';
+
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
@@ -33,7 +35,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   bool _history = false;
   DateTime? _archiveMonth;
   final _scrollController = ScrollController();
-  final _categoryKey = GlobalKey();
 
   @override
   void dispose() {
@@ -75,7 +76,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final home = ref.watch(homePreviewProvider);
-    final preview = StatisticsPreviewData.prototype;
+    final preview = StatisticsPreviewData(home);
     final currencySymbol = CurrencySymbolScope.of(context);
     final locale = Localizations.localeOf(context);
     final premium = ref.watch(statisticsPremiumDemoProvider);
@@ -207,7 +208,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    const StatisticsWrappedBanner(),
+                    StatisticsWrappedBanner(sample: !home.isDemo),
                     const SizedBox(height: 12),
                     SafeToSpendCard(
                       home: home,
@@ -237,8 +238,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           setState(() => _selectedDay = index),
                     ),
                     const SizedBox(height: 12),
+                    FinanceStatistics(home: home, symbol: currencySymbol),
+                    const SizedBox(height: 12),
                     CategoryComparisonCard(
-                      key: _categoryKey,
                       preview: preview,
                       currencySymbol: currencySymbol,
                       currentMonth: monthLabel,
@@ -247,15 +249,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       onFilterChanged: (filter) {
                         setState(() => _categoryFilter = filter);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          final cardContext = _categoryKey.currentContext;
-                          if (cardContext != null) {
-                            Scrollable.ensureVisible(
-                              cardContext,
-                              duration: const Duration(milliseconds: 260),
-                              curve: Curves.easeOutCubic,
-                              alignment: 1,
-                            );
-                          }
+                          if (!mounted || !_scrollController.hasClients) return;
+                          _scrollController.animateTo(
+                            _scrollController.position.maxScrollExtent,
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                          );
                         });
                       },
                     ),
@@ -421,15 +420,20 @@ class _TabButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ],
-              Text(
-                title,
-                style: context.finoText.labelMedium?.copyWith(
-                  color: selected && ai
-                      ? Colors.white
-                      : selected
-                      ? colors.textPrimary
-                      : colors.textSecondary,
-                  fontWeight: FontWeight.w800,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    title,
+                    style: context.finoText.labelMedium?.copyWith(
+                      color: selected && ai
+                          ? Colors.white
+                          : selected
+                          ? colors.textPrimary
+                          : colors.textSecondary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
               ),
               if (locked) ...[

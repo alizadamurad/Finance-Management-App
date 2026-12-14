@@ -1,5 +1,6 @@
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
@@ -9,10 +10,11 @@ import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum StatisticsCategoryFilter { all, increasing, decreasing }
+part 'category_comparison_card.dart';
 
 class StatisticsWrappedBanner extends StatelessWidget {
-  const StatisticsWrappedBanner({super.key});
+  const StatisticsWrappedBanner({super.key, this.sample = false});
+  final bool sample;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -39,7 +41,7 @@ class StatisticsWrappedBanner extends StatelessWidget {
                     borderRadius: FinoRadius.all(FinoRadius.pill),
                   ),
                   child: Text(
-                    l10n.statsWrappedLabel,
+                    sample ? l10n.statsSampleTitle : l10n.statsWrappedLabel,
                     style: context.finoText.labelSmall?.copyWith(
                       color: const Color(0xFFE0E7FF),
                       fontSize: 10,
@@ -49,7 +51,7 @@ class StatisticsWrappedBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.statsWrappedHeadline,
+                  sample ? l10n.statsSampleBody : l10n.statsWrappedHeadline,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.finoText.bodyMedium?.copyWith(
@@ -103,21 +105,12 @@ class SafeToSpendCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final income = home.monthlyIncome;
-    final expenses = preview.categories.fold<double>(
-      0,
-      (total, category) => total + category.currentAmount,
-    );
+    final expenses = home.monthlyExpenses;
     final upcoming = home.monthlySubscriptions;
-    final safeToSpend =
-        income -
-        expenses -
-        upcoming -
-        preview.fixedBills -
-        preview.plannedSavings;
-    final spentPercent = (expenses / preview.monthlyBudget * 100).round().clamp(
-      0,
-      100,
-    );
+    final safeToSpend = home.monthlyBalance - preview.plannedSavings;
+    final spentPercent = preview.monthlyBudget <= 0
+        ? 0
+        : (home.monthlyExpenseTotal / preview.monthlyBudget * 100).round();
     final healthyPace = preview.calendarElapsedPercent >= spentPercent;
     final paceDelta = (preview.calendarElapsedPercent - spentPercent).abs();
     final locale = Localizations.localeOf(context);
@@ -179,14 +172,14 @@ class SafeToSpendCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          l10n.statsRemainingThreeDays,
+                          l10n.statsDays(preview.remainingDays),
                           style: context.finoText.labelSmall?.copyWith(
                             fontSize: 10,
                             color: colors.textSecondary,
                           ),
                         ),
                         Text(
-                          '${money((safeToSpend / 3).clamp(0, double.infinity))}${l10n.statsPerDaySuffix}',
+                          '${money((safeToSpend / (preview.remainingDays == 0 ? 1 : preview.remainingDays)).clamp(0, double.infinity))}${l10n.statsPerDaySuffix}',
                           style: context.finoText.labelMedium?.copyWith(
                             color: colors.safe,
                             fontWeight: FontWeight.w800,
@@ -215,14 +208,19 @@ class SafeToSpendCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          _StatusBadge(
-                            label: healthyPace
-                                ? l10n.statsControlledPace(paceDelta)
-                                : l10n.statsFastPace(paceDelta),
-                            color: healthyPace ? colors.safe : colors.danger,
-                            background: healthyPace
-                                ? colors.safeBg
-                                : colors.dangerBg,
+                          Flexible(
+                            flex: 2,
+                            child: _StatusBadge(
+                              label: preview.monthlyBudget <= 0
+                                  ? "—"
+                                  : healthyPace
+                                  ? l10n.statsControlledPace(paceDelta)
+                                  : l10n.statsFastPace(paceDelta),
+                              color: healthyPace ? colors.safe : colors.danger,
+                              background: healthyPace
+                                  ? colors.safeBg
+                                  : colors.dangerBg,
+                            ),
                           ),
                         ],
                       ),
@@ -296,12 +294,28 @@ class SafeToSpendCard extends StatelessWidget {
                           color: colors.safe,
                         ),
                         _BreakdownLine(
+                          label: l10n.statsCarry,
+                          amount: money(home.carryover),
+                        ),
+                        _BreakdownLine(
                           label: l10n.statsCurrentExpenses,
                           amount: '−${money(expenses)}',
                         ),
                         _BreakdownLine(
-                          label: l10n.statsUpcomingFixedBills,
-                          amount: '−${money(upcoming + preview.fixedBills)}',
+                          label: l10n.transactionsSubscriptions,
+                          amount: '−${money(upcoming)}',
+                        ),
+                        _BreakdownLine(
+                          label: l10n.goalActivity,
+                          amount: money(home.withdrawn - home.deposited),
+                        ),
+                        _BreakdownLine(
+                          label: l10n.statsPayments,
+                          amount: '−${money(home.repayments)}',
+                        ),
+                        _BreakdownLine(
+                          label: l10n.statsCollected,
+                          amount: money(home.collections),
                         ),
                         _BreakdownLine(
                           label: l10n.statsPlannedSavings,
@@ -429,11 +443,13 @@ class StreakOverviewCard extends StatelessWidget {
     final underLimit =
         home.dailyLimit > 0 && home.todaySpent <= home.dailyLimit;
     final streak = underLimit ? home.dailyStreakBeforeToday + 1 : 0;
-    final passed =
-        StatisticsPreviewData.prototype.passedDaysUnderLimit +
-        (underLimit ? 1 : 0);
-    final percent = (passed / StatisticsPreviewData.prototype.totalDays * 100)
-        .round();
+    final passed = home.dailyLimit <= 0
+        ? 0
+        : List.generate(
+            30,
+            (i) => home.referenceDate.subtract(Duration(days: i)),
+          ).where((date) => home.spendingOn(date) <= home.dailyLimit).length;
+    final percent = (passed / 30 * 100).round();
     final days = home.weeklySpending;
     return _StatisticsCard(
       child: Column(
@@ -451,7 +467,9 @@ class StreakOverviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      underLimit
+                      home.dailyLimit <= 0
+                          ? l10n.homeLimitNotSet
+                          : underLimit
                           ? l10n.statsDailyStreak(streak)
                           : l10n.statsStreakBroken,
                       style: context.finoText.titleSmall?.copyWith(
@@ -490,8 +508,13 @@ class StreakOverviewCard extends StatelessWidget {
               final future = amount == null;
               final noSpend = amount == 0;
               final withinLimit =
-                  amount != null && amount > 0 && amount <= home.dailyLimit;
-              final over = amount != null && amount > home.dailyLimit;
+                  amount != null &&
+                  amount > 0 &&
+                  (home.dailyLimit <= 0 || amount <= home.dailyLimit);
+              final over =
+                  amount != null &&
+                  home.dailyLimit > 0 &&
+                  amount > home.dailyLimit;
               final bg = noSpend
                   ? colors.aiBg
                   : withinLimit
@@ -605,11 +628,13 @@ class StreakOverviewCard extends StatelessWidget {
               borderRadius: FinoRadius.all(12),
             ),
             child: Text(
-              l10n.statsStreakCompliance(
-                passed,
-                _moneyCompact(home.dailyLimit, context),
-                percent,
-              ),
+              home.dailyLimit <= 0
+                  ? l10n.homeLimitNotSet
+                  : l10n.statsStreakCompliance(
+                      passed,
+                      _moneyCompact(home.dailyLimit, context),
+                      percent,
+                    ),
               style: context.finoText.labelSmall?.copyWith(
                 color: colors.textSecondary,
                 fontSize: 10.5,
@@ -638,22 +663,22 @@ class SavingsRateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final categories = preview.categories;
-    final variable = categories.fold<double>(
-      0,
-      (sum, item) => sum + item.currentAmount,
-    );
-    final fixed = home.monthlySubscriptions + preview.fixedBills + 7603;
+    final variable = home.monthlyExpenses - preview.fixedBills;
+    final fixed =
+        home.monthlySubscriptions + preview.fixedBills + home.repayments;
     final saved = (home.monthlyIncome - fixed - variable)
         .clamp(0, double.infinity)
         .toDouble();
-    final income = home.monthlyIncome <= 0 ? 1 : home.monthlyIncome;
+    final base = fixed + variable + saved;
+    final income = base > 0 ? base : 1.0;
     final fixedPercent = (fixed / income * 100).round().clamp(0, 100);
     final variablePercent = (variable / income * 100).round().clamp(
       0,
       100 - fixedPercent,
     );
-    final savedPercent = (100 - fixedPercent - variablePercent).clamp(0, 100);
+    final savedPercent = base == 0
+        ? 0
+        : (100 - fixedPercent - variablePercent).clamp(0, 100);
     final locale = Localizations.localeOf(context);
     String money(double amount) => CurrencyFormatter.format(
       amount,
@@ -692,7 +717,9 @@ class SavingsRateCard extends StatelessWidget {
             ),
             const SizedBox(height: 7),
             Text(
-              l10n.statsAllocationHint,
+              fixed + variable > home.monthlyIncome
+                  ? l10n.statsOverspent
+                  : l10n.statsAllocationHint,
               style: context.finoText.labelSmall?.copyWith(
                 color: colors.textSecondary,
                 height: 1.3,
@@ -849,16 +876,18 @@ class WeeklyPeakCard extends StatelessWidget {
       (a, b) => a > b ? a : b,
     );
     final selected = spends[selectedDay] ?? 0;
-    const peakCategories = [
-      TransactionCategory.market,
-      TransactionCategory.other,
-      TransactionCategory.shopping,
-      TransactionCategory.dining,
-      TransactionCategory.dining,
-      TransactionCategory.dining,
-      TransactionCategory.other,
-    ];
-    const peakAmounts = [310.0, 0.0, 420.0, 340.0, 345.0, 860.0, 0.0];
+    final date = home.weekStartDate.add(Duration(days: selectedDay));
+    TransactionPreview? peak;
+    for (final t in home.transactions) {
+      if (t.isExpense &&
+          DateUtils.isSameDay(t.date, date) &&
+          t.amount > (peak?.amount ?? 0)) {
+        peak = t;
+      }
+    }
+    final detail = peak == null
+        ? (spends[selectedDay] == null ? l10n.statsWaiting : l10n.statsNoSpend)
+        : '${transactionCategoryLabel(l10n, peak.category)} (${CurrencyFormatter.format(peak.amount, locale: Localizations.localeOf(context), symbol: currencySymbol)})';
     final peakSpend = spends.whereType<double>().fold<double>(
       0,
       (a, b) => a > b ? a : b,
@@ -914,7 +943,7 @@ class WeeklyPeakCard extends StatelessWidget {
                     ? colors.danger
                     : amount == null
                     ? colors.cardBorder
-                    : amount > home.dailyLimit
+                    : home.dailyLimit > 0 && amount > home.dailyLimit
                     ? colors.danger
                     : colors.safe;
                 return Expanded(
@@ -928,7 +957,7 @@ class WeeklyPeakCard extends StatelessWidget {
                         children: [
                           SizedBox(
                             height: 22,
-                            child: amount != null && amount == maxSpend
+                            child: isPeak
                                 ? Center(
                                     child: _StatusBadge(
                                       label: l10n.statsPeak,
@@ -970,18 +999,21 @@ class WeeklyPeakCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 5),
-                          Text(
-                            isToday
-                                ? l10n.homeTodayShort
-                                : _weekdayLabel(l10n, index + 1),
-                            style: context.finoText.labelSmall?.copyWith(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              color: isToday
-                                  ? colors.safe
-                                  : isSelected
-                                  ? colors.textPrimary
-                                  : colors.textSecondary,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isToday
+                                  ? l10n.homeTodayShort
+                                  : _weekdayLabel(l10n, index + 1),
+                              style: context.finoText.labelSmall?.copyWith(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: isToday
+                                    ? colors.safe
+                                    : isSelected
+                                    ? colors.textPrimary
+                                    : colors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -1003,7 +1035,7 @@ class WeeklyPeakCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${_weekdayLabel(l10n, selectedDay + 1)} · ${transactionCategoryLabel(l10n, peakCategories[selectedDay])}${peakAmounts[selectedDay] == 0 ? '' : ' (${money(peakAmounts[selectedDay])})'}',
+                    '${_weekdayLabel(l10n, selectedDay + 1)} · $detail',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.finoText.labelSmall?.copyWith(
@@ -1017,7 +1049,7 @@ class WeeklyPeakCard extends StatelessWidget {
                   style: context.finoText.labelMedium?.copyWith(
                     color:
                         selected == peakSpend && peakSpend > 0 ||
-                            selected > home.dailyLimit
+                            home.dailyLimit > 0 && selected > home.dailyLimit
                         ? colors.danger
                         : colors.safe,
                     fontWeight: FontWeight.w800,
@@ -1031,328 +1063,6 @@ class WeeklyPeakCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class CategoryComparisonCard extends StatelessWidget {
-  const CategoryComparisonCard({
-    super.key,
-    required this.preview,
-    required this.currencySymbol,
-    required this.currentMonth,
-    required this.previousMonth,
-    required this.filter,
-    required this.onFilterChanged,
-  });
-  final StatisticsPreviewData preview;
-  final String currencySymbol;
-  final String currentMonth;
-  final String previousMonth;
-  final StatisticsCategoryFilter filter;
-  final ValueChanged<StatisticsCategoryFilter> onFilterChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.finoColors;
-    final categories = preview.categories.where((item) {
-      if (filter == StatisticsCategoryFilter.increasing) return item.change > 0;
-      if (filter == StatisticsCategoryFilter.decreasing) return item.change < 0;
-      return true;
-    }).toList();
-    final maxAmount = preview.categories.fold<double>(
-      0,
-      (max, item) => [
-        max,
-        item.currentAmount,
-        item.previousAmount,
-      ].reduce((a, b) => a > b ? a : b),
-    );
-    final locale = Localizations.localeOf(context);
-    String money(double amount) => CurrencyFormatter.format(
-      amount,
-      locale: locale,
-      symbol: currencySymbol,
-    );
-    final filters = <(StatisticsCategoryFilter, String)>[
-      (StatisticsCategoryFilter.all, l10n.statsFilterAll),
-      (StatisticsCategoryFilter.increasing, l10n.statsFilterIncreasing),
-      (StatisticsCategoryFilter.decreasing, l10n.statsFilterDecreasing),
-    ];
-    return _StatisticsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.statsCategoryChanges,
-            style: context.finoText.titleSmall?.copyWith(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.statsCompareMonths(currentMonth, previousMonth),
-            style: context.finoText.labelSmall?.copyWith(
-              fontSize: 10.5,
-              color: colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 9),
-          Wrap(
-            spacing: 6,
-            children: filters
-                .map(
-                  (item) => ChoiceChip(
-                    label: Text(item.$2),
-                    selected: filter == item.$1,
-                    onSelected: (_) => onFilterChanged(item.$1),
-                    visualDensity: VisualDensity.compact,
-                    checkmarkColor: colors.safe,
-                    labelStyle: context.finoText.labelSmall?.copyWith(
-                      fontSize: 10.5,
-                      color: filter == item.$1
-                          ? colors.safe
-                          : colors.textSecondary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    selectedColor: colors.safeBg,
-                    side: BorderSide(
-                      color: filter == item.$1
-                          ? colors.safe
-                          : colors.cardBorder,
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 8),
-          for (var index = 0; index < categories.length; index++) ...[
-            _CategoryComparisonRow(
-              item: categories[index],
-              maxAmount: maxAmount,
-              currentMonth: currentMonth,
-              previousMonth: previousMonth,
-              money: money,
-            ),
-            if (index != categories.length - 1) const SizedBox(height: 13),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryComparisonRow extends StatefulWidget {
-  const _CategoryComparisonRow({
-    required this.item,
-    required this.maxAmount,
-    required this.currentMonth,
-    required this.previousMonth,
-    required this.money,
-  });
-  final MonthlyCategoryPreview item;
-  final double maxAmount;
-  final String currentMonth;
-  final String previousMonth;
-  final String Function(double) money;
-
-  @override
-  State<_CategoryComparisonRow> createState() => _CategoryComparisonRowState();
-}
-
-class _CategoryComparisonRowState extends State<_CategoryComparisonRow> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.finoColors;
-    final item = widget.item;
-    final money = widget.money;
-    final currentMonth = widget.currentMonth;
-    final previousMonth = widget.previousMonth;
-    final maxAmount = widget.maxAmount;
-    final up = item.change > 0;
-    final categoryColor = _categoryColor(item.category);
-    return InkWell(
-      onTap: () => setState(() => _expanded = !_expanded),
-      borderRadius: FinoRadius.all(10),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: colors.subtleBg.withValues(alpha: 0.55),
-          borderRadius: FinoRadius.all(10),
-          border: Border.all(color: colors.cardBorder.withValues(alpha: 0.7)),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: categoryColor.withValues(alpha: 0.12),
-                    borderRadius: FinoRadius.all(10),
-                  ),
-                  child: Icon(
-                    item.category.icon,
-                    size: 14,
-                    color: categoryColor,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        transactionCategoryLabel(l10n, item.category),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.finoText.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        '$previousMonth: ${money(item.previousAmount)}  →  $currentMonth: ${money(item.currentAmount)}${item.limit == null ? '' : '  ·  ${l10n.statsCapLabel(money(item.limit!))}'}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.finoText.labelSmall?.copyWith(
-                          fontSize: 9.5,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                _StatusBadge(
-                  label:
-                      '${up ? '+' : ''}${item.changePercent.round()}% (${money(item.change)})',
-                  color: up ? colors.danger : colors.safe,
-                  background: up ? colors.dangerBg : colors.safeBg,
-                ),
-                const SizedBox(width: 5),
-                AnimatedRotation(
-                  turns: _expanded ? 0.25 : 0,
-                  duration: const Duration(milliseconds: 180),
-                  child: Icon(
-                    LucideIcons.chevronRight,
-                    size: 15,
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            _ComparisonBar(
-              value: item.currentAmount / maxAmount,
-              color: up ? colors.danger : colors.safe,
-              height: 5,
-            ),
-            const SizedBox(height: 3),
-            _ComparisonBar(
-              value: item.previousAmount / maxAmount,
-              color: colors.textSecondary.withValues(alpha: 0.45),
-              height: 3,
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOutCubic,
-              alignment: Alignment.topCenter,
-              child: _expanded
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 9),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _MonthAmount(
-                              label: previousMonth,
-                              amount: money(item.previousAmount),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _MonthAmount(
-                              label: currentMonth,
-                              amount: money(item.currentAmount),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MonthAmount extends StatelessWidget {
-  const _MonthAmount({required this.label, required this.amount});
-  final String label;
-  final String amount;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.finoColors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      decoration: BoxDecoration(
-        color: colors.subtleBg,
-        borderRadius: FinoRadius.all(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.finoText.labelSmall?.copyWith(
-              color: colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            amount,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.finoText.labelMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ComparisonBar extends StatelessWidget {
-  const _ComparisonBar({
-    required this.value,
-    required this.color,
-    required this.height,
-  });
-  final double value;
-  final Color color;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: FinoRadius.all(FinoRadius.pill),
-    child: SizedBox(
-      height: height,
-      child: LinearProgressIndicator(
-        value: value.clamp(0.04, 1),
-        backgroundColor: context.finoColors.subtleBg,
-        valueColor: AlwaysStoppedAnimation(color),
-      ),
-    ),
-  );
 }
 
 class _StatusBadge extends StatelessWidget {
@@ -1446,15 +1156,3 @@ String _moneyCompact(double amount, BuildContext context) =>
       locale: Localizations.localeOf(context),
       symbol: CurrencySymbolScope.of(context),
     );
-
-Color _categoryColor(TransactionCategory category) => switch (category) {
-  TransactionCategory.coffee => const Color(0xFF92400E),
-  TransactionCategory.market => const Color(0xFF059669),
-  TransactionCategory.dining => const Color(0xFFD97706),
-  TransactionCategory.transport => const Color(0xFF2563EB),
-  TransactionCategory.shopping => const Color(0xFFE11D48),
-  TransactionCategory.bills => const Color(0xFF7C3AED),
-  TransactionCategory.other => const Color(0xFF64748B),
-  TransactionCategory.salary => const Color(0xFF059669),
-  TransactionCategory.savings => const Color(0xFF6366F1),
-};

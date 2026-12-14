@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: finmanage-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: backend
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.x"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: AUTH_CALLBACK_ORIGIN
+        value: https://finmanageapp.netlify.app
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

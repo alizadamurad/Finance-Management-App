@@ -37,13 +37,21 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 
 Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
 
+### Render
+
+Render panelinde **New → Blueprint** üzerinden GitHub deposunu ve `main` dalını seç. Kök dizindeki `render.yaml` yalnızca `backend` klasörünü dağıtır. Node.js servisi harici paket kullanmadığı için derleme adımında doğrudan `npm test` çalışır.
+
+`SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerlerini Render'a gir. `PORT` değerini Render belirler. E-posta bağlantıları Netlify'da açılmaya devam eder. Dağıtım tamamlandığında servisin HTTPS adresinde `/health` isteğinin `200` döndürdüğünü doğrula.
+
+Ücretsiz servis uykuya geçebildiği için uygulama `*.onrender.com` isteklerinde 90 saniyeye kadar bekler.
+
 ### Kullanıcı profili ve maaş
 
 Supabase projesine `supabase/migrations` altındaki migrasyonları sırayla uygula. `GET /api/v1/me` kullanıcı oturumunu doğrular, adı ve e-posta adresini Supabase Auth’tan, kayıtlı maaşı `salaries` tablosundan okur. `PUT /api/v1/me/salary` tutarı en küçük para biriminde tam sayı olarak, para birimi kodu, maaş günü ve tekrar ayarıyla kaydeder. Her iki işlemde de maaş satırlarına erişim kullanıcının oturum belirteciyle sınırlandırılır.
 
 Flutter ana ekranı `/me` yanıtındaki maaş kaydına göre açar. Daha önce yalnızca cihazda kurulum tamamlandı işareti bulunan hesaplar, Supabase’de maaş kaydı oluşana kadar maaş ekranını görür.
 
-`PUT /api/v1/me/name`, görünen adı Supabase Auth’ta `user_metadata.display_name` olarak kaydeder. `/me` bu adı kullanır ve Flutter ana ekran ile profil ekranını aynı kullanıcı modeli üzerinden günceller.
+`PUT /api/v1/me/name`, kullanıcının seçtiği adı Supabase Auth’ta `user_metadata` içindeki `name`, `full_name` ve `display_name` alanlarına tek istekte kaydeder. Supabase paneli `name` alanına, `GET /api/v1/me` ise `display_name` alanına öncelik verir. Flutter ana ekran ve profil ekranı aynı kullanıcı modelini kullanır.
 
 ### Android ve iOS’ta Google girişi
 

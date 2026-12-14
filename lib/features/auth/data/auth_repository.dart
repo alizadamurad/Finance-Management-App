@@ -209,12 +209,16 @@ class AuthRepository {
       request.headers['Authorization'] = 'Bearer $accessToken';
     }
 
+    // A free Render service may need about a minute to wake up after inactivity.
+    final timeout = baseUrl.host.endsWith('.onrender.com')
+        ? const Duration(seconds: 90)
+        : const Duration(seconds: 12);
     final http.Response response;
     try {
       response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(const Duration(seconds: 12));
+          .timeout(timeout);
     } on TimeoutException {
       throw const AuthFailure('auth_unavailable');
     } on http.ClientException {

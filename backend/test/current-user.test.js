@@ -88,7 +88,8 @@ test('me rejects unauthenticated requests and invalid salary values', async (t) 
 });
 
 test('name edits preserve the spelling and update Auth metadata for the signed-in user only', async (t) => {
-  let metadata = { full_name: 'ilham əliyev-şirvanlı', locale: 'az-AZ' };
+  const originalName = 'ilham əliyev-şirvanlı';
+  let metadata = { name: originalName, full_name: originalName, locale: 'az-AZ' };
   const googleUser = { ...user, app_metadata: { provider: 'google' } };
   const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(options.headers.Authorization, 'Bearer signed-in');
@@ -96,7 +97,9 @@ test('name edits preserve the spelling and update Auth metadata for the signed-i
     assert.equal(url.pathname, '/auth/v1/user');
     if (options.method === 'PUT') {
       const body = JSON.parse(options.body);
-      assert.deepEqual(body, { data: { display_name: 'iLham Əliyev' } });
+      assert.deepEqual(body, {
+        data: { name: 'iLham Əliyev', full_name: 'iLham Əliyev', display_name: 'iLham Əliyev' },
+      });
       metadata = { ...metadata, ...body.data };
     }
     return Response.json({ ...googleUser, user_metadata: metadata });
@@ -119,4 +122,22 @@ test('name edits preserve the spelling and update Auth metadata for the signed-i
   const restored = await request(handler, 'GET', '/api/v1/me', { token });
   assert.equal(restored.body.name, 'iLham Əliyev');
   assert.equal(restored.body.email, user.email);
+
+  // A later Google sign-in can return the original provider name again.
+  metadata = { ...metadata, name: originalName, full_name: originalName };
+  const nextLogin = await request(handler, 'GET', '/api/v1/me', { token });
+  assert.equal(nextLogin.body.name, 'iLham Əliyev');
+});
+
+test('name edits require Auth to confirm all three name fields', async (t) => {
+  const handler = createHandler();
+  let metadata;
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ ...user, user_metadata: metadata }));
+  for (const key of ['name', 'full_name', 'display_name']) {
+    metadata = { name: 'Əli', full_name: 'Əli', display_name: 'Əli', [key]: 'Old name' };
+    const result = await request(handler, 'PUT', '/api/v1/me/name', {
+      token: 'signed-in', body: { name: 'Əli' },
+    });
+    assert.deepEqual(result, { status: 503, body: { error: 'auth_unavailable' } });
+  }
 });

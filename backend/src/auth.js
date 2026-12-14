@@ -195,10 +195,14 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
         throw new AuthError(400, 'invalid_request');
       }
 
+      // Supabase Studio prefers name, while Finmanage prefers display_name.
+      const data = { name, full_name: name, display_name: name };
       const user = await callAuth('user', {
-        method: 'PUT', accessToken, body: { data: { display_name: name } },
+        method: 'PUT', accessToken, body: { data },
       });
-      if (user.user_metadata?.display_name !== name) throw new AuthError(503, 'auth_unavailable');
+      if (Object.keys(data).some((key) => user.user_metadata?.[key] !== data[key])) {
+        throw new AuthError(503, 'auth_unavailable');
+      }
       sendJson(response, 200, { name });
     },
     '/api/v1/me/salary': async (request, response) => {

@@ -6,12 +6,14 @@ import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/core/theme/fino_theme_type.dart';
 import 'package:finmanage/core/theme/theme_provider.dart';
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_card.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
 import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
 import 'package:finmanage/features/profile/presentation/profile_preferences_sheet.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -60,17 +62,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final locale = Localizations.localeOf(context);
     final currency = ref.watch(finoCurrencyProvider);
     final symbol = CurrencySymbolScope.of(context);
-    final initials = _name
+    final signedIn = ref.watch(
+      authSessionProvider.select((session) => session.value != null),
+    );
+    final user = signedIn ? ref.watch(currentUserProvider).value : null;
+    final savedSalary = user?.salary;
+    final name = user?.name ?? _name;
+    final email = user?.email ?? _email;
+    final initials = name
         .trim()
         .split(RegExp(r'\s+'))
         .where((part) => part.isNotEmpty)
         .take(2)
-        .map((part) => part.substring(0, 1).toUpperCase())
+        .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
         .join();
     final salary = CurrencyFormatter.format(
-      data.monthlySalary,
+      savedSalary?.amount ?? data.monthlySalary,
       locale: locale,
-      symbol: symbol,
+      symbol: savedSalary?.currency.symbol ?? symbol,
     );
     final dailyLimit = CurrencyFormatter.format(
       data.dailyLimit,
@@ -116,10 +125,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(height: 14),
             _UserProfileCard(
-              name: _name,
-              email: _email,
+              name: name,
+              email: email,
               initials: initials,
-              onEdit: _editProfile,
+              onEdit: () => _editProfile(name, email, signedIn: signedIn),
             ),
             const SizedBox(height: 14),
             _PremiumBanner(onTap: () => _showPreviewMessage()),
@@ -150,8 +159,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: LucideIcons.wallet,
                   title: l10n.profileSalary,
-                  subtitle: l10n.profileSalaryValue(salary, data.salaryDay),
-                  onTap: () => showSalarySheet(context, ref),
+                  subtitle: l10n.profileSalaryValue(
+                    salary,
+                    savedSalary?.payday ?? data.salaryDay,
+                  ),
+                  onTap: () =>
+                      showSalarySheet(context, ref, savedSalary: savedSalary),
                 ),
                 _ProfileMenuItem(
                   icon: LucideIcons.slidersHorizontal,
@@ -257,20 +270,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Future<void> _editProfile() async {
+  Future<void> _editProfile(
+    String name,
+    String email, {
+    required bool signedIn,
+  }) async {
     final result = await showFinoBottomSheet<ProfileEditResult>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => ProfileEditSheet(name: _name, email: _email),
+      builder: (_) => ProfileEditSheet(
+        name: name,
+        email: email,
+        onSaveName: signedIn
+            ? ref.read(currentUserProvider.notifier).saveName
+            : null,
+      ),
     );
     if (!mounted || result == null) return;
 
-    setState(() {
-      _name = result.name;
-      _email = result.email;
-    });
+    if (!signedIn) {
+      setState(() {
+        _name = result.name;
+        _email = result.email;
+      });
+    }
     _showMessage(AppLocalizations.of(context).profileEditSaved);
   }
 
@@ -622,13 +647,15 @@ class _ProfileMenuItem extends StatelessWidget {
             ),
             if (subtitle != null) ...[
               const SizedBox(width: 6),
-              Text(
-                subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: context.finoText.labelSmall?.copyWith(
-                  color: colors.textSecondary,
+              Expanded(
+                child: Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: context.finoText.labelSmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ],

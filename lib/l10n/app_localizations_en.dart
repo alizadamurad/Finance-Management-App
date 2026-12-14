@@ -1009,7 +1009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entrySalaryIntro =>
-      'Enter a sample monthly take-home amount. Fino uses it to calculate what’s left in your budget.';
+      'Enter your monthly take-home pay. Fino uses it to calculate what’s left in your budget.';
 
   @override
   String get entrySalaryHow => 'How is my budget calculated?';
@@ -1040,11 +1040,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entrySalaryContinue => 'Save salary and continue';
 
   @override
-  String get entrySalaryLocal =>
-      'Your salary amount is used during this session.';
+  String get entrySalaryAccount =>
+      'Your salary is saved to your account for future sign-ins.';
+
+  @override
+  String get entryProfileRetry => 'Try again';
 
   @override
   String get profileNameHint => 'Enter your name';
+
+  @override
+  String get profileNameInvalid => 'Enter a name of up to 120 characters.';
 
   @override
   String get profileEmailHint => 'Enter your email';

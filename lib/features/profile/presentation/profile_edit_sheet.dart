@@ -1,5 +1,6 @@
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/auth/presentation/auth_failure_message.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -12,10 +13,16 @@ class ProfileEditResult {
 }
 
 class ProfileEditSheet extends StatefulWidget {
-  const ProfileEditSheet({super.key, required this.name, required this.email});
+  const ProfileEditSheet({
+    super.key,
+    required this.name,
+    required this.email,
+    this.onSaveName,
+  });
 
   final String name;
   final String email;
+  final Future<void> Function(String name)? onSaveName;
 
   @override
   State<ProfileEditSheet> createState() => _ProfileEditSheetState();
@@ -24,6 +31,8 @@ class ProfileEditSheet extends StatefulWidget {
 class _ProfileEditSheetState extends State<ProfileEditSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
+  bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -83,7 +92,9 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
                   IconButton(
                     tooltip: MaterialLocalizations.of(context)
                         .closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     icon: const Icon(LucideIcons.x, size: 18),
                   ),
                 ],
@@ -93,19 +104,33 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
               TextField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(hintText: l10n.profileNameHint),
+                enabled: !_saving,
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
+                decoration: InputDecoration(
+                  hintText: l10n.profileNameHint,
+                  errorText: _error,
+                ),
               ),
               const SizedBox(height: 12),
               _FieldLabel(label: l10n.profileEmail),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
+                readOnly: widget.onSaveName != null,
+                enabled: !_saving,
                 decoration: InputDecoration(hintText: l10n.profileEmailHint),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
-                onPressed: _save,
-                icon: const Icon(LucideIcons.check, size: 17),
+                onPressed: _saving ? null : _save,
+                icon: _saving
+                    ? const SizedBox.square(
+                        dimension: 17,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.check, size: 17),
                 label: Text(l10n.profileSave),
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.safe,
@@ -123,11 +148,35 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
+    final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
-    if (name.isEmpty || email.isEmpty) return;
+    if (name.isEmpty || name.runes.length > 120) {
+      setState(() => _error = l10n.profileNameInvalid);
+      return;
+    }
+    if (email.isEmpty) return;
 
+    final saveName = widget.onSaveName;
+    if (saveName != null && name != widget.name) {
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      try {
+        await saveName(name);
+      } on Exception catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _saving = false;
+          _error = authFailureMessage(l10n, error);
+        });
+        return;
+      }
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(ProfileEditResult(name: name, email: email));
   }
 }

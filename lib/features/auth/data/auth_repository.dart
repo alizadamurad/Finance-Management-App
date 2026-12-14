@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../profile/data/current_user.dart';
 import 'auth_session.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -133,15 +134,71 @@ class AuthRepository {
     await _post('logout', accessToken: accessToken);
   }
 
+  Future<CurrentUser> getCurrentUser(String accessToken) async {
+    final response = await _request(
+      'GET',
+      '/api/v1/me',
+      accessToken: accessToken,
+    );
+    try {
+      return CurrentUser.fromJson(_decode(response));
+    } on FormatException {
+      throw const AuthFailure('auth_unavailable');
+    }
+  }
+
+  Future<SalarySettings> saveSalary(
+    String accessToken,
+    SalarySettings salary,
+  ) async {
+    final response = await _request(
+      'PUT',
+      '/api/v1/me/salary',
+      accessToken: accessToken,
+      body: salary.toJson(),
+    );
+    try {
+      return SalarySettings.fromJson(_decode(response));
+    } on FormatException {
+      throw const AuthFailure('auth_unavailable');
+    }
+  }
+
+  Future<String> saveName(String accessToken, String name) async {
+    final response = await _request(
+      'PUT',
+      '/api/v1/me/name',
+      accessToken: accessToken,
+      body: {'name': name},
+    );
+    if (_decode(response) case {'name': final String saved}
+        when saved.isNotEmpty) {
+      return saved;
+    }
+    throw const AuthFailure('auth_unavailable');
+  }
+
   Future<http.Response> _post(
     String route, {
     Map<String, String>? body,
+    String? accessToken,
+  }) => _request(
+    'POST',
+    '/api/v1/auth/$route',
+    body: body,
+    accessToken: accessToken,
+  );
+
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, Object>? body,
     String? accessToken,
   }) async {
     final baseUrl = _apiUrl;
     if (baseUrl == null) throw const AuthFailure('api_not_configured');
 
-    final request = http.Request('POST', baseUrl.resolve('/api/v1/auth/$route'))
+    final request = http.Request(method, baseUrl.resolve(path))
       ..followRedirects = false
       ..headers['Accept'] = 'application/json';
     if (body != null) {

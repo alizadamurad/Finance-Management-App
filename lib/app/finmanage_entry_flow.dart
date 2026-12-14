@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:finmanage/core/settings/shared_preferences_provider.dart';
+import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/auth/data/auth_links.dart';
 import 'package:finmanage/features/auth/data/auth_repository.dart';
@@ -14,6 +14,8 @@ import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
 import 'package:finmanage/features/entry/presentation/widgets/demo_mode_banner.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/profile/data/current_user.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/features/statistics/providers/statistics_access_provider.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
@@ -167,10 +169,7 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
       }
     });
     if (auth.value case final session?) {
-      return _AuthenticatedEntry(
-        key: ValueKey(session.account.id),
-        account: session.account,
-      );
+      return _AuthenticatedEntry(key: ValueKey(session.account.id));
     }
     if (_handlingLink || (auth.isLoading && _page != _EntryPage.demo)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -216,9 +215,7 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
 }
 
 class _AuthenticatedEntry extends ConsumerStatefulWidget {
-  const _AuthenticatedEntry({super.key, required this.account});
-
-  final AuthAccount account;
+  const _AuthenticatedEntry({super.key});
 
   @override
   ConsumerState<_AuthenticatedEntry> createState() =>
@@ -227,29 +224,26 @@ class _AuthenticatedEntry extends ConsumerStatefulWidget {
 
 class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late final String _salarySetupKey = 'entry.salarySetup.${widget.account.id}';
-  late HomePreviewData? _home =
-      ref.read(sharedPreferencesProvider).getBool(_salarySetupKey) == true
-      ? _initialHome()
-      : null;
+  HomePreviewData? _home;
   bool _savingSetup = false;
   bool _signingOut = false;
 
-  HomePreviewData _initialHome({double salary = 0}) => HomePreviewData.empty(
-    firstName: widget.account.displayName.split(RegExp(r'\s+')).first,
-    monthlySalary: salary,
-  );
-
   Future<void> _finishSetup(double salary) async {
     if (_savingSetup || _signingOut) return;
-    _savingSetup = true;
+    setState(() => _savingSetup = true);
     try {
-      await ref.read(sharedPreferencesProvider).setBool(_salarySetupKey, true);
-      if (mounted) setState(() => _home = _initialHome(salary: salary));
+      await ref
+          .read(currentUserProvider.notifier)
+          .saveSalary(
+            SalarySettings(
+              amountMinor: (salary * 100).round(),
+              currency: ref.read(finoCurrencyProvider),
+            ),
+          );
     } on Exception catch (error) {
       _showFailure(error);
     } finally {
-      _savingSetup = false;
+      if (mounted) setState(() => _savingSetup = false);
     }
   }
 
@@ -274,21 +268,64 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
 
   @override
   Widget build(BuildContext context) {
-    final home = _home;
-    if (home == null) {
+    final currentUser = ref.watch(currentUserProvider);
+    final user = currentUser.value;
+    if (user == null) {
+      if (currentUser case AsyncError(:final error)) {
+        final l10n = AppLocalizations.of(context);
+        return Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    authFailureMessage(l10n, error),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => ref.invalidate(currentUserProvider),
+                    child: Text(l10n.entryProfileRetry),
+                  ),
+                  TextButton(
+                    onPressed: _signOut,
+                    child: Text(l10n.profileLogout),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final salary = user.salary;
+    if (salary == null) {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _signOut();
         },
-        child: EntrySalaryScreen(onBack: _signOut, onContinue: _finishSetup),
+        child: EntrySalaryScreen(
+          onBack: _signOut,
+          onContinue: _finishSetup,
+          isSaving: _savingSetup,
+        ),
       );
     }
+    final home = _home ??= HomePreviewData.empty(
+      firstName: user.firstName,
+      monthlySalary: salary.amount,
+      salaryDay: salary.payday,
+      salaryAutoRepeat: salary.repeatsMonthly,
+    );
     return NavigatorPopHandler<void>(
       onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
       child: _EntryWorkspace(
-        profileName: widget.account.displayName,
-        profileEmail: widget.account.email,
+        profileName: user.name,
+        profileEmail: user.email,
         home: home,
         navigatorKey: _navigatorKey,
         onExit: _signOut,

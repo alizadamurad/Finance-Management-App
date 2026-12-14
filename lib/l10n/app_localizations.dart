@@ -1901,7 +1901,7 @@ abstract class AppLocalizations {
   /// No description provided for @entrySalaryIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter a sample monthly take-home amount. Fino uses it to calculate what’s left in your budget.'**
+  /// **'Enter your monthly take-home pay. Fino uses it to calculate what’s left in your budget.'**
   String get entrySalaryIntro;
 
   /// No description provided for @entrySalaryHow.
@@ -1958,17 +1958,29 @@ abstract class AppLocalizations {
   /// **'Save salary and continue'**
   String get entrySalaryContinue;
 
-  /// No description provided for @entrySalaryLocal.
+  /// No description provided for @entrySalaryAccount.
   ///
   /// In en, this message translates to:
-  /// **'Your salary amount is used during this session.'**
-  String get entrySalaryLocal;
+  /// **'Your salary is saved to your account for future sign-ins.'**
+  String get entrySalaryAccount;
+
+  /// No description provided for @entryProfileRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get entryProfileRetry;
 
   /// No description provided for @profileNameHint.
   ///
   /// In en, this message translates to:
   /// **'Enter your name'**
   String get profileNameHint;
+
+  /// No description provided for @profileNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name of up to 120 characters.'**
+  String get profileNameInvalid;
 
   /// No description provided for @profileEmailHint.
   ///

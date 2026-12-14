@@ -1009,7 +1009,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get entrySalaryIntro =>
-      'Eline geçen aylık maaş için örnek bir tutar gir. Fino bu tutarı kalan bütçeni hesaplamak için kullanır.';
+      'Eline geçen net aylık maaşı gir. Fino bu tutarı kalan bütçeni hesaplamak için kullanır.';
 
   @override
   String get entrySalaryHow => 'Bütçe nasıl hesaplanır?';
@@ -1040,10 +1040,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get entrySalaryContinue => 'Maaşı kaydet ve devam et';
 
   @override
-  String get entrySalaryLocal => 'Maaş tutarın bu oturum boyunca kullanılır.';
+  String get entrySalaryAccount =>
+      'Maaş tutarın sonraki girişlerin için hesabına kaydedilir.';
+
+  @override
+  String get entryProfileRetry => 'Tekrar dene';
 
   @override
   String get profileNameHint => 'Adınızı girin';
+
+  @override
+  String get profileNameInvalid => 'En fazla 120 karakterlik bir ad girin.';
 
   @override
   String get profileEmailHint => 'E-posta adresinizi girin';

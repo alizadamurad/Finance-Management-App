@@ -70,6 +70,30 @@ class AuthSessionController extends AsyncNotifier<AuthSession?> {
     await _saveSession(session);
   }
 
+  Future<T> withAccessToken<T>(Future<T> Function(String) operation) async {
+    final session = state.value;
+    if (session == null) throw const AuthFailure('session_expired');
+    try {
+      return await operation(session.accessToken);
+    } on AuthFailure catch (error) {
+      if (error.statusCode != 401 || !ref.mounted) rethrow;
+      final current = state.value;
+      if (current == null || current.account.id != session.account.id) rethrow;
+      if (!identical(current, session)) return operation(current.accessToken);
+
+      final renewed = await ref
+          .read(authRepositoryProvider)
+          .refresh(session.refreshToken);
+      if (!ref.mounted ||
+          renewed.account.id != session.account.id ||
+          !identical(state.value, session)) {
+        rethrow;
+      }
+      await _saveSession(renewed);
+      return operation(renewed.accessToken);
+    }
+  }
+
   Future<void> signOut() async {
     final session = state.value;
     final repository = ref.read(authRepositoryProvider);

@@ -12,10 +12,12 @@ class EntrySalaryScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onBack,
     required this.onContinue,
+    this.isSaving = false,
   });
 
   final VoidCallback onBack;
   final ValueChanged<double> onContinue;
+  final bool isSaving;
 
   @override
   ConsumerState<EntrySalaryScreen> createState() => _EntrySalaryScreenState();
@@ -36,7 +38,7 @@ class _EntrySalaryScreenState extends ConsumerState<EntrySalaryScreen> {
       double.tryParse((value ?? '').trim().replaceAll(',', '.'));
 
   void _submit() {
-    if (_form.currentState?.validate() != true) return;
+    if (widget.isSaving || _form.currentState?.validate() != true) return;
     final salary = _parse(_salary.text);
     if (salary == null) return;
     FocusScope.of(context).unfocus();
@@ -193,13 +195,14 @@ class _EntrySalaryScreenState extends ConsumerState<EntrySalaryScreen> {
                       ),
                       EntryPrimaryButton(
                         label: l10n.entrySalaryContinue,
-                        onPressed: _submit,
+                        onPressed: widget.isSaving ? null : _submit,
+                        isLoading: widget.isSaving,
                       ),
                     ],
                   ),
                 ),
               ),
-              EntryNotice(message: l10n.entrySalaryLocal),
+              EntryNotice(message: l10n.entrySalaryAccount),
             ],
           ),
         ),

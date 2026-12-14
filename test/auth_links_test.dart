@@ -3,12 +3,15 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:finmanage/app/finmanage_app.dart';
+import 'package:finmanage/app/finmanage_shell.dart';
 import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/features/auth/data/auth_links.dart';
 import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/auth/data/google_authentication.dart';
 import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
+import 'package:finmanage/features/profile/presentation/profile_edit_sheet.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -41,6 +44,9 @@ void main() {
     tester,
   ) async {
     final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/me') {
+        return _profile('google-account', null);
+      }
       expect(request.url.path, '/api/v1/auth/google/sign-in');
       expect(jsonDecode(request.body), {
         'idToken': 'google-id-token',
@@ -68,6 +74,86 @@ void main() {
   });
 
   testWidgets(
+    'home opens after salary is saved and reloads it at next sign-in',
+    (tester) async {
+      Map<String, Object?>? savedSalary;
+      final pendingSave = Completer<void>();
+      final client = MockClient((request) async {
+        switch (request.url.path) {
+          case '/api/v1/auth/login':
+            return http.Response(
+              '{"user":{"id":"ada","name":"Ada","email":"ada@example.com"},'
+              '"accessToken":"access","refreshToken":"refresh"}',
+              200,
+            );
+          case '/api/v1/me':
+            expect(request.method, 'GET');
+            expect(request.headers['authorization'], 'Bearer access');
+            return _profile('ada', savedSalary);
+          case '/api/v1/me/salary':
+            expect(request.method, 'PUT');
+            expect(request.headers['authorization'], 'Bearer access');
+            final submitted = jsonDecode(request.body) as Map<String, Object?>;
+            expect(submitted['amountMinor'], 123456);
+            await pendingSave.future;
+            savedSalary = submitted;
+            return http.Response(jsonEncode(submitted), 200);
+          case '/api/v1/auth/logout':
+            return http.Response('', 204);
+          default:
+            fail('Unexpected API request: ${request.url.path}');
+        }
+      });
+      final (container, _) = await _openApp(
+        tester,
+        client,
+        existingPreferences: {'entry.salarySetup.ada': true},
+      );
+      final auth = container.read(authSessionProvider.notifier);
+      await auth.signIn(email: 'ada@example.com', password: 'test-password');
+      await tester.pumpAndSettle();
+      expect(find.byType(FinmanageShell), findsNothing);
+
+      final field = find.byType(TextFormField);
+      expect(field, findsOneWidget);
+      await tester.enterText(field, '0');
+      final continueButton = find.widgetWithText(
+        FilledButton,
+        _l10n.entrySalaryContinue,
+      );
+      await tester.ensureVisible(continueButton);
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.entrySalaryInvalid), findsOneWidget);
+      expect(savedSalary, isNull);
+
+      await tester.enterText(field, '1234,56');
+      await tester.ensureVisible(continueButton);
+      await tester.tap(continueButton);
+      await tester.pump();
+      expect(find.byType(FinmanageShell), findsNothing);
+      pendingSave.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(FinmanageShell), findsOneWidget);
+      expect(
+        container.read(currentUserProvider).value?.salary?.amountMinor,
+        123456,
+      );
+
+      await auth.signOut();
+      await tester.pumpAndSettle();
+      await auth.signIn(email: 'ada@example.com', password: 'test-password');
+      await tester.pumpAndSettle();
+      expect(find.byType(FinmanageShell), findsOneWidget);
+      expect(find.byType(EntrySalaryScreen), findsNothing);
+      expect(
+        container.read(currentUserProvider).value?.salary?.amountMinor,
+        123456,
+      );
+    },
+  );
+
+  testWidgets(
     'canceling Google account selection keeps the sign-in form open',
     (tester) async {
       final client = MockClient(
@@ -88,6 +174,97 @@ void main() {
         _l10n.entryGoogleSignIn,
       );
       expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+    },
+  );
+
+  testWidgets(
+    'saved profile name updates the profile and greeting after login',
+    (tester) async {
+      var name = 'Ada Example';
+      var writes = 0;
+      const jsonHeaders = {'content-type': 'application/json; charset=utf-8'};
+      final client = MockClient((request) async {
+        switch (request.url.path) {
+          case '/api/v1/auth/login':
+            return http.Response(
+              '{"user":{"id":"ada","name":"Ada Example","email":"ada@example.com"},'
+              '"accessToken":"access","refreshToken":"refresh"}',
+              200,
+            );
+          case '/api/v1/me':
+            return http.Response(
+              jsonEncode({
+                'id': 'ada',
+                'name': name,
+                'email': 'ada@example.com',
+                'salary': {
+                  'amountMinor': 123456,
+                  'currencyCode': 'AZN',
+                  'payday': 1,
+                  'repeatsMonthly': true,
+                },
+              }),
+              200,
+              headers: jsonHeaders,
+            );
+          case '/api/v1/me/name':
+            expect(request.method, 'PUT');
+            expect(request.headers['authorization'], 'Bearer access');
+            expect(jsonDecode(request.body), {'name': 'Əli Dadaşov'});
+            writes++;
+            if (writes == 1) {
+              return http.Response('{"error":"auth_unavailable"}', 503);
+            }
+            name = 'Əli Dadaşov';
+            return http.Response(
+              jsonEncode({'name': name}),
+              200,
+              headers: jsonHeaders,
+            );
+          case '/api/v1/auth/logout':
+            return http.Response('', 204);
+          default:
+            fail('Unexpected API request: ${request.url.path}');
+        }
+      });
+      final (container, _) = await _openApp(tester, client);
+      final auth = container.read(authSessionProvider.notifier);
+      await auth.signIn(email: 'ada@example.com', password: 'test-password');
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.homeGreeting('Ada')), findsOneWidget);
+      await tester.tap(find.text(_l10n.navProfile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.profileEdit));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: find.byType(ProfileEditSheet),
+        matching: find.byType(TextField),
+      );
+      expect(tester.widget<TextField>(fields.last).readOnly, isTrue);
+      await tester.enterText(fields.first, 'Əli Dadaşov');
+      final save = find.widgetWithText(FilledButton, _l10n.profileSave);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileEditSheet), findsOneWidget);
+      expect(find.text(_l10n.authUnavailable), findsOneWidget);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileEditSheet), findsNothing);
+      expect(find.text('Əli Dadaşov'), findsOneWidget);
+      expect(
+        container.read(currentUserProvider).value?.salary?.amountMinor,
+        123456,
+      );
+      await tester.tap(find.text(_l10n.navHome));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.homeGreeting('Əli')), findsOneWidget);
+
+      await auth.signOut();
+      await tester.pumpAndSettle();
+      await auth.signIn(email: 'ada@example.com', password: 'test-password');
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.homeGreeting('Əli')), findsOneWidget);
     },
   );
 
@@ -166,6 +343,8 @@ void main() {
       switch (route) {
         case 'request':
           return http.Response('', 204);
+        case 'me':
+          return _profile('ada', null);
         case 'login':
           return http.Response(
             '{"user":{"id":"ada","name":"Ada","email":"ada@example.com"},'
@@ -215,9 +394,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_l10n.authPasswordUpdated), findsOneWidget);
     expect(container.read(authSessionProvider).value, isNull);
-    expect(requests, ['request', 'login', 'exchange', 'complete', 'logout']);
+    expect(requests, [
+      'request',
+      'login',
+      'me',
+      'exchange',
+      'complete',
+      'logout',
+    ]);
   });
 }
+
+http.Response _profile(String id, Map<String, Object?>? salary) =>
+    http.Response(
+      jsonEncode({
+        'id': id,
+        'name': 'Ada',
+        'email': 'ada@example.com',
+        'salary': salary,
+      }),
+      200,
+    );
 
 String _challenge(String verifier) => base64Url
     .encode(sha256.convert(ascii.encode(verifier)).bytes)
@@ -237,9 +434,13 @@ Future<(ProviderContainer, StreamController<Uri>)> _openApp(
   WidgetTester tester,
   MockClient client, {
   Future<GoogleTokens?> Function()? authenticateGoogle,
+  Map<String, Object> existingPreferences = const {},
 }) async {
   FlutterSecureStorage.setMockInitialValues({});
-  SharedPreferences.setMockInitialValues({'finmanage_locale': 'en'});
+  SharedPreferences.setMockInitialValues({
+    'finmanage_locale': 'en',
+    ...existingPreferences,
+  });
   final preferences = await SharedPreferences.getInstance();
   final links = StreamController<Uri>.broadcast();
   final container = ProviderContainer(

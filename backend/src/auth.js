@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { authCodePattern } from '../auth-design/callback-link.js';
+import { createCurrentUserStore, displayName, isSalaryInput } from './current-user.js';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const maxRequestBytes = 16 * 1024;
@@ -123,9 +124,7 @@ function sessionFrom({ user, access_token: accessToken, refresh_token: refreshTo
     user: {
       id: user.id,
       email: user.email,
-      name: typeof user.user_metadata?.full_name === 'string'
-        ? user.user_metadata.full_name
-        : '',
+      name: displayName(user),
     },
     accessToken,
     refreshToken,
@@ -133,13 +132,14 @@ function sessionFrom({ user, access_token: accessToken, refresh_token: refreshTo
 }
 
 export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRedirects) {
-  async function callAuth(path, { body, accessToken, method = 'POST', timeout = 8000 } = {}) {
-    const response = await fetch(new URL('/auth/v1/' + path, projectUrl), {
+  async function callSupabase(path, { body, accessToken, method = 'POST', timeout = 8000, prefer } = {}) {
+    const response = await fetch(new URL(path, projectUrl), {
       method,
       headers: {
         apikey: publishableKey,
         ...(body && { 'Content-Type': 'application/json' }),
         ...(accessToken && { Authorization: 'Bearer ' + accessToken }),
+        ...(prefer && { Prefer: prefer }),
       },
       body: body && JSON.stringify(body),
       redirect: 'error',
@@ -148,11 +148,26 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
     if (response.status === 204) return;
     const data = await response.json().catch(() => null);
     if (!response.ok) {
+      if (response.status === 401 && accessToken) throw new AuthError(401, 'session_expired');
+      if (path.startsWith('/rest/v1/')) throw new AuthError(503, 'auth_unavailable');
       // Older Auth responses use a numeric code and a separate string error_code.
       throw publicAuthError(response.status, data?.error_code ?? data?.code);
     }
     if (!data) throw new AuthError(503, 'auth_unavailable');
     return data;
+  }
+
+  const callAuth = (path, options) => callSupabase('/auth/v1/' + path, options);
+  const currentUser = createCurrentUserStore((path, options) => callSupabase('/rest/v1/' + path, options));
+
+  async function readSessionUser(accessToken) {
+    const user = await callAuth('user', { accessToken, method: 'GET' });
+    if (typeof user?.id !== 'string' ||
+        !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(user.id) ||
+        typeof user.email !== 'string' || !user.email) {
+      throw new AuthError(401, 'session_expired');
+    }
+    return user;
   }
 
   async function exchangeCode(request) {
@@ -167,6 +182,32 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
   }
 
   const routes = {
+    '/api/v1/me': async (request, response) => {
+      const accessToken = readBearer(request);
+      const user = await readSessionUser(accessToken);
+      sendJson(response, 200, await currentUser.get(user, accessToken));
+    },
+    '/api/v1/me/name': async (request, response) => {
+      const accessToken = readBearer(request);
+      const body = await readBody(request);
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name || Array.from(name).length > 120 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) {
+        throw new AuthError(400, 'invalid_request');
+      }
+
+      const user = await callAuth('user', {
+        method: 'PUT', accessToken, body: { data: { display_name: name } },
+      });
+      if (user.user_metadata?.display_name !== name) throw new AuthError(503, 'auth_unavailable');
+      sendJson(response, 200, { name });
+    },
+    '/api/v1/me/salary': async (request, response) => {
+      const accessToken = readBearer(request);
+      const salary = await readBody(request);
+      if (!isSalaryInput(salary)) throw new AuthError(400, 'invalid_request');
+      const user = await readSessionUser(accessToken);
+      sendJson(response, 200, await currentUser.saveSalary(user, accessToken, salary));
+    },
     '/api/v1/auth/register': async (request, response) => {
       const body = await readBody(request);
       const credentials = readCredentials(body);
@@ -281,8 +322,9 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
       sendJson(response, 404, { error: 'not_found' });
       return;
     }
-    if (request.method !== 'POST') {
-      sendJson(response, 405, { error: 'method_not_allowed' }, { Allow: 'POST' });
+    const method = path === '/api/v1/me' ? 'GET' : path.startsWith('/api/v1/me/') ? 'PUT' : 'POST';
+    if (request.method !== method) {
+      sendJson(response, 405, { error: 'method_not_allowed' }, { Allow: method });
       return;
     }
     try {

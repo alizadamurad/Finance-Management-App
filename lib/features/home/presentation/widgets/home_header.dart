@@ -1,5 +1,8 @@
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -7,7 +10,7 @@ import '../../../../core/theme/fino_design_tokens.dart';
 import '../../../../core/theme/fino_theme.dart';
 import '../../data/home_preview_data.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends ConsumerWidget {
   const HomeHeader({
     super.key,
     required this.data,
@@ -22,12 +25,18 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback onNotificationsTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final textTheme = context.finoText;
     final localeName = Localizations.localeOf(context).toString();
     final date = DateFormat.yMMMMd(localeName).format(data.referenceDate);
+    final signedIn = ref.watch(
+      authSessionProvider.select((session) => session.value != null),
+    );
+    final firstName = signedIn
+        ? ref.watch(currentUserProvider.select((user) => user.value?.firstName))
+        : null;
 
     return SizedBox(
       height: 45,
@@ -47,7 +56,7 @@ class HomeHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.homeGreeting(data.firstName),
+                  l10n.homeGreeting(firstName ?? data.firstName),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(

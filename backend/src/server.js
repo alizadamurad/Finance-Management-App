@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { createAuthHandler } from './auth.js';
-import { createAuthCallbackHandler, emailRedirectsFor } from './auth-callbacks.js';
+import { emailRedirectsFor } from './auth-callbacks.js';
 
 const {
   HOST = '127.0.0.1',
@@ -37,12 +37,10 @@ function sendJson(response, status, body, headers = {}) {
 const handleAuth = createAuthHandler(
   projectUrl, publishableKey, sendJson, emailRedirectsFor(callbackOrigin),
 );
-const handleAuthCallback = await createAuthCallbackHandler();
 
 const server = createServer({ requestTimeout: 15_000 }, async (request, response) => {
   const path = request.url?.split('?')[0];
-  if (handleAuthCallback(request, response, path)) return;
-  if (path?.startsWith('/api/v1/auth/')) {
+  if (path === '/api/v1/me' || path?.startsWith('/api/v1/me/') || path?.startsWith('/api/v1/auth/')) {
     await handleAuth(request, response, path);
     return;
   }

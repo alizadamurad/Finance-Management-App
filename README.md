@@ -37,6 +37,14 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 
 Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
 
+### Kullanıcı profili ve maaş
+
+Supabase projesine `supabase/migrations` altındaki migrasyonları sırayla uygula. `GET /api/v1/me` kullanıcı oturumunu doğrular, adı ve e-posta adresini Supabase Auth’tan, kayıtlı maaşı `salaries` tablosundan okur. `PUT /api/v1/me/salary` tutarı en küçük para biriminde tam sayı olarak, para birimi kodu, maaş günü ve tekrar ayarıyla kaydeder. Her iki işlemde de maaş satırlarına erişim kullanıcının oturum belirteciyle sınırlandırılır.
+
+Flutter ana ekranı `/me` yanıtındaki maaş kaydına göre açar. Daha önce yalnızca cihazda kurulum tamamlandı işareti bulunan hesaplar, Supabase’de maaş kaydı oluşana kadar maaş ekranını görür.
+
+`PUT /api/v1/me/name`, görünen adı Supabase Auth’ta `user_metadata.display_name` olarak kaydeder. `/me` bu adı kullanır ve Flutter ana ekran ile profil ekranını aynı kullanıcı modeli üzerinden günceller.
+
 ### Android ve iOS’ta Google girişi
 
 Flutter, `google_sign_in` ile Google hesap seçicisini açar ve Google belirteçlerini `POST /api/v1/auth/google/sign-in` üzerinden Node.js API’ye gönderir. API bu belirteçleri Supabase oturumuyla değiştirir. Flutter oturumu e-posta girişindeki güvenli depoda saklar.
@@ -59,17 +67,8 @@ Proje kökünden `npm --prefix backend run auth:preview` komutunu çalıştır. 
 | Şifre sıfırlama | Finmanage şifreni sıfırla | [reset-password.html](backend/auth-design/emails/reset-password.html) | [reset-password.html](backend/auth-design/pages/reset-password.html) |
 
 1. Supabase **Authentication → Emails → Templates** bölümünde **Confirm sign up** ve **Reset password** için tablodaki konuyu ve HTML’yi kaydet. `{{ .ConfirmationURL }}` bağlantısını koru. Yeni Free projelerde markalı şablonlar için özel SMTP gerekir. [E-posta şablonları](https://supabase.com/docs/guides/auth/auth-email-templates) · [SMTP kuralı](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)
-2. Supabase **Authentication → URL Configuration → Redirect URLs** listesine Node.js sunucusunun tarayıcıdan erişilebilen adresiyle iki tam yönlendirme adresini ekle. USB ile bağlı Android için yerel değerler aşağıdadır. Yayında aynı yolları API’nin HTTPS adresiyle ekle. [Yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
 
-   ```text
-   http://localhost:3000/auth/email-confirmed
-   http://localhost:3000/auth/reset-password
-   ```
-
-3. `backend/.env` dosyasına `AUTH_CALLBACK_ORIGIN=http://localhost:3000` ekle ve API’yi yeniden başlat. Android’de `adb reverse tcp:3000 tcp:3000` çalıştır ve uygulamayı güncel derle. E-postayı aynı cihazın tarayıcısında aç. iOS veya USB bağlantısı olmayan cihaz için tarayıcıdan erişilebilen HTTPS adresini kullan.
-4. Kontrol ettiğin bir test adresiyle kayıt ol. Doğrulama e-postasından **Finmanage’i aç** düğmesine basıp giriş yap. Ardından uygulamadan şifre sıfırlama iste ve ikinci e-postayı aynı cihazda aç. Düğme yeni şifre ekranını açar. Yeni şifreyle giriş yaparak testi tamamla.
-
-`AUTH_CALLBACK_ORIGIN` tanımlandığında yeni kayıt ve şifre sıfırlama e-postaları Node.js’in tarayıcı sayfalarına döner. Bu ayar olmadan kayıt için Supabase **Site URL**, şifre sıfırlama için mevcut mobil bağlantı kullanılır. `auth:preview` komutu tasarımları örnek bağlantılarla ayrı olarak gösterir.
+`AUTH_CALLBACK_ORIGIN`, aşağıda yayımlanan dönüş sayfalarının HTTPS adresidir. Yerel geliştirmede de aynı adresi kullan. Bu ayar olmadan kayıt için Supabase **Site URL**, şifre sıfırlama için mevcut mobil bağlantı kullanılır.
 
 #### HTTPS dönüş sayfalarını yayımlama
 

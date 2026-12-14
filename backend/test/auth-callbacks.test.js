@@ -3,9 +3,7 @@ import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { appLinkForCallback } from '../auth-design/callback-link.js';
 import { createAuthHandler } from '../src/auth.js';
-import { createAuthCallbackHandler, emailRedirectsFor } from '../src/auth-callbacks.js';
-
-const handleCallback = await createAuthCallbackHandler();
+import { emailRedirectsFor } from '../src/auth-callbacks.js';
 
 function captureResponse() {
   return {
@@ -19,50 +17,34 @@ function captureResponse() {
   };
 }
 
-function visit(url, method = 'GET') {
-  const response = captureResponse();
-  assert.equal(handleCallback({ url, method }, response, url.split('?')[0]), true);
-  return response;
-}
-
-test('local email callbacks use the same origin as the Supabase development site', () => {
-  assert.deepEqual(emailRedirectsFor('http://localhost:3000'), {
-    confirm: 'http://localhost:3000/auth/email-confirmed',
-    reset: 'http://localhost:3000/auth/reset-password',
+test('email callbacks use the configured hosted origin', () => {
+  assert.deepEqual(emailRedirectsFor('https://finmanage.example'), {
+    confirm: 'https://finmanage.example/auth/email-confirmed',
+    reset: 'https://finmanage.example/auth/reset-password',
   });
   assert.throws(() => emailRedirectsFor('http://finmanage.example'));
 });
 
 test('confirmation opens sign-in without forwarding the confirmation code', () => {
-  const page = visit('/auth/email-confirmed?code=test-confirmation-code');
-  assert.equal(page.status, 200);
-  assert.equal(page.headers['Cache-Control'], 'no-store');
-  assert.equal(page.headers['Referrer-Policy'], 'no-referrer');
-  assert.match(page.body, /href="com\.example\.finmanage:\/\/auth\/email-confirmed"/);
-  assert.doesNotMatch(page.body, /test-confirmation-code|PREVIEW_STATUS/);
+  const query = new URLSearchParams('code=test-confirmation-code');
+  assert.equal(appLinkForCallback('/auth/email-confirmed', query),
+    'com.example.finmanage://auth/email-confirmed');
 });
 
 test('recovery forwards only the PKCE code to the app', () => {
-  const page = visit('/auth/reset-password?code=test-recovery-code&extra=ignored');
-  assert.equal(page.status, 200);
-  assert.match(page.body, /href="com\.example\.finmanage:\/\/auth\/reset\?code=test-recovery-code"/);
-  assert.doesNotMatch(page.body, /extra=|PREVIEW_STATUS/);
+  const query = new URLSearchParams('code=test-recovery-code&extra=ignored');
+  assert.equal(appLinkForCallback('/auth/reset-password', query),
+    'com.example.finmanage://auth/reset?code=test-recovery-code');
 });
 
-test('missing, repeated and failed codes show the link error page', () => {
-  for (const url of [
-    '/auth/email-confirmed',
-    '/auth/reset-password?code=first&code=second',
-    '/auth/reset-password?code=present&error_code=otp_expired',
+test('hosted callbacks reject missing, repeated and failed codes', () => {
+  for (const [path, query] of [
+    ['/auth/email-confirmed', ''],
+    ['/auth/reset-password', 'code=first&code=second'],
+    ['/auth/reset-password', 'code=present&error_code=otp_expired'],
   ]) {
-    const page = visit(url);
-    assert.equal(page.status, 400);
-    assert.match(page.body, /Bağlantı kullanılamıyor/);
-    assert.doesNotMatch(page.body, /auth\/reset\?code=|otp_expired/);
+    assert.equal(appLinkForCallback(path, new URLSearchParams(query)), null);
   }
-  assert.equal(visit('/auth/reset-password', 'POST').status, 405);
-  assert.equal(visit('/auth-design.css').headers['Content-Type'], 'text/css; charset=utf-8');
-  assert.equal(visit('/plus-jakarta-sans.ttf', 'HEAD').body, undefined);
 });
 
 test('the hosted callback handles browser fragments without reflecting errors', () => {
@@ -100,7 +82,10 @@ test('signup and recovery ask Supabase to return to the configured pages', async
 
 test('native Google sign-in exchanges Google credentials for a Supabase session', async (t) => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({
-    user: { id: 'account', email: 'test@example.com', user_metadata: { full_name: 'Test' } },
+    user: {
+      id: 'account', email: 'test@example.com', app_metadata: { provider: 'google' },
+      user_metadata: { full_name: 'murad əliyev' },
+    },
     access_token: 'session-access',
     refresh_token: 'session-refresh',
   }));
@@ -131,7 +116,7 @@ test('native Google sign-in exchanges Google credentials for a Supabase session'
   });
   assert.equal(accepted.status, 200);
   assert.deepEqual(accepted.body, {
-    user: { id: 'account', email: 'test@example.com', name: 'Test' },
+    user: { id: 'account', email: 'test@example.com', name: 'Murad Əliyev' },
     accessToken: 'session-access',
     refreshToken: 'session-refresh',
   });

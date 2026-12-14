@@ -11,13 +11,10 @@ import 'auth_session.dart';
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  const configuredUrl = String.fromEnvironment('API_BASE_URL');
-  final localHost = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-      ? '10.0.2.2'
-      : '127.0.0.1';
-  final url = configuredUrl.isEmpty && kDebugMode
-      ? 'http://$localHost:3000'
-      : configuredUrl;
+  const url = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://finmanage-api.onrender.com',
+  );
   return AuthRepository(client, Uri.tryParse(url));
 });
 

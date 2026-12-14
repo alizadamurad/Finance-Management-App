@@ -15,7 +15,9 @@ flutter pub get
 flutter run
 ```
 
-### Node.js API
+Android ve iOS uygulaması varsayılan olarak `https://finmanage-api.onrender.com` adresine bağlanır. Normal kullanımda bilgisayarda sunucu çalıştırman gerekmez. Bağlantıyı [servis durumu](https://finmanage-api.onrender.com/health) üzerinden kontrol edebilirsin.
+
+### Yerel Node.js API (isteğe bağlı)
 
 Node.js 22.11 veya üzerini kullan. `backend/.env.example` dosyasını `backend/.env` olarak kopyala. `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerlerini Supabase proje panelindeki **Connect** bölümünden al. Yerel `.env` dosyası Git tarafından izlenmez.
 
@@ -28,20 +30,20 @@ API varsayılan olarak `http://127.0.0.1:3000` adresinde dinler. `GET /health` S
 
 `POST /api/v1/auth/register`, `/login`, `/refresh` ve `/logout` uçları kayıt ve oturum işlemlerini yürütür. Kayıt doğrulama bekliyorsa `202` döner. E-postadaki bağlantıyla adresi doğruladıktan sonra uygulamada giriş yap. [E-posta şablonları ve hedef sayfalar](#e-posta-şablonları-ve-hedef-sayfalar) bölümünde tarayıcı dönüşü için gereken ayarlar bulunur.
 
-Android emülatörü debug modunda `http://10.0.2.2:3000` adresini kullanır. USB ile bağlı Android cihazında proje kökünden çalıştır:
+Yerel API'yi Android emülatöründe denemek için proje kökünde `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000` çalıştır. USB ile bağlı Android cihazında ise şu komutları kullan:
 
 ```sh
 adb reverse tcp:3000 tcp:3000
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 ```
 
-Yayın derlemesine Node.js servisinin HTTPS adresini `API_BASE_URL` olarak ver. Mobil oturum yenileme anahtarı cihazın güvenli deposunda saklanır.
+Farklı bir sunucu kullanmak için `API_BASE_URL` değerini derleme sırasında verebilirsin. Yayın derlemesi yalnızca HTTPS bağlantılarını kabul eder. Uygulama oturum yenileme anahtarını her sunucu için ayrı saklar. Sunucu değiştiğinde tekrar giriş yapman gerekebilir.
 
 ### Render
 
-Render panelinde **New → Blueprint** üzerinden GitHub deposunu ve `main` dalını seç. Kök dizindeki `render.yaml` yalnızca `backend` klasörünü dağıtır. Node.js servisi harici paket kullanmadığı için derleme adımında doğrudan `npm test` çalışır.
+Mevcut `finmanage-api` servisi GitHub'daki `main` dalına bağlıdır. Kök dizindeki `render.yaml` yalnızca `backend` klasörünü dağıtır. Node.js servisi harici paket kullanmadığı için derleme adımında doğrudan `npm test` çalışır. Testler geçince Render servisi `npm start` ile başlatır.
 
-`SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerlerini Render'a gir. `PORT` değerini Render belirler. E-posta bağlantıları Netlify'da açılmaya devam eder. Dağıtım tamamlandığında servisin HTTPS adresinde `/health` isteğinin `200` döndürdüğünü doğrula.
+Yeniden kurulum gerekirse Render panelinde **New → Blueprint** üzerinden GitHub deposunu ve `main` dalını seç. `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerlerini Render'a gir. `PORT` değerini Render belirler. E-posta bağlantıları Netlify'da açılmaya devam eder. Dağıtım tamamlandığında servisin HTTPS adresinde `/health` isteğinin `200` döndürdüğünü doğrula.
 
 Ücretsiz servis uykuya geçebildiği için uygulama `*.onrender.com` isteklerinde 90 saniyeye kadar bekler.
 

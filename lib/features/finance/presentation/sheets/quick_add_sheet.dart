@@ -1,7 +1,8 @@
+import 'package:uuid/uuid.dart';
+import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
-import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
@@ -56,6 +57,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   TransactionKind _kind = TransactionKind.expense;
   TransactionCategory _category = TransactionCategory.coffee;
   DateTime? _selectedDate;
+  final _requestId = const Uuid().v4();
+  bool _saving = false;
+  DateTime? _submittedAt;
   String? _amountError;
   double? _confirmedBalance;
   String? _captureFeedback;
@@ -76,17 +80,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final symbol = widget.currencySymbol;
     final date = _selectedDate ?? data.referenceDate;
     final isExpense = _kind == TransactionKind.expense;
-    final categories = isExpense
-        ? const [
-            TransactionCategory.market,
-            TransactionCategory.dining,
-            TransactionCategory.coffee,
-            TransactionCategory.transport,
-            TransactionCategory.shopping,
-            TransactionCategory.bills,
-            TransactionCategory.other,
-          ]
-        : const [TransactionCategory.salary];
+    final categories = data.catalog
+        .where((c) => isExpense ? c.expense : c.income)
+        .toList();
     final amount = _parseAmount(_amountController.text);
 
     return Padding(
@@ -253,35 +249,36 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                if (isExpense)
-                  GridView.builder(
-                    itemCount: categories.length,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: isExpense ? 4 : 2,
-                      mainAxisExtent: 64,
-                      crossAxisSpacing: 6,
-                      mainAxisSpacing: 6,
-                    ),
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      return _CategoryTile(
-                        category: category,
-                        selected: _category == category,
-                        onTap: () => setState(() => _category = category),
-                      );
-                    },
+                GridView.builder(
+                  itemCount: categories.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    mainAxisExtent: 64,
+                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 6,
                   ),
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+                    return _CategoryTile(
+                      category: category,
+                      selected: _category == category,
+                      onTap: () => setState(() => _category = category),
+                    );
+                  },
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _noteController,
+                  maxLength: 120,
                   keyboardType: TextInputType.text,
                   textCapitalization: TextCapitalization.sentences,
                   hintLocales: const [Locale('tr'), Locale('az'), Locale('en')],
                   autocorrect: true,
                   enableSuggestions: true,
                   decoration: InputDecoration(
+                    counterText: '',
                     hintText: isExpense ? l10n.quickAddNote : l10n.incomeName,
                   ),
                 ),
@@ -289,7 +286,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _save,
+                    onPressed: _saving ? null : _save,
                     icon: const Icon(LucideIcons.check, size: 17),
                     label: Text(
                       isExpense
@@ -378,7 +375,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     if (selected != null && mounted) setState(() => _selectedDate = selected);
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final l10n = AppLocalizations.of(context);
     final amount = _parseAmount(_amountController.text);
     if (!amount.isFinite || amount <= 0 || amount > 999999999.99) {
@@ -403,20 +401,32 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       return;
     }
     final date = _selectedDate ?? data.referenceDate;
-    final time = DateFormat.Hm(Localizations.localeOf(context).toString())
-        .format(DateTime.now());
-
-    ref
-        .read(homePreviewProvider.notifier)
-        .addTransaction(
-          amount: amount,
-          category: _category,
-          kind: _kind,
-          date: date,
-          time: time,
-          note: _noteController.text,
-        );
-    Navigator.of(context).pop(_kind);
+    final time = DateFormat(
+      'HH:mm',
+      'en',
+    ).format(_submittedAt ??= DateTime.now());
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(homePreviewProvider.notifier)
+          .addTransaction(
+            id: _requestId,
+            amount: amount,
+            category: _category,
+            kind: _kind,
+            date: date,
+            time: time,
+            note: _noteController.text,
+          );
+      if (mounted) Navigator.of(context).pop(_kind);
+    } on Exception {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _amountError = l10n.financeWriteFailed;
+        });
+      }
+    }
   }
 
   void _showCapturePreview() {
@@ -708,7 +718,7 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final accent = _categoryColor(category);
+    final accent = transactionCategoryColor(category);
     return Material(
       color: selected ? colors.safeBg : colors.subtleBg,
       borderRadius: BorderRadius.circular(12),
@@ -732,14 +742,18 @@ class _CategoryTile extends StatelessWidget {
                 color: selected ? colors.safe : accent,
               ),
               const SizedBox(height: 4),
-              Text(
-                _categoryLabel(l10n, category),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.finoText.labelSmall?.copyWith(
-                  color: selected ? colors.safe : colors.textPrimary,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  transactionCategoryLabel(l10n, category),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.finoText.labelSmall?.copyWith(
+                    color: selected ? colors.safe : colors.textPrimary,
+                    fontSize: 10,
+                    height: 1.15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -749,32 +763,3 @@ class _CategoryTile extends StatelessWidget {
     );
   }
 }
-
-String _categoryLabel(AppLocalizations l10n, TransactionCategory category) =>
-    switch (category) {
-      TransactionCategory.market => l10n.homeCategoryMarket,
-      TransactionCategory.dining => l10n.homeCategoryDining,
-      TransactionCategory.coffee => l10n.homeCategoryCoffee,
-      TransactionCategory.transport => l10n.homeCategoryTransport,
-      TransactionCategory.shopping => l10n.quickAddCategoryShopping,
-      TransactionCategory.bills => l10n.quickAddCategoryBills,
-      TransactionCategory.other => l10n.quickAddCategoryOther,
-      TransactionCategory.salary => l10n.quickAddCategorySalary,
-      TransactionCategory.savings => l10n.quickAddCategorySavings,
-      TransactionCategory.debt => l10n.debtTitle,
-      TransactionCategory.opening => l10n.openingTitle,
-    };
-
-Color _categoryColor(TransactionCategory category) => switch (category) {
-  TransactionCategory.market => FinoCategoryColors.market,
-  TransactionCategory.dining => FinoCategoryColors.yemeIcme,
-  TransactionCategory.coffee => FinoCategoryColors.kahve,
-  TransactionCategory.transport => FinoCategoryColors.ulasim,
-  TransactionCategory.shopping => FinoCategoryColors.alisveris,
-  TransactionCategory.bills => FinoCategoryColors.fatura,
-  TransactionCategory.other => FinoCategoryColors.diger,
-  TransactionCategory.salary => FinoCategoryColors.income,
-  TransactionCategory.savings => FinoCategoryColors.savings,
-  TransactionCategory.debt => FinoCategoryColors.fatura,
-  TransactionCategory.opening => FinoCategoryColors.income,
-};

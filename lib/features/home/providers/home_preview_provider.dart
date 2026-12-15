@@ -1,3 +1,5 @@
+import 'package:finmanage/features/finance/data/finance_repository.dart';
+import 'package:uuid/uuid.dart';
 import 'package:finmanage/core/formatting/money_value.dart';
 import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
@@ -6,14 +8,45 @@ import 'package:flutter/material.dart';
 
 import '../data/home_preview_data.dart';
 
-/// In-memory preview state. Supabase repositories will replace this after UI work.
+/// A workspace owns its transaction list. Demo sessions never receive a repository.
 final homePreviewProvider =
     NotifierProvider<HomePreviewController, HomePreviewData>(
       HomePreviewController.new,
     );
 
 class HomePreviewController extends Notifier<HomePreviewData> {
-  HomePreviewController([this._initialData]);
+  HomePreviewController([this._initialData, this._repository, this._cursor]);
+
+  final FinanceRepository? _repository;
+  String? _cursor;
+  bool get hasMore => _cursor != null;
+  bool _loadingMore = false;
+
+  Future<void> loadMore() async {
+    if (!hasMore || _loadingMore) return;
+    _loadingMore = true;
+    try {
+      final page = await _repository!.pageAfter(_cursor);
+      if (!ref.mounted) return;
+      _cursor = page.cursor;
+      final ids = state.transactions.map((tx) => tx.id).toSet();
+      state = state.copyWith(
+        transactions: [
+          ...state.transactions,
+          ...page.items.where((tx) => ids.add(tx.id)),
+        ],
+      );
+    } finally {
+      _loadingMore = false;
+    }
+  }
+
+  Future<void> adjustBalance(String id, int targetMinor) async {
+    final item = await _repository!.adjust(id, targetMinor);
+    if (ref.mounted) {
+      _replace(null, item, targetBalance: targetMinor / 100);
+    }
+  }
 
   final HomePreviewData? _initialData;
 
@@ -162,59 +195,61 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     return true;
   }
 
-  void updateTransaction({
+  Future<void> updateTransaction({
     required TransactionPreview original,
     required TransactionPreview updated,
+  }) async {
+    if (original.linked || updated.linked) return;
+    final saved = _repository == null
+        ? updated
+        : await _repository.update(updated);
+    if (ref.mounted) _replace(original, saved);
+  }
+
+  Future<void> removeTransaction(TransactionPreview transaction) async {
+    if (transaction.linked) return;
+    if (_repository != null) await _repository.remove(transaction.id!);
+    if (ref.mounted) _replace(transaction, null);
+  }
+
+  Future<void> restoreTransaction(TransactionPreview transaction) async {
+    final saved = _repository == null
+        ? transaction
+        : await _repository.create(const Uuid().v4(), transaction);
+    if (ref.mounted) _replace(null, saved);
+  }
+
+  void _replace(
+    TransactionPreview? old,
+    TransactionPreview? next, {
+    double? targetBalance,
   }) {
-    final index = state.transactions.indexWhere(
-      (transaction) => identical(transaction, original),
-    );
-    if (index == -1 || original.linked || updated.linked) return;
-
-    final transactions = [...state.transactions];
-    transactions[index] = updated;
-    state = state.copyWith(
-      monthlyExpenses:
-          state.monthlyExpenses -
-          _monthlyExpense(original) +
-          _monthlyExpense(updated),
-      monthlyIncome:
-          state.monthlyIncome -
-          _monthlyIncome(original) +
-          _monthlyIncome(updated),
-      todaySpent:
-          state.todaySpent - _todayExpense(original) + _todayExpense(updated),
-      transactions: transactions,
-    );
-  }
-
-  int? removeTransaction(TransactionPreview transaction) {
-    final index = state.transactions.indexWhere(
-      (candidate) => identical(candidate, transaction),
-    );
-    if (index == -1 || transaction.linked) return null;
-
-    final transactions = [...state.transactions]..removeAt(index);
-    state = state.copyWith(
-      monthlyExpenses: state.monthlyExpenses - _monthlyExpense(transaction),
-      monthlyIncome: state.monthlyIncome - _monthlyIncome(transaction),
-      todaySpent: state.todaySpent - _todayExpense(transaction),
-      transactions: transactions,
-    );
-    return index;
-  }
-
-  void restoreTransaction(TransactionPreview transaction, int index) {
-    if (state.transactions.any((item) => identical(item, transaction))) {
-      return;
+    final items = [...state.transactions];
+    if (old != null && !items.remove(old)) return;
+    if (next != null) {
+      if (next.id != null && items.any((t) => t.id == next.id)) return;
+      items.insert(0, next);
     }
-    final transactions = [...state.transactions];
-    transactions.insert(index.clamp(0, transactions.length), transaction);
+    items.sort((a, b) {
+      final day = DateUtils.dateOnly(b.date)
+          .compareTo(DateUtils.dateOnly(a.date));
+      return day != 0 ? day : b.time.compareTo(a.time);
+    });
+    final balance = state.accountBalance;
+    double change(double Function(TransactionPreview) value) =>
+        (next == null ? 0 : value(next)) - (old == null ? 0 : value(old));
     state = state.copyWith(
-      monthlyExpenses: state.monthlyExpenses + _monthlyExpense(transaction),
-      monthlyIncome: state.monthlyIncome + _monthlyIncome(transaction),
-      todaySpent: state.todaySpent + _todayExpense(transaction),
-      transactions: transactions,
+      transactions: items,
+      accountBalance:
+          targetBalance ??
+          (balance == null
+              ? null
+              : moneyValue(balance + change((t) => t.signedAmount))),
+      monthlyExpenses: moneyValue(
+        state.monthlyExpenses + change(_monthlyExpense),
+      ),
+      monthlyIncome: moneyValue(state.monthlyIncome + change(_monthlyIncome)),
+      todaySpent: moneyValue(state.todaySpent + change(_todayExpense)),
     );
   }
 
@@ -231,14 +266,15 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     );
   }
 
-  void addTransaction({
+  Future<void> addTransaction({
+    String? id,
     required double amount,
     required TransactionCategory category,
     required TransactionKind kind,
     required DateTime date,
     required String time,
     String? note,
-  }) {
+  }) async {
     if (amount <= 0 ||
         !amount.isFinite ||
         DateUtils.dateOnly(date).isAfter(state.referenceDate)) {
@@ -257,40 +293,26 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       time: time,
     );
     if (transaction.linked) return;
-    final isCurrentMonth =
-        date.year == state.referenceDate.year &&
-        date.month == state.referenceDate.month;
-    final isToday = DateUtils.isSameDay(date, state.referenceDate);
-    final isExpense = kind == TransactionKind.expense;
-
-    state = state.copyWith(
-      todaySpent: isExpense && isToday
-          ? state.todaySpent + amount
-          : state.todaySpent,
-      monthlyExpenses: isExpense && isCurrentMonth
-          ? state.monthlyExpenses + amount
-          : state.monthlyExpenses,
-      monthlyIncome: !isExpense && isCurrentMonth
-          ? state.monthlyIncome + amount
-          : state.monthlyIncome,
-      transactions: [transaction, ...state.transactions],
-    );
+    final saved = _repository == null
+        ? transaction
+        : await _repository.create(id ?? const Uuid().v4(), transaction);
+    if (ref.mounted) _replace(null, saved);
   }
 
   double _monthlyExpense(TransactionPreview transaction) =>
-      transaction.kind == TransactionKind.expense &&
-          _isCurrentMonth(transaction.date)
+      transaction.isExpense && _isCurrentMonth(transaction.date)
       ? transaction.amount
       : 0;
 
   double _monthlyIncome(TransactionPreview transaction) =>
-      transaction.kind == TransactionKind.income &&
+      !transaction.linked &&
+          transaction.kind == TransactionKind.income &&
           _isCurrentMonth(transaction.date)
       ? transaction.amount
       : 0;
 
   double _todayExpense(TransactionPreview transaction) =>
-      transaction.kind == TransactionKind.expense &&
+      transaction.isExpense &&
           DateUtils.isSameDay(transaction.date, state.referenceDate)
       ? transaction.amount
       : 0;

@@ -90,14 +90,25 @@ void main() {
             expect(request.method, 'GET');
             expect(request.headers['authorization'], 'Bearer access');
             return _profile('ada', savedSalary);
-          case '/api/v1/me/salary':
-            expect(request.method, 'PUT');
+          case '/api/v1/account/setup':
+            expect(request.method, 'POST');
             expect(request.headers['authorization'], 'Bearer access');
             final submitted = jsonDecode(request.body) as Map<String, Object?>;
+            expect(submitted.remove('openingBalanceMinor'), 4250);
+            expect(submitted.remove('id'), isA<String>());
             expect(submitted['amountMinor'], 123456);
             await pendingSave.future;
             savedSalary = submitted;
             return http.Response(jsonEncode(submitted), 200);
+          case '/api/v1/account':
+            return http.Response(
+              '{"id":"test","balanceMinor":4250,"currencyCode":"AZN"}',
+              200,
+            );
+          case '/api/v1/categories':
+            return http.Response('{"categories":[]}', 200);
+          case '/api/v1/transactions':
+            return http.Response('{"items":[],"nextCursor":null}', 200);
           case '/api/v1/auth/logout':
             return http.Response('', 204);
           default:
@@ -128,6 +139,10 @@ void main() {
       expect(savedSalary, isNull);
 
       await tester.enterText(field, '1234,56');
+      await tester.enterText(
+        find.byKey(const ValueKey('openingBalance')),
+        '42,50',
+      );
       await tester.ensureVisible(continueButton);
       await tester.tap(continueButton);
       await tester.pump();
@@ -221,6 +236,15 @@ void main() {
               200,
               headers: jsonHeaders,
             );
+          case '/api/v1/account':
+            return http.Response(
+              '{"id":"test","balanceMinor":4250,"currencyCode":"AZN"}',
+              200,
+            );
+          case '/api/v1/categories':
+            return http.Response('{"categories":[]}', 200);
+          case '/api/v1/transactions':
+            return http.Response('{"items":[],"nextCursor":null}', 200);
           case '/api/v1/auth/logout':
             return http.Response('', 204);
           default:

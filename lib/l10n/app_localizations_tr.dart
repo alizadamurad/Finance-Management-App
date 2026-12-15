@@ -1741,6 +1741,96 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openingInvalid => 'Geçerli bir bakiye gir.';
 
   @override
+  String get financeCategoryFuel => 'Yakıt';
+
+  @override
+  String get financeCategoryCar => 'Otomobil';
+
+  @override
+  String get financeCategoryClothing => 'Giyim';
+
+  @override
+  String get financeCategoryTechnology => 'Teknoloji';
+
+  @override
+  String get financeCategoryRent => 'Kira';
+
+  @override
+  String get financeCategoryPhoneInternet => 'Telefon ve internet';
+
+  @override
+  String get financeCategoryHealth => 'Sağlık';
+
+  @override
+  String get financeCategoryEntertainment => 'Eğlence';
+
+  @override
+  String get financeCategorySports => 'Spor';
+
+  @override
+  String get financeCategoryGift => 'Hediye';
+
+  @override
+  String get financeCategoryFamily => 'Aile';
+
+  @override
+  String get financeCategorySubscription => 'Abonelik';
+
+  @override
+  String get financeCategoryBonus => 'Prim';
+
+  @override
+  String get financeCategoryFreelance => 'Serbest iş';
+
+  @override
+  String get financeCategoryBusiness => 'İş geliri';
+
+  @override
+  String get financeCategoryInvestment => 'Yatırım';
+
+  @override
+  String get financeCategoryRental => 'Kira geliri';
+
+  @override
+  String get financeCategoryIncomeGift => 'Alınan hediye';
+
+  @override
+  String get financeCategoryIncomeOther => 'Diğer gelir';
+
+  @override
+  String get financeCategoryAdjustment => 'Bakiye düzeltmesi';
+
+  @override
+  String get financeLoadFailed =>
+      'Hesap bilgileri yüklenemedi. Lütfen tekrar dene.';
+
+  @override
+  String get financeWriteFailed =>
+      'Değişiklik doğrulanamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get financeAdjust => 'Bakiyeyi düzelt';
+
+  @override
+  String get financeTarget => 'Güncel bakiye';
+
+  @override
+  String get financeAdjustHint =>
+      'Yalnızca fark kaydedilir. Gelir ve gider hesaplarına dahil edilmez.';
+
+  @override
+  String get financeLoadMore => 'Önceki işlemleri yükle';
+
+  @override
+  String get financeSaved => 'Bakiye güncellendi';
+
+  @override
+  String get financeAdjustSame => 'Farklı bir bakiye gir.';
+
+  @override
+  String get financeAmount => 'Tutar';
+
+  @override
   String get balanceTitle => 'Bakiye';
 
   @override

@@ -4,7 +4,7 @@ Finmanage, kişisel bütçe ve finans takibi için geliştirilecek Flutter mobil
 
 ## Durum
 
-E-posta kaydı, Google ile giriş, şifre yenileme ve oturum yönetimi Node.js API üzerinden Supabase Auth'a bağlıdır. Demo oturumu örnek verileri kullanır. Finans verileri henüz API üzerinden kaydedilmez.
+E-posta kaydı, Google ile giriş, şifre yenileme ve oturum yönetimi Node.js API üzerinden Supabase Auth'a bağlıdır. Demo oturumu örnek verileri kullanır. Maaş, açılış bakiyesi, manuel gelir ve giderler, bakiye düzeltmeleri ve para birimi tercihi [finans API'si](docs/FINANCE_DATABASE.md) üzerinden kaydedilir.
 
 ## Başlangıç
 
@@ -54,6 +54,18 @@ Supabase projesine `supabase/migrations` altındaki migrasyonları sırayla uygu
 Flutter ana ekranı `/me` yanıtındaki maaş kaydına göre açar. Daha önce yalnızca cihazda kurulum tamamlandı işareti bulunan hesaplar, Supabase’de maaş kaydı oluşana kadar maaş ekranını görür.
 
 `PUT /api/v1/me/name`, kullanıcının seçtiği adı Supabase Auth’ta `user_metadata` içindeki `name`, `full_name` ve `display_name` alanlarına tek istekte kaydeder. Supabase paneli `name` alanına, `GET /api/v1/me` ise `display_name` alanına öncelik verir. Flutter ana ekran ve profil ekranı aynı kullanıcı modelini kullanır.
+
+### Android release imzası
+
+Debug derlemeleri Android SDK'nın yerel debug anahtarını kullanır. Doğrudan dağıtılan release APK'ları ve yükleme paketleri için Gradle varsayılan olarak kullanıcı dizinindeki `.android/finmanage/` klasörünü okur. Başka bir dizin kullanmak için `FINMANAGE_SIGNING_DIR` değişkenini o klasörün tam yoluna ayarla.
+
+- `finmanage-release.p12` dosyası `finmanage-release` takma adlı PKCS12 anahtarını içerir.
+- `key.properties` dosyasındaki `storePassword` hem depo hem de anahtar parolasıdır. Parola bu dosyada açık metindir. Dosyaları Git'e ekleme, mesajla gönderme veya herkese açık bir dizine koyma.
+- Her iki dosyanın şifreli yedeğini sakla. Başka bir bilgisayarda aynı dosyaları güvenli şekilde geri yükle. Dosyalar eksikse release derlemesi durur, debug derlemesi çalışmaya devam eder.
+
+`flutter build apk --release` komutundan sonra Android SDK Build Tools içindeki `apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk` komutuyla sertifikayı doğrula. Doğrudan dağıtılan APK'nın SHA-1 değeri `01:1A:1F:11:93:77:D1:8B:A8:BF:BC:15:37:BF:4F:BF:FC:3D:C2:AA` olmalı. Google Play üzerinden dağıtımda Play Console'daki uygulama imzalama sertifikasını ayrıca kaydet.
+
+Android farklı imzalı sürümleri birbirinin üzerine kurmaz. Önceki debug imzalı sürümün yerel verilerini kaybetmemek için ayrı bir test cihazı kullan veya kaldırmadan önce verilerini yedekle.
 
 ### Android ve iOS’ta Google girişi
 

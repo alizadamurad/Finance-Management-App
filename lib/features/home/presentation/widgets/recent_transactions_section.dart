@@ -1,6 +1,5 @@
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
-import 'package:finmanage/core/theme/fino_colors.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
@@ -91,7 +90,7 @@ class _TransactionRow extends StatelessWidget {
     final locale = Localizations.localeOf(context);
     final currencySymbol = CurrencySymbolScope.of(context);
     final localeName = locale.toString();
-    final categoryColor = _categoryColor(transaction.category);
+    final categoryColor = transactionCategoryColor(transaction.category);
     final dateLabel = transactionDateLabel(
       l10n,
       transactionDate: transaction.date,
@@ -181,17 +180,3 @@ class _TransactionRow extends StatelessWidget {
     );
   }
 }
-
-Color _categoryColor(TransactionCategory category) => switch (category) {
-  TransactionCategory.coffee => FinoCategoryColors.kahve,
-  TransactionCategory.market => FinoCategoryColors.market,
-  TransactionCategory.dining => FinoCategoryColors.yemeIcme,
-  TransactionCategory.transport => FinoCategoryColors.ulasim,
-  TransactionCategory.shopping => FinoCategoryColors.alisveris,
-  TransactionCategory.bills => FinoCategoryColors.fatura,
-  TransactionCategory.other => FinoCategoryColors.diger,
-  TransactionCategory.salary => FinoCategoryColors.income,
-  TransactionCategory.savings => FinoCategoryColors.savings,
-  TransactionCategory.debt => FinoCategoryColors.fatura,
-  TransactionCategory.opening => FinoCategoryColors.income,
-};

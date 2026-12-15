@@ -1745,6 +1745,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingInvalid => 'Enter a valid balance.';
 
   @override
+  String get financeCategoryFuel => 'Fuel';
+
+  @override
+  String get financeCategoryCar => 'Car';
+
+  @override
+  String get financeCategoryClothing => 'Clothing';
+
+  @override
+  String get financeCategoryTechnology => 'Tech';
+
+  @override
+  String get financeCategoryRent => 'Rent';
+
+  @override
+  String get financeCategoryPhoneInternet => 'Phone & internet';
+
+  @override
+  String get financeCategoryHealth => 'Health';
+
+  @override
+  String get financeCategoryEntertainment => 'Fun';
+
+  @override
+  String get financeCategorySports => 'Sports';
+
+  @override
+  String get financeCategoryGift => 'Gift';
+
+  @override
+  String get financeCategoryFamily => 'Family';
+
+  @override
+  String get financeCategorySubscription => 'Subscription';
+
+  @override
+  String get financeCategoryBonus => 'Bonus';
+
+  @override
+  String get financeCategoryFreelance => 'Freelance';
+
+  @override
+  String get financeCategoryBusiness => 'Business';
+
+  @override
+  String get financeCategoryInvestment => 'Investment';
+
+  @override
+  String get financeCategoryRental => 'Rental';
+
+  @override
+  String get financeCategoryIncomeGift => 'Gift received';
+
+  @override
+  String get financeCategoryIncomeOther => 'Other income';
+
+  @override
+  String get financeCategoryAdjustment => 'Balance adjustment';
+
+  @override
+  String get financeLoadFailed =>
+      'Could not load account details. Please try again.';
+
+  @override
+  String get financeWriteFailed =>
+      'Could not confirm the change. Check your connection and try again.';
+
+  @override
+  String get financeAdjust => 'Adjust balance';
+
+  @override
+  String get financeTarget => 'Actual balance';
+
+  @override
+  String get financeAdjustHint =>
+      'Only the difference will be recorded. This won’t count as income or spending.';
+
+  @override
+  String get financeLoadMore => 'Load older transactions';
+
+  @override
+  String get financeSaved => 'Balance updated';
+
+  @override
+  String get financeAdjustSame => 'Enter a different balance.';
+
+  @override
+  String get financeAmount => 'Amount';
+
+  @override
   String get balanceTitle => 'Balance';
 
   @override

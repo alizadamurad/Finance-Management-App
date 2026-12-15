@@ -3218,6 +3218,180 @@ abstract class AppLocalizations {
   /// **'Enter a valid balance.'**
   String get openingInvalid;
 
+  /// No description provided for @financeCategoryFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get financeCategoryFuel;
+
+  /// No description provided for @financeCategoryCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get financeCategoryCar;
+
+  /// No description provided for @financeCategoryClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing'**
+  String get financeCategoryClothing;
+
+  /// No description provided for @financeCategoryTechnology.
+  ///
+  /// In en, this message translates to:
+  /// **'Tech'**
+  String get financeCategoryTechnology;
+
+  /// No description provided for @financeCategoryRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get financeCategoryRent;
+
+  /// No description provided for @financeCategoryPhoneInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone & internet'**
+  String get financeCategoryPhoneInternet;
+
+  /// No description provided for @financeCategoryHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get financeCategoryHealth;
+
+  /// No description provided for @financeCategoryEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun'**
+  String get financeCategoryEntertainment;
+
+  /// No description provided for @financeCategorySports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get financeCategorySports;
+
+  /// No description provided for @financeCategoryGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get financeCategoryGift;
+
+  /// No description provided for @financeCategoryFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get financeCategoryFamily;
+
+  /// No description provided for @financeCategorySubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get financeCategorySubscription;
+
+  /// No description provided for @financeCategoryBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get financeCategoryBonus;
+
+  /// No description provided for @financeCategoryFreelance.
+  ///
+  /// In en, this message translates to:
+  /// **'Freelance'**
+  String get financeCategoryFreelance;
+
+  /// No description provided for @financeCategoryBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get financeCategoryBusiness;
+
+  /// No description provided for @financeCategoryInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get financeCategoryInvestment;
+
+  /// No description provided for @financeCategoryRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get financeCategoryRental;
+
+  /// No description provided for @financeCategoryIncomeGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift received'**
+  String get financeCategoryIncomeGift;
+
+  /// No description provided for @financeCategoryIncomeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get financeCategoryIncomeOther;
+
+  /// No description provided for @financeCategoryAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance adjustment'**
+  String get financeCategoryAdjustment;
+
+  /// No description provided for @financeLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load account details. Please try again.'**
+  String get financeLoadFailed;
+
+  /// No description provided for @financeWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the change. Check your connection and try again.'**
+  String get financeWriteFailed;
+
+  /// No description provided for @financeAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust balance'**
+  String get financeAdjust;
+
+  /// No description provided for @financeTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual balance'**
+  String get financeTarget;
+
+  /// No description provided for @financeAdjustHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the difference will be recorded. This won’t count as income or spending.'**
+  String get financeAdjustHint;
+
+  /// No description provided for @financeLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older transactions'**
+  String get financeLoadMore;
+
+  /// No description provided for @financeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance updated'**
+  String get financeSaved;
+
+  /// No description provided for @financeAdjustSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a different balance.'**
+  String get financeAdjustSame;
+
+  /// No description provided for @financeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get financeAmount;
+
   /// No description provided for @balanceTitle.
   ///
   /// In en, this message translates to:

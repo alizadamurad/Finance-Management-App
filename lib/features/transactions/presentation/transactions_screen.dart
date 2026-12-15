@@ -36,6 +36,25 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   TransactionCategory? _category;
   String _search = '';
   var _visibleCount = _pageSize;
+  bool _loading = false;
+
+  Future<void> _older() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      await ref.read(homePreviewProvider.notifier).loadMore();
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).financeLoadFailed),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   void initState() {
@@ -132,6 +151,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               currencySymbol: currencySymbol,
                             ),
                       ),
+                    if (transactions.length <= _visibleCount &&
+                        ref.read(homePreviewProvider.notifier).hasMore)
+                      TextButton(
+                        onPressed: _loading ? null : _older,
+                        child: Text(l10n.financeLoadMore),
+                      ),
                     if (transactions.length > _visibleCount)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),
@@ -205,7 +230,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       data.transactions,
       AppLocalizations.of(context),
     ).length;
-    if (_visibleCount >= count) return;
+    if (_visibleCount >= count) {
+      if (_tab == _TransactionsTab.expenses &&
+          ref.read(homePreviewProvider.notifier).hasMore) {
+        _older();
+      }
+      return;
+    }
     setState(() => _visibleCount = (_visibleCount + _pageSize).clamp(0, count));
   }
 
@@ -450,16 +481,8 @@ class _CategoryFilters extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final categories = <(TransactionCategory?, String)>[
       (null, l10n.transactionsFilterAll),
-      (TransactionCategory.market, l10n.homeCategoryMarket),
-      (TransactionCategory.dining, l10n.homeCategoryDining),
-      (TransactionCategory.coffee, l10n.homeCategoryCoffee),
-      (TransactionCategory.transport, l10n.homeCategoryTransport),
-      (TransactionCategory.shopping, l10n.quickAddCategoryShopping),
-      (TransactionCategory.bills, l10n.quickAddCategoryBills),
-      (TransactionCategory.salary, l10n.homeIncome),
-      (TransactionCategory.savings, l10n.quickAddCategorySavings),
-      (TransactionCategory.debt, l10n.debtTitle),
-      (TransactionCategory.opening, l10n.openingTitle),
+      for (final category in TransactionCategory.values)
+        (category, transactionCategoryLabel(l10n, category)),
     ];
     return SizedBox(
       height: 32,
@@ -669,7 +692,7 @@ class _TransactionRow extends StatelessWidget {
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
     final currencySymbol = CurrencySymbolScope.of(context);
-    final categoryColor = _categoryColor(transaction.category);
+    final categoryColor = transactionCategoryColor(transaction.category);
     final dateLabel = transactionDateLabel(
       l10n,
       transactionDate: transaction.date,
@@ -1120,20 +1143,6 @@ class _SubscriptionToggle extends StatelessWidget {
     );
   }
 }
-
-Color _categoryColor(TransactionCategory category) => switch (category) {
-  TransactionCategory.coffee => FinoCategoryColors.kahve,
-  TransactionCategory.market => FinoCategoryColors.market,
-  TransactionCategory.dining => FinoCategoryColors.yemeIcme,
-  TransactionCategory.transport => FinoCategoryColors.ulasim,
-  TransactionCategory.shopping => FinoCategoryColors.alisveris,
-  TransactionCategory.bills => FinoCategoryColors.fatura,
-  TransactionCategory.other => FinoCategoryColors.diger,
-  TransactionCategory.salary => FinoCategoryColors.income,
-  TransactionCategory.savings => FinoCategoryColors.savings,
-  TransactionCategory.debt => FinoCategoryColors.fatura,
-  TransactionCategory.opening => FinoCategoryColors.income,
-};
 
 Color _subscriptionCategoryColor(SubscriptionCategory category) =>
     switch (category) {

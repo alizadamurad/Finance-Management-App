@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:finmanage/core/currency/fino_currency.dart';
+import 'package:finmanage/core/network/api_client.dart';
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
+import 'package:finmanage/features/finance/data/finance_repository.dart';
+import 'package:finmanage/features/home/data/home_preview_data.dart';
+import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/profile/data/current_user.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+class _TestSession extends AuthSessionController {
+  @override
+  Future<T> withAccessToken<T>(Future<T> Function(String) operation) =>
+      operation('test-session');
+}
+
+void main() {
+  const user = CurrentUser(
+    id: 'test',
+    name: 'Ada',
+    email: 'ada@example.com',
+    salary: SalarySettings(amountMinor: 50000, currency: FinoCurrency.azn),
+  );
+  final now = DateTime.now();
+  Map<String, Object?> row(
+    String id,
+    String kind,
+    String? code,
+    int amount, [
+    DateTime? day,
+  ]) => {
+    'id': id,
+    'kind': kind,
+    'categoryCode': code,
+    'amountMinor': amount,
+    'occurredAt': (day ?? now).toUtc().toIso8601String(),
+  };
+  http.Response send(Object body) =>
+      http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+  FinanceRepository repository(MockClient client) {
+    addTearDown(client.close);
+    return FinanceRepository(
+      ApiClient(client, Uri.https('example.test')),
+      _TestSession(),
+    );
+  }
+
+  test(
+    'opening and corrections stay out of monthly flows and history is paged',
+    () async {
+      var pages = 0;
+      final api = repository(
+        MockClient((request) async {
+          expect(request.headers['authorization'], 'Bearer test-session');
+          switch (request.url.path) {
+            case '/api/v1/account':
+              return send({'balanceMinor': 6875, 'currencyCode': 'AZN'});
+            case '/api/v1/categories':
+              return send({
+                'categories': [
+                  {'kind': 'expense', 'code': 'market'},
+                  {'kind': 'income', 'code': 'gift'},
+                  {'kind': 'expense', 'code': 'gift'},
+                ],
+              });
+            case '/api/v1/transactions':
+              pages++;
+              if (pages == 1) {
+                return send({
+                  'items': [
+                    row('e', 'expense', 'market', -125),
+                    row('s', 'salary', 'salary', 1000),
+                    row('g', 'income', 'gift', 500),
+                    row('a', 'balance_adjustment', null, -500),
+                    row(
+                      'o',
+                      'opening_balance',
+                      null,
+                      6000,
+                      DateTime(now.year, now.month - 2, 1),
+                    ),
+                  ],
+                  'nextCursor': 'older',
+                });
+              }
+              expect(request.url.queryParameters['cursor'], 'older');
+              return send({'items': [], 'nextCursor': null});
+            default:
+              fail('Unexpected call');
+          }
+        }),
+      );
+      final snapshot = await api.load();
+      expect(pages, 1);
+      final home = snapshot.toHome(user);
+      expect(home.monthlyIncome, 15);
+      expect(home.extraIncome, 5);
+      expect(home.monthlyExpenses, 1.25);
+      expect(home.todaySpent, 1.25);
+      expect(home.monthlyBalance, 68.75);
+      expect(home.catalog.toSet(), hasLength(3));
+      expect((await api.pageAfter(snapshot.history.cursor)).cursor, isNull);
+    },
+  );
+
+  test('remote mutations use minor units, preserve Unicode, and failed writes leave state intact', () async {
+    var reject = true;
+    final api = repository(
+      MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        if (request.url.path.endsWith('adjust')) {
+          expect(body['targetBalanceMinor'], -250);
+          return send(row('adjust', 'balance_adjustment', null, -375));
+        }
+        expect(body['id'], 'retry');
+        expect(body['categoryCode'], 'bonus');
+        expect(body['amountMinor'], 125);
+        expect(body['title'], 'Əlavə gəlir');
+        if (reject) {
+          return http.Response('{"error":"finance_unavailable"}', 503);
+        }
+        return send({...body, 'occurredAt': now.toUtc().toIso8601String()});
+      }),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionProvider.overrideWith(
+          () => SubscriptionController(const []),
+        ),
+        homePreviewProvider.overrideWith(
+          () => HomePreviewController(
+            HomePreviewData.empty(firstName: 'Ada').copyWith(accountBalance: 0),
+            api,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(homePreviewProvider.notifier);
+    HomePreviewData home() => container.read(homePreviewProvider);
+    Future<void> save() => controller.addTransaction(
+      id: 'retry',
+      amount: 1.25,
+      kind: TransactionKind.income,
+      category: TransactionCategory.bonus,
+      date: now,
+      time: '00:00',
+      note: 'Əlavə gəlir',
+    );
+    await expectLater(save(), throwsA(isA<AuthFailure>()));
+    expect(home().transactions, isEmpty);
+    reject = false;
+    await save();
+    await save();
+    expect(home().monthlyBalance, 1.25);
+    expect(home().transactions.single.customTitle, 'Əlavə gəlir');
+    await controller.adjustBalance('adjust', -250);
+    expect(home().monthlyBalance, -2.5);
+    expect(home().monthlyIncome, 1.25);
+    expect(home().todaySpent, 0);
+  });
+}

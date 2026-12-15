@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val signingDir = providers.environmentVariable("FINMANAGE_SIGNING_DIR")
+    .orElse(providers.systemProperty("user.home").map { "$it/.android/finmanage" })
+    .map { file(it) }.get()
+val releaseKeystore = signingDir.resolve("finmanage-release.p12")
+val signingProperties = signingDir.resolve("key.properties")
+val releasePassword = Properties().apply {
+    if (signingProperties.isFile) signingProperties.inputStream().use { load(it) }
+}.getProperty("storePassword")
 
 android {
     namespace = "com.example.finmanage"
@@ -29,11 +40,31 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystore
+            storeType = "PKCS12"
+            storePassword = releasePassword
+            keyAlias = "finmanage-release"
+            keyPassword = releasePassword
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+
+// Keep debug builds available without allowing an unsigned release.
+if (!releaseKeystore.isFile || releasePassword.isNullOrBlank()) {
+    tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+        doFirst {
+            throw GradleException(
+                "Restore finmanage-release.p12 and key.properties in $signingDir " +
+                    "or set FINMANAGE_SIGNING_DIR. See README.md."
+            )
         }
     }
 }

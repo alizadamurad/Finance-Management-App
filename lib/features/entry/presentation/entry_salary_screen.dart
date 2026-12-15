@@ -180,8 +180,11 @@ class _EntrySalaryScreenState extends ConsumerState<EntrySalaryScreen> {
                     TextFormField(
                       key: const ValueKey('openingBalance'),
                       controller: _balance,
-                      inputFormatters: [_amountFormatter],
+                      inputFormatters: [
+                        DecimalAmountInputFormatter(signed: true),
+                      ],
                       keyboardType: const TextInputType.numberWithOptions(
+                        signed: true,
                         decimal: true,
                       ),
                       textInputAction: TextInputAction.done,
@@ -192,8 +195,7 @@ class _EntrySalaryScreenState extends ConsumerState<EntrySalaryScreen> {
                         final n = _parse(v);
                         return n == null ||
                                 !n.isFinite ||
-                                n < 0 ||
-                                n > 999999999.99
+                                n.abs() > 999999999.99
                             ? l10n.openingInvalid
                             : null;
                       },

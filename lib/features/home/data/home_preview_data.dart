@@ -20,6 +20,8 @@ class HomePreviewData {
     this.bestDailyStreak = 12,
     this.isDemo = false,
     this.openingBalance = 0,
+    this.accountBalance,
+    this.catalog = TransactionCategory.values,
     List<Debt> debts = const [],
     required this.unreadNotificationCount,
     required List<SavingsGoalPreview> savingsGoals,
@@ -341,6 +343,8 @@ class HomePreviewData {
   final int bestDailyStreak;
   final bool isDemo;
   final double openingBalance;
+  final double? accountBalance;
+  final List<TransactionCategory> catalog;
   final List<Debt> debts;
   List<Debt> debtList({bool receivable = false}) =>
       debts.where((d) => d.receivable == receivable).toList()
@@ -367,32 +371,43 @@ class HomePreviewData {
       _flow(TransactionCategory.debt, TransactionKind.expense);
   double get collections =>
       _flow(TransactionCategory.debt, TransactionKind.income);
-  double get extraIncome =>
-      _flow(TransactionCategory.salary, TransactionKind.income);
-  double get carryover => moneyValue(
-    openingBalance +
-        transactions
-            .where(
-              (t) =>
-                  !inMonth(t) &&
-                  t.category != TransactionCategory.opening &&
-                  t.date.isBefore(referenceDate),
-            )
-            .fold<double>(
-              0,
-              (sum, t) =>
-                  sum +
-                  (t.kind == TransactionKind.income ? t.amount : -t.amount),
-            ),
-  );
+  double get extraIncome => accountBalance == null
+      ? _flow(TransactionCategory.salary, TransactionKind.income)
+      : moneyValue(
+          monthlyIncome -
+              _flow(TransactionCategory.salary, TransactionKind.income),
+        );
+  double get carryover => accountBalance != null
+      ? moneyValue(accountBalance! - monthlyIncome + monthlyExpenses)
+      : moneyValue(
+          openingBalance +
+              transactions
+                  .where(
+                    (t) =>
+                        !inMonth(t) &&
+                        t.category != TransactionCategory.opening &&
+                        t.date.isBefore(referenceDate),
+                  )
+                  .fold<double>(
+                    0,
+                    (sum, t) =>
+                        sum +
+                        (t.kind == TransactionKind.income
+                            ? t.amount
+                            : -t.amount),
+                  ),
+        );
   final int unreadNotificationCount;
   final List<SavingsGoalPreview> savingsGoals;
   final List<TransactionPreview> transactions;
   List<TransactionPreview> get recentTransactions =>
       transactions.take(4).toList(growable: false);
 
-  double get monthlyExpenseTotal =>
-      moneyValue(monthlyExpenses + monthlySubscriptions + repayments);
+  double get monthlyExpenseTotal => moneyValue(
+    monthlyExpenses +
+        (accountBalance == null ? monthlySubscriptions : 0) +
+        repayments,
+  );
   double get monthlyBalance => moneyValue(
     carryover +
         monthlyIncome -
@@ -427,6 +442,8 @@ class HomePreviewData {
     String? firstName,
     double? dailyLimit,
     double? todaySpent,
+    double? accountBalance,
+    List<TransactionCategory>? catalog,
     double? monthlyIncome,
     double? monthlyExpenses,
     double? monthlySubscriptions,
@@ -456,6 +473,8 @@ class HomePreviewData {
     debts: debts ?? this.debts,
     isDemo: isDemo,
     openingBalance: openingBalance,
+    accountBalance: accountBalance ?? this.accountBalance,
+    catalog: catalog ?? this.catalog,
     unreadNotificationCount:
         unreadNotificationCount ?? this.unreadNotificationCount,
     savingsGoals: savingsGoals ?? this.savingsGoals,
@@ -522,36 +541,58 @@ enum TransactionPreviewTitle {
 }
 
 enum TransactionCategory {
-  coffee,
-  market,
-  dining,
-  transport,
-  shopping,
-  bills,
-  other,
-  salary,
-  savings,
-  debt,
-  opening,
+  market('expense', 'market', LucideIcons.shoppingCart),
+  dining('expense', 'dining', LucideIcons.utensils),
+  coffee('expense', 'coffee', LucideIcons.coffee),
+  transport('expense', 'transport', LucideIcons.bus),
+  fuel('expense', 'fuel', LucideIcons.fuel),
+  car('expense', 'car', LucideIcons.car),
+  clothing('expense', 'clothing', LucideIcons.shirt),
+  shopping('expense', 'shopping', LucideIcons.shoppingBag),
+  technology('expense', 'technology', LucideIcons.laptop),
+  rent('expense', 'rent', LucideIcons.house),
+  bills('expense', 'bills', LucideIcons.receipt),
+  phoneInternet('expense', 'phone_internet', LucideIcons.wifi),
+  health('expense', 'health', LucideIcons.heartPulse),
+  entertainment('expense', 'entertainment', LucideIcons.popcorn),
+  sports('expense', 'sports', LucideIcons.dumbbell),
+  gift('expense', 'gift', LucideIcons.gift),
+  family('expense', 'family', LucideIcons.users),
+  subscription('subscription', 'subscription', LucideIcons.repeat),
+  other('expense', 'other', LucideIcons.ellipsis),
+  salary('salary', 'salary', LucideIcons.wallet),
+  bonus('income', 'bonus', LucideIcons.badgePlus),
+  freelance('income', 'freelance', LucideIcons.briefcase),
+  business('income', 'business', LucideIcons.store),
+  investment('income', 'investment', LucideIcons.chartNoAxesCombined),
+  rental('income', 'rental', LucideIcons.keyRound),
+  incomeGift('income', 'gift', LucideIcons.gift),
+  incomeOther('income', 'other', LucideIcons.circlePlus),
+  savings('savings', 'savings', LucideIcons.piggyBank),
+  debt('debt', 'debt', LucideIcons.receipt),
+  opening('opening_balance', 'opening_balance', LucideIcons.wallet),
+  adjustment(
+    'balance_adjustment',
+    'balance_adjustment',
+    LucideIcons.slidersHorizontal,
+  );
+
+  const TransactionCategory(this.type, this.code, this.icon);
+  final String type;
+  final String code;
+  final IconData icon;
+
+  bool get income => type == 'salary' || type == 'income';
+  bool get expense => type == 'expense' || type == 'subscription';
+
+  static TransactionCategory fromCode(String type, String? code) =>
+      values.firstWhere(
+        (c) => c.type == type && c.code == (code ?? type),
+        orElse: () => throw const FormatException('Unknown category'),
+      );
 }
 
 enum TransactionKind { expense, income }
-
-extension TransactionCategoryIcon on TransactionCategory {
-  IconData get icon => switch (this) {
-    TransactionCategory.coffee => LucideIcons.coffee,
-    TransactionCategory.market => LucideIcons.shoppingCart,
-    TransactionCategory.dining => LucideIcons.utensils,
-    TransactionCategory.transport => LucideIcons.car,
-    TransactionCategory.shopping => LucideIcons.shoppingBag,
-    TransactionCategory.bills => LucideIcons.receipt,
-    TransactionCategory.other => LucideIcons.ellipsis,
-    TransactionCategory.salary => LucideIcons.wallet,
-    TransactionCategory.savings => LucideIcons.piggyBank,
-    TransactionCategory.debt => LucideIcons.receipt,
-    TransactionCategory.opening => LucideIcons.wallet,
-  };
-}
 
 @immutable
 class TransactionPreview {
@@ -565,6 +606,7 @@ class TransactionPreview {
     this.customTitle,
     this.note,
     this.sourceId,
+    this.id,
   });
 
   final TransactionPreviewTitle title;
@@ -576,10 +618,13 @@ class TransactionPreview {
   final String? customTitle;
   final String? note;
   final String? sourceId;
+  final String? id;
+  double get signedAmount => kind == TransactionKind.expense ? -amount : amount;
   bool get linked =>
       category == TransactionCategory.savings ||
       category == TransactionCategory.debt ||
-      category == TransactionCategory.opening;
+      category == TransactionCategory.opening ||
+      category == TransactionCategory.adjustment;
   bool get isExpense => !linked && kind == TransactionKind.expense;
 
   TransactionPreview copyWith({
@@ -601,5 +646,6 @@ class TransactionPreview {
     customTitle: clearCustomTitle ? null : customTitle ?? this.customTitle,
     note: note ?? this.note,
     sourceId: sourceId,
+    id: id,
   );
 }

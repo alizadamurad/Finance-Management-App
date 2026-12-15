@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/presentation/sheets/balance_adjustment_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
@@ -47,6 +48,9 @@ class MonthlySummaryStrip extends StatelessWidget {
         Expanded(
           child: _SummaryCard(
             label: l10n.balanceTitle,
+            onTap: data.accountBalance == null
+                ? null
+                : () => showBalanceAdjustment(context, currencySymbol),
             value: CurrencyFormatter.format(
               data.monthlyBalance,
               locale: locale,
@@ -65,30 +69,46 @@ class _SummaryCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.valueColor,
+    this.onTap,
   });
 
   final String label;
   final String value;
   final Color? valueColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.finoColors;
 
-    return HomeCard(
+    final card = HomeCard(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.finoText.labelSmall?.copyWith(
-              fontSize: 12,
-              color: colors.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.finoText.labelSmall?.copyWith(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.edit_outlined,
+                  size: 13,
+                  color: colors.textSecondary,
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 2),
           FittedBox(
@@ -107,6 +127,12 @@ class _SummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).financeAdjust,
+      child: GestureDetector(onTap: onTap, child: card),
     );
   }
 }

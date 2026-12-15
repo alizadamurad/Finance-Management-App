@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+import 'package:finmanage/features/finance/data/finance_repository.dart';
+
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/auth/data/auth_links.dart';
@@ -228,7 +231,7 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
   bool _savingSetup = false;
   bool _signingOut = false;
 
-  double _openingBalance = 0;
+  final _setupId = const Uuid().v4();
   Future<void> _finishSetup(
     double salary,
     int day,
@@ -236,16 +239,17 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
   ) async {
     if (_savingSetup || _signingOut) return;
     setState(() => _savingSetup = true);
-    _openingBalance = openingBalance;
     try {
       await ref
           .read(currentUserProvider.notifier)
-          .saveSalary(
+          .setup(
+            _setupId,
             SalarySettings(
               amountMinor: (salary * 100).round(),
               payday: day,
               currency: ref.read(finoCurrencyProvider),
             ),
+            (openingBalance * 100).round(),
           );
     } on Exception catch (error) {
       _showFailure(error);
@@ -322,19 +326,41 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
         ),
       );
     }
-    final home = _home ??= HomePreviewData.empty(
-      firstName: user.firstName,
-      monthlySalary: salary.amount,
-      openingBalance: _openingBalance,
-      salaryDay: salary.payday,
-      salaryAutoRepeat: salary.repeatsMonthly,
-    );
+    final provider = financeSnapshotProvider(user.id);
+    final finance = ref.watch(provider);
+    final snapshot = finance.value;
+    if (snapshot == null) {
+      final l10n = AppLocalizations.of(context);
+      return Scaffold(
+        body: Center(
+          child: finance.hasError
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.financeLoadFailed),
+                    FilledButton(
+                      onPressed: () => ref.invalidate(provider),
+                      child: Text(l10n.entryProfileRetry),
+                    ),
+                    TextButton(
+                      onPressed: _signOut,
+                      child: Text(l10n.profileLogout),
+                    ),
+                  ],
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    final home = _home ??= snapshot.toHome(user);
     return NavigatorPopHandler<void>(
       onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
       child: _EntryWorkspace(
         profileName: user.name,
         profileEmail: user.email,
         home: home,
+        repository: ref.watch(financeRepositoryProvider),
+        cursor: snapshot.history.cursor,
         navigatorKey: _navigatorKey,
         onExit: _signOut,
       ),
@@ -350,11 +376,15 @@ class _EntryWorkspace extends StatelessWidget {
     required this.navigatorKey,
     required this.onExit,
     this.onCreateAccount,
+    this.repository,
+    this.cursor,
   });
 
   final String profileName;
   final String profileEmail;
   final HomePreviewData home;
+  final FinanceRepository? repository;
+  final String? cursor;
   final GlobalKey<NavigatorState> navigatorKey;
   final VoidCallback onExit;
   final VoidCallback? onCreateAccount;
@@ -375,7 +405,9 @@ class _EntryWorkspace extends StatelessWidget {
     );
     return ProviderScope(
       overrides: [
-        homePreviewProvider.overrideWith(() => HomePreviewController(home)),
+        homePreviewProvider.overrideWith(
+          () => HomePreviewController(home, repository, cursor),
+        ),
         subscriptionProvider.overrideWith(
           () => createAccount == null
               ? SubscriptionController(const [])

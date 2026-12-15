@@ -38,15 +38,7 @@ class StatisticsPreviewData {
       TransactionCategory.coffee: 3000.0,
     };
     categories = [
-      for (final c in const [
-        TransactionCategory.market,
-        TransactionCategory.dining,
-        TransactionCategory.shopping,
-        TransactionCategory.bills,
-        TransactionCategory.coffee,
-        TransactionCategory.transport,
-        TransactionCategory.other,
-      ])
+      for (final c in home.catalog.where((c) => c.expense))
         if ((current[c] ?? 0) > 0 || (previous[c] ?? 0) > 0)
           MonthlyCategoryPreview(
             c,

@@ -1,3 +1,5 @@
+import 'package:finmanage/features/finance/data/finance_repository.dart';
+import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/fino_currency.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
@@ -48,6 +50,22 @@ Future<bool> showProfilePreferences(BuildContext context, WidgetRef ref) async {
   );
   if (!context.mounted || result == null) return false;
 
+  if (result.currency != current.currency &&
+      ref.read(homePreviewProvider).accountBalance != null) {
+    try {
+      await ref.read(financeRepositoryProvider).changeCurrency(result.currency);
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).financeWriteFailed),
+          ),
+        );
+      }
+      return false;
+    }
+    if (!context.mounted) return false;
+  }
   final currency = ref.read(finoCurrencyProvider.notifier);
   final locale = ref.read(appLocaleProvider.notifier);
   await Future.wait([

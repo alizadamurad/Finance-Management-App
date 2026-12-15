@@ -2,7 +2,6 @@ import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
-import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
 import 'package:finmanage/features/statistics/data/statistics_report_data.dart';
 import 'package:finmanage/l10n/app_localizations.dart';

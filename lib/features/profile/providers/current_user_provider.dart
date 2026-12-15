@@ -1,4 +1,4 @@
-import 'package:finmanage/core/currency/currency_provider.dart';
+import 'package:finmanage/features/finance/data/finance_repository.dart';
 import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,13 +28,16 @@ class CurrentUserController extends AsyncNotifier<CurrentUser> {
         ref.read(authSessionProvider).value?.account.id != accountId) {
       throw const AuthFailure('session_expired');
     }
-    final salary = user.salary;
-    if (salary != null) {
-      await ref
-          .read(finoCurrencyProvider.notifier)
-          .setCurrency(salary.currency);
-    }
     return user;
+  }
+
+  Future<void> setup(String id, SalarySettings salary, int openingMinor) async {
+    final user = state.value;
+    if (user == null) throw const AuthFailure('session_expired');
+    final saved = await ref
+        .read(financeRepositoryProvider)
+        .setup(id, salary, openingMinor);
+    state = AsyncData(_activeUser(user.id).copyWith(salary: saved));
   }
 
   Future<SalarySettings> saveSalary(SalarySettings salary) async {

@@ -1,0 +1,235 @@
+import 'package:finmanage/core/currency/fino_currency.dart';
+import 'package:finmanage/core/network/api_client.dart';
+import 'package:finmanage/core/currency/currency_provider.dart';
+import 'package:finmanage/features/auth/data/auth_repository.dart';
+import 'package:finmanage/features/auth/providers/auth_session_provider.dart';
+import 'package:finmanage/features/home/data/home_preview_data.dart';
+import 'package:finmanage/features/profile/data/current_user.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final financeRepositoryProvider = Provider<FinanceRepository>(
+  (ref) => FinanceRepository(
+    ref.watch(authRepositoryProvider).api,
+    ref.watch(authSessionProvider.notifier),
+  ),
+);
+
+final financeSnapshotProvider = FutureProvider.autoDispose
+    .family<FinanceSnapshot, String>((ref, userId) async {
+      final snapshot = await ref.watch(financeRepositoryProvider).load();
+      if (!ref.mounted ||
+          ref.read(authSessionProvider).value?.account.id != userId) {
+        throw const AuthFailure('session_expired');
+      }
+      await ref
+          .read(finoCurrencyProvider.notifier)
+          .setCurrency(snapshot.currency);
+      return snapshot;
+    }, retry: (_, _) => null);
+
+typedef TransactionPage = ({List<TransactionPreview> items, String? cursor});
+
+class FinanceSnapshot {
+  const FinanceSnapshot(
+    this.balanceMinor,
+    this.currency,
+    this.catalog,
+    this.history,
+  );
+  final int balanceMinor;
+  final FinoCurrency currency;
+  final List<TransactionCategory> catalog;
+  final TransactionPage history;
+
+  HomePreviewData toHome(CurrentUser user) {
+    final salary = user.salary!;
+    final home = HomePreviewData.empty(
+      firstName: user.firstName,
+      monthlySalary: salary.amount,
+      salaryDay: salary.payday,
+      salaryAutoRepeat: salary.repeatsMonthly,
+      openingBalance:
+          history.items
+              .where((item) => item.category == TransactionCategory.opening)
+              .firstOrNull
+              ?.signedAmount ??
+          0,
+    );
+    var expenses = 0, income = 0, today = 0;
+    for (final item in history.items.where(home.inMonth)) {
+      if (item.linked) continue;
+      final minor = (item.amount * 100).round();
+      if (item.isExpense) {
+        expenses += minor;
+        if (item.date.day == home.referenceDate.day) today += minor;
+      } else {
+        income += minor;
+      }
+    }
+    return home.copyWith(
+      accountBalance: balanceMinor / 100,
+      catalog: catalog,
+      transactions: history.items,
+      monthlyExpenses: expenses / 100,
+      monthlyIncome: income / 100,
+      todaySpent: today / 100,
+    );
+  }
+}
+
+class FinanceRepository {
+  FinanceRepository(this._api, this._session);
+  final ApiClient _api;
+  final AuthSessionController _session;
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, [
+    Map<String, Object?>? body,
+  ]) => _session.withAccessToken((token) async {
+    final response = await _api.request(
+      method,
+      '/api/v1/$path',
+      body: body,
+      accessToken: token,
+    );
+    final json = _api.decode(response);
+    if (json is Map<String, dynamic>) return json;
+    throw const FormatException('Invalid finance response');
+  });
+
+  Future<SalarySettings> setup(
+    String id,
+    SalarySettings salary,
+    int openingMinor,
+  ) async => SalarySettings.fromJson(
+    await _send('POST', 'account/setup', {
+      ...salary.toJson(),
+      'id': id,
+      'openingBalanceMinor': openingMinor,
+    }),
+  );
+
+  Future<void> changeCurrency(FinoCurrency currency) async {
+    await _send('PATCH', 'account/settings', {'currencyCode': currency.code});
+  }
+
+  Future<FinanceSnapshot> load() async {
+    final account = await _send('GET', 'account');
+    final (catalog, history) = await (_categories(), _recentHistory()).wait;
+    return FinanceSnapshot(
+      account['balanceMinor'] as int,
+      FinoCurrency.fromCode(account['currencyCode'] as String),
+      catalog,
+      history,
+    );
+  }
+
+  Future<List<TransactionCategory>> _categories() async {
+    final result = await _send('GET', 'categories');
+    return [
+      for (final row in result['categories'] as List)
+        TransactionCategory.fromCode(
+          row['kind'] as String,
+          row['code'] as String,
+        ),
+    ];
+  }
+
+  // Load complete current/previous months for local comparisons. Older pages
+  // are requested by the transaction list, never used to derive the balance.
+  Future<TransactionPage> _recentHistory() async {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month - 1);
+    final items = <TransactionPreview>[];
+    String? cursor;
+    do {
+      final page = await pageAfter(cursor);
+      items.addAll(page.items);
+      cursor = page.cursor;
+    } while (cursor != null &&
+        items.isNotEmpty &&
+        !items.last.date.isBefore(start));
+    return (items: items, cursor: cursor);
+  }
+
+  Future<TransactionPage> pageAfter(String? cursor) async {
+    final result = await _send(
+      'GET',
+      'transactions?limit=50${cursor == null ? '' : '&cursor=$cursor'}',
+    );
+    return (
+      items: [
+        for (final row in result['items'] as List)
+          _parse(row as Map<String, dynamic>),
+      ],
+      cursor: result['nextCursor'] as String?,
+    );
+  }
+
+  Future<TransactionPreview> create(
+    String id,
+    TransactionPreview value,
+  ) async => _parse(
+    await _send('POST', 'transactions', {
+      'id': id,
+      'kind': value.category.type,
+      ..._fields(value),
+    }),
+  );
+
+  Future<TransactionPreview> update(TransactionPreview value) async =>
+      _parse(await _send('PATCH', 'transactions/${value.id}', _fields(value)));
+
+  Future<void> remove(String id) async {
+    await _send('DELETE', 'transactions/$id');
+  }
+
+  Future<TransactionPreview> adjust(String id, int target) async => _parse(
+    await _send('POST', 'account/adjust', {
+      'id': id,
+      'targetBalanceMinor': target,
+    }),
+  );
+
+  Map<String, Object?> _fields(TransactionPreview value) {
+    final date = value.date;
+    final time = value.time.split(':');
+    final occurred = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(time[0]),
+      int.parse(time[1]),
+    );
+    final now = DateTime.now();
+    return {
+      'categoryCode': value.category.code,
+      'amountMinor': (value.signedAmount * 100).round(),
+      'title': value.customTitle,
+      'occurredAt': (occurred.isAfter(now) ? now : occurred)
+          .toUtc()
+          .toIso8601String(),
+    };
+  }
+
+  TransactionPreview _parse(Map<String, dynamic> json) {
+    final minor = json['amountMinor'] as int;
+    final date = DateTime.parse(json['occurredAt'] as String).toLocal();
+    return TransactionPreview(
+      id: json['id'] as String,
+      category: TransactionCategory.fromCode(
+        json['kind'] as String,
+        json['categoryCode'] as String?,
+      ),
+      title: TransactionPreviewTitle.custom,
+      customTitle: json['title'] as String?,
+      note: json['note'] as String?,
+      amount: minor.abs() / 100,
+      kind: minor < 0 ? TransactionKind.expense : TransactionKind.income,
+      date: date,
+      time:
+          "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}",
+    );
+  }
+}

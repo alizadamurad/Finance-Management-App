@@ -1,4 +1,4 @@
-const supportedCurrencies = new Set(['TRY', 'USD', 'EUR', 'AZN', 'RUB']);
+export const supportedCurrencies = new Set(['TRY', 'USD', 'EUR', 'AZN', 'RUB']);
 const salaryFields = 'amount_minor,currency_code,payday,repeats_monthly';
 
 export function isSalaryInput({ amountMinor, currencyCode, payday, repeatsMonthly }) {

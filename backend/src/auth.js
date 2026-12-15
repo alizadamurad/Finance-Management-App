@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { authCodePattern } from '../auth-design/callback-link.js';
 import { createCurrentUserStore, displayName, isSalaryInput } from './current-user.js';
+import { createFinanceHandler, FinanceError, dataError } from './finance.js';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const maxRequestBytes = 16 * 1024;
@@ -149,7 +150,7 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       if (response.status === 401 && accessToken) throw new AuthError(401, 'session_expired');
-      if (path.startsWith('/rest/v1/')) throw new AuthError(503, 'auth_unavailable');
+      if (path.startsWith('/rest/v1/')) throw dataError(data?.code);
       // Older Auth responses use a numeric code and a separate string error_code.
       throw publicAuthError(response.status, data?.error_code ?? data?.code);
     }
@@ -158,7 +159,9 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
   }
 
   const callAuth = (path, options) => callSupabase('/auth/v1/' + path, options);
-  const currentUser = createCurrentUserStore((path, options) => callSupabase('/rest/v1/' + path, options));
+  const callData = (path, options) => callSupabase('/rest/v1/' + path, options);
+  const currentUser = createCurrentUserStore(callData);
+  const finance = createFinanceHandler({ callData, readBody, readBearer, sendJson });
 
   async function readSessionUser(accessToken) {
     const user = await callAuth('user', { accessToken, method: 'GET' });
@@ -322,22 +325,23 @@ export function createAuthHandler(projectUrl, publishableKey, sendJson, emailRed
   };
 
   return async function handleAuth(request, response, path) {
-    if (!Object.hasOwn(routes, path)) {
-      sendJson(response, 404, { error: 'not_found' });
-      return;
-    }
-    const method = path === '/api/v1/me' ? 'GET' : path.startsWith('/api/v1/me/') ? 'PUT' : 'POST';
-    if (request.method !== method) {
-      sendJson(response, 405, { error: 'method_not_allowed' }, { Allow: method });
-      return;
-    }
+    const isFinance = !Object.hasOwn(routes, path);
     try {
+      if (isFinance) {
+        await finance(request, response, path);
+        return;
+      }
+      const method = path === '/api/v1/me' ? 'GET' : path.startsWith('/api/v1/me/') ? 'PUT' : 'POST';
+      if (request.method !== method) {
+        sendJson(response, 405, { error: 'method_not_allowed' }, { Allow: method });
+        return;
+      }
       await routes[path](request, response);
     } catch (error) {
-      if (error instanceof AuthError) {
+      if (error instanceof AuthError || error instanceof FinanceError) {
         sendJson(response, error.status, { error: error.message });
       } else {
-        sendJson(response, 503, { error: 'auth_unavailable' });
+        sendJson(response, 503, { error: isFinance ? 'finance_unavailable' : 'auth_unavailable' });
       }
     }
   };

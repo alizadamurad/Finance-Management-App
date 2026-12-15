@@ -40,7 +40,7 @@ const handleAuth = createAuthHandler(
 
 const server = createServer({ requestTimeout: 15_000 }, async (request, response) => {
   const path = request.url?.split('?')[0];
-  if (path === '/api/v1/me' || path?.startsWith('/api/v1/me/') || path?.startsWith('/api/v1/auth/')) {
+  if (path?.startsWith('/api/v1/')) {
     await handleAuth(request, response, path);
     return;
   }

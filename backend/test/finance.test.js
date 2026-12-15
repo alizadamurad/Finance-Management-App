@@ -1,0 +1,111 @@
+import { Readable } from 'node:stream';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createAuthHandler } from '../src/auth.js';
+
+const id = 'cd310c03-f8c3-47c5-a55c-11054cda2890';
+const account = 'd57d866e-b884-45c5-8d8e-7ab94dc3ee82';
+const tx = { id, kind: 'expense', amountMinor: -1234, categoryCode: 'market', title: 'Ərzaq' };
+const row = { account_id: account, id, kind: 'expense', amount_minor: -1234, category_code: 'market',
+  title: 'Ərzaq', note: null, occurred_at: '2026-01-01T12:30:00.123456+00:00' };
+
+function api(t, upstream) {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    const result = await upstream(url, options, calls.length);
+    return result instanceof Response ? result : Response.json(result);
+  });
+  const handler = createAuthHandler(new URL('https://example.test'), 'test',
+    (res, status, body) => Object.assign(res, { status, body }));
+  return async (method, path, body, signedIn = true) => {
+    const request = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
+    request.method = method;
+    request.url = '/api/v1/' + path;
+    request.headers = { 'content-type': 'application/json', ...(signedIn && { authorization: 'Bearer session' }) };
+    const res = {};
+    await handler(request, res, request.url.split('?')[0]);
+    return { ...res, calls };
+  };
+}
+
+test('requires auth, validates fields, methods and cursor before forwarding writes', async t => {
+  const run = api(t, () => []);
+  assert.equal((await run('GET', 'account', null, false)).status, 401);
+  assert.equal((await run('GET', 'transactions?cursor=abcd')).status, 400);
+  assert.equal((await run('GET', 'transactions?limit=101')).status, 400);
+  assert.equal((await run('PATCH', 'transactions/' + id, { is_void: true })).status, 400);
+  assert.equal((await run('PATCH', 'transactions/' + id, { amountMinor: 1.2 })).status, 400);
+  assert.equal((await run('DELETE', 'transactions/not-uuid')).status, 400);
+  assert.equal((await run('POST', 'categories')).status, 405);
+  assert.equal((await run('POST', 'transactions', { ...tx, amountMinor: 100 })).status, 400);
+  assert.equal((await run('POST', 'account/adjust', { id, targetBalanceMinor: 0.123 })).status, 400);
+  assert.equal((await run('POST', 'account/setup', {})).calls.length, 0);
+});
+
+test('setup posts a single invoker RPC without client-supplied user ID', async t => {
+  const run = api(t, () => account);
+  const salary = { amountMinor: 80000, payday: 7, repeatsMonthly: false, currencyCode: 'AZN' };
+  const result = await run('POST', 'account/setup', { ...salary, openingBalanceMinor: 500, id, userId: id });
+  assert.equal(result.status, 201);
+  assert.deepEqual(result.body, salary);
+  const [{ url, options }] = result.calls;
+  assert.equal(url.pathname, '/rest/v1/rpc/setup_finance');
+  assert.equal(options.headers.Authorization, 'Bearer session');
+  assert.deepEqual(JSON.parse(options.body), { p_amount_minor: 80000, p_payday: 7, p_currency_code: 'AZN',
+    p_repeats_monthly: false, p_opening_minor: 500, p_id: id });
+});
+
+test('reads account and catalog and updates only display currency', async t => {
+  const run = api(t, url => ({
+    accounts: [{ id: account, balance_minor: -300 }], user_settings: [{ currency_code: 'AZN' }],
+    categories: [{ code: 'market', direction: 'expense', kind: 'expense' }],
+  })[url.pathname.split('/').at(-1)]);
+  assert.deepEqual((await run('GET','account')).body, { id: account, balanceMinor: -300, currencyCode: 'AZN' });
+  assert.equal((await run('GET','categories')).body.categories[0].code, 'market');
+  const saved = await run('PATCH','account/settings',{ currencyCode: 'AZN', user_id: id });
+  assert.deepEqual(JSON.parse(saved.calls.at(-1).options.body), { currency_code: 'AZN' });
+});
+
+test('create, edit, void and correction use the account and an explicit column allow-list', async t => {
+  const run = api(t, url => url.pathname.endsWith('accounts') ? [{ id: account }] : [row]);
+  const created = await run('POST', 'transactions', { ...tx, account_id: id, is_void: true });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.title, 'Ərzaq');
+  assert.deepEqual(JSON.parse(created.calls.at(-1).options.body),
+    { account_id: account, id, kind: 'expense', category_code: 'market', amount_minor: -1234, title: 'Ərzaq' });
+  const edited = await run('PATCH','transactions/' + id, { title: null, account_id: id });
+  assert.deepEqual(JSON.parse(edited.calls.at(-1).options.body), { title: null });
+  const removed = await run('DELETE','transactions/' + id);
+  const last = removed.calls.at(-1);
+  assert.equal(last.options.method,'PATCH');
+  assert.equal(last.url.searchParams.get('is_void'),'eq.false');
+  assert.equal(last.url.searchParams.get('id'),'eq.' + id);
+  assert.deepEqual(JSON.parse(last.options.body), { is_void: true });
+  const adjusted = await run('POST', 'account/adjust', { id, targetBalanceMinor: -125 });
+  assert.deepEqual(JSON.parse(adjusted.calls.at(-1).options.body),
+    { account_id: account, id, kind: 'balance_adjustment', target_balance_minor: -125 });
+  assert.ok(adjusted.calls.every(c => c.options.headers.Authorization === 'Bearer session'));
+});
+
+test('cursor preserves microseconds and ID for equal timestamps', async t => {
+  const run = api(t, (_, __, n) => n === 1 ? [row, { ...row, id: account }] : [{ ...row, id: account }]);
+  const page = await run('GET', 'transactions?limit=1');
+  assert.equal(page.body.items.length, 1);
+  assert.equal(page.calls[0].url.searchParams.get('limit'), '2');
+  const next = await run('GET', 'transactions?limit=1&cursor=' + page.body.nextCursor);
+  assert.equal(next.body.nextCursor, null);
+  assert.equal(next.calls.at(-1).url.searchParams.get('or'),
+    '(occurred_at.lt.' + row.occurred_at + ',and(occurred_at.eq.' + row.occurred_at + ',id.lt.' + id + '))');
+});
+
+test('identical retries return prior result while conflicts and hidden rows stay distinct', async t => {
+  const run = api(t, (url, options) => {
+    if (url.pathname.endsWith('accounts')) return [{ id: account }];
+    if (options.method === 'POST') return Response.json({ code: '23505' }, { status: 409 });
+    return options.method === 'GET' ? [row] : [];
+  });
+  assert.equal((await run('POST', 'transactions', tx)).body.id, id);
+  assert.equal((await run('POST', 'transactions', { ...tx, amountMinor: -500 })).status, 409);
+  assert.equal((await run('DELETE', 'transactions/' + id)).status, 404);
+});

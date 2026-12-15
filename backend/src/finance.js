@@ -76,7 +76,7 @@ function pageOptions(url) {
   const params = new URLSearchParams(url.split('?')[1]);
   const limit = params.get('limit') ?? '30';
   check(/^(?:[1-9]\d?|100)$/.test(limit));
-  const query = { select: columns, is_void: 'eq.false', order: 'occurred_at.desc,id.desc',
+  const query = { select: columns, voided_at: 'is.null', order: 'occurred_at.desc,id.desc',
     limit: Number(limit) + 1 };
   if (params.has('cursor')) {
     const cursor = params.get('cursor');
@@ -96,7 +96,7 @@ async function record(data, body) {
     if (error.status !== 409) throw error;
     // A lost response is safe to retry only for exactly the same active entry.
     const [saved] = await data('transactions', {
-      account_id: 'eq.' + body.account_id, id: 'eq.' + body.id, is_void: 'eq.false',
+      account_id: 'eq.' + body.account_id, id: 'eq.' + body.id, voided_at: 'is.null',
     });
     if (!saved || !Object.entries(body).every(([key, value]) =>
       key === 'occurred_at' ? Date.parse(saved[key]) === Date.parse(value) : saved[key] === value)) {
@@ -117,8 +117,10 @@ const routes = {
 
 export function createFinanceHandler({ callData, readBody, readBearer, sendJson }) {
   return async (request, response, path) => {
-    const id = /^\/api\/v1\/transactions\/([^/]+)$/.exec(path)?.[1];
-    const allowed = id ? ['PATCH', 'DELETE'] : routes[path];
+    const transaction = /^\/api\/v1\/transactions\/([^/]+)(\/restore)?$/.exec(path);
+    const id = transaction?.[1];
+    const restore = Boolean(transaction?.[2]);
+    const allowed = restore ? ['POST'] : id ? ['PATCH', 'DELETE'] : routes[path];
     if (!allowed) throw new FinanceError(404, 'not_found');
     const method = request.method;
     if (!allowed.includes(method)) {
@@ -133,8 +135,19 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
     const send = (payload, status = 200) => sendJson(response, status, payload);
     const body = ['POST', 'PATCH'].includes(method) ? await readBody(request) : {};
     if (id) {
-      const query = { id: 'eq.' + idOf(id), is_void: 'eq.false', select: columns };
-      const changes = method === 'DELETE' ? { is_void: true } : fields(body);
+      const query = {
+        id: 'eq.' + idOf(id), voided_at: restore ? 'not.is.null' : 'is.null', select: columns,
+      };
+      let changes;
+      if (restore) {
+        check(Object.keys(body).length === 0);
+        changes = { voided_at: null };
+      } else if (method === 'DELETE') {
+        // PostgreSQL assigns the deletion time, independent of client clocks.
+        changes = { voided_at: 'now' };
+      } else {
+        changes = fields(body);
+      }
       const [row] = await data('transactions', query, changes, 'PATCH');
       return send(entry(row));
     }

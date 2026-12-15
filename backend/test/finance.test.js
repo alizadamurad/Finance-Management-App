@@ -34,7 +34,7 @@ test('requires auth, validates fields, methods and cursor before forwarding writ
   assert.equal((await run('GET', 'account', null, false)).status, 401);
   assert.equal((await run('GET', 'transactions?cursor=abcd')).status, 400);
   assert.equal((await run('GET', 'transactions?limit=101')).status, 400);
-  assert.equal((await run('PATCH', 'transactions/' + id, { is_void: true })).status, 400);
+  assert.equal((await run('PATCH', 'transactions/' + id, { voided_at: null })).status, 400);
   assert.equal((await run('PATCH', 'transactions/' + id, { amountMinor: 1.2 })).status, 400);
   assert.equal((await run('DELETE', 'transactions/not-uuid')).status, 400);
   assert.equal((await run('POST', 'categories')).status, 405);
@@ -69,7 +69,7 @@ test('reads account and catalog and updates only display currency', async t => {
 
 test('create, edit, void and correction use the account and an explicit column allow-list', async t => {
   const run = api(t, url => url.pathname.endsWith('accounts') ? [{ id: account }] : [row]);
-  const created = await run('POST', 'transactions', { ...tx, account_id: id, is_void: true });
+  const created = await run('POST', 'transactions', { ...tx, account_id: id, voided_at: 'now' });
   assert.equal(created.status, 201);
   assert.equal(created.body.title, 'Ərzaq');
   assert.deepEqual(JSON.parse(created.calls.at(-1).options.body),
@@ -79,13 +79,33 @@ test('create, edit, void and correction use the account and an explicit column a
   const removed = await run('DELETE','transactions/' + id);
   const last = removed.calls.at(-1);
   assert.equal(last.options.method,'PATCH');
-  assert.equal(last.url.searchParams.get('is_void'),'eq.false');
+  assert.equal(last.url.searchParams.get('voided_at'),'is.null');
   assert.equal(last.url.searchParams.get('id'),'eq.' + id);
-  assert.deepEqual(JSON.parse(last.options.body), { is_void: true });
+  assert.deepEqual(JSON.parse(last.options.body), { voided_at: 'now' });
   const adjusted = await run('POST', 'account/adjust', { id, targetBalanceMinor: -125 });
   assert.deepEqual(JSON.parse(adjusted.calls.at(-1).options.body),
     { account_id: account, id, kind: 'balance_adjustment', target_balance_minor: -125 });
   assert.ok(adjusted.calls.every(c => c.options.headers.Authorization === 'Bearer session'));
+});
+
+test('restore only updates the original voided row with the caller session', async t => {
+  const run = api(t, (_, __, n) => n === 1 ? [row] : []);
+  const path = 'transactions/' + id + '/restore';
+  assert.equal((await run('POST', path, {}, false)).status, 401);
+  assert.equal((await run('DELETE', path)).status, 405);
+  assert.equal((await run('POST', path, { amountMinor: -100 })).status, 400);
+  const restored = await run('POST', path, {});
+  assert.equal(restored.status, 200);
+  assert.equal(restored.body.id, id);
+  assert.equal(restored.calls.length, 1);
+  const [{ url, options }] = restored.calls;
+  assert.equal(url.pathname, '/rest/v1/transactions');
+  assert.equal(url.searchParams.get('id'), 'eq.' + id);
+  assert.equal(url.searchParams.get('voided_at'), 'not.is.null');
+  assert.equal(options.method, 'PATCH');
+  assert.equal(options.headers.Authorization, 'Bearer session');
+  assert.deepEqual(JSON.parse(options.body), { voided_at: null });
+  assert.equal((await run('POST', path, {})).status, 404);
 });
 
 test('cursor preserves microseconds and ID for equal timestamps', async t => {
@@ -93,6 +113,7 @@ test('cursor preserves microseconds and ID for equal timestamps', async t => {
   const page = await run('GET', 'transactions?limit=1');
   assert.equal(page.body.items.length, 1);
   assert.equal(page.calls[0].url.searchParams.get('limit'), '2');
+  assert.equal(page.calls[0].url.searchParams.get('voided_at'), 'is.null');
   const next = await run('GET', 'transactions?limit=1&cursor=' + page.body.nextCursor);
   assert.equal(next.body.nextCursor, null);
   assert.equal(next.calls.at(-1).url.searchParams.get('or'),

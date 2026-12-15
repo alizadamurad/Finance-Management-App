@@ -213,9 +213,10 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   }
 
   Future<void> restoreTransaction(TransactionPreview transaction) async {
+    if (transaction.linked) return;
     final saved = _repository == null
         ? transaction
-        : await _repository.create(const Uuid().v4(), transaction);
+        : await _repository.restore(transaction.id!);
     if (ref.mounted) _replace(null, saved);
   }
 

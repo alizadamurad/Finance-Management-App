@@ -12,7 +12,8 @@
 | GET /api/v1/transactions | 1–100 arası `limit` ve isteğe bağlı `cursor` alır. Sonraki sayfaya `nextCursor` ile geçilir. |
 | POST /api/v1/transactions | `id`, `kind`, `categoryCode`, işaretli `amountMinor` ve isteğe bağlı `title`, `note`, `occurredAt` alır. |
 | PATCH /api/v1/transactions/{id} | Tutar, aynı tür içindeki kategori, başlık, not ve tarih değiştirilebilir. |
-| DELETE /api/v1/transactions/{id} | İşlemi iptal eder. Uygulamada geri alma aynı içerikle yeni bir kayıt oluşturur. |
+| DELETE /api/v1/transactions/{id} | İşlemi geçmişten kaldırır ve bakiyeye etkisini geri alır. |
+| POST /api/v1/transactions/{id}/restore | Boş JSON nesnesi `{}` ile aynı işlemi 7 gün içinde geri yükler. |
 
 ## Hesap kurulumu
 
@@ -35,9 +36,23 @@ Node.js, Supabase'e kullanıcının erişim belirteciyle bağlanır. Hesap kimli
 
 Tutarlar en küçük para biriminde işaretli tam sayıdır. Örneğin 12,50 ₼ harcama için `-1250` gönderilir. Tarih belirtilmezse veritabanı zamanı kullanılır. Gelecek tarih kabul edilmez.
 
-Düzeltmede sadece `target_balance_minor` ile hedef bakiyeyi gönder. Hesap satırı kilitlenir ve fark yazılır. Aynı bakiyeye düzeltme gönderme. Açılış ve düzeltme kayıtları değiştirilemez. Düzenlenen işlemlerde yalnızca fark bakiyeye yansır. İptal için `is_void = true` yap. İptal geri alınamaz. İşlem kimliği tekrar kullanılamaz.
+Düzeltmede sadece `target_balance_minor` ile hedef bakiyeyi gönder. Hesap satırı kilitlenir ve fark yazılır. Aynı bakiyeye düzeltme gönderme. Açılış ve düzeltme kayıtları değiştirilemez. Düzenlenen işlemlerde yalnızca fark bakiyeye yansır.
 
-Geçmişte ve raporlarda `not is_void` filtresini uygula. Sayfalama için `(occurred_at, id)` ikilisini azalan sırada kullan. Bakiyeyi denetlemek için aktif işlemlerin `amount_minor` toplamını `accounts.balance_minor` ile karşılaştır. Açılış ve düzeltme satırlarını aylık gelir, gider ve günlük limit hesaplarına katma.
+Geçmişte ve raporlarda `voided_at is null` filtresini uygula. Sayfalama için `(occurred_at, id)` ikilisini azalan sırada kullan. Bakiyeyi denetlemek için aktif işlemlerin `amount_minor` toplamını `accounts.balance_minor` ile karşılaştır. Açılış ve düzeltme satırlarını aylık gelir, gider ve günlük limit hesaplarına katma.
+
+## Silme ve geri alma
+
+Silme zamanını PostgreSQL belirler. Geri alma aynı satırda `voided_at` alanını temizler. İşlemin kimliği, tutarı, tarihi ve notu korunur. Silme veya geri alma sırasında diğer alanlar değiştirilemez. Kullanıcıya ait olmayan, süresi dolan veya zaten geri yüklenen işlemler için geri alma isteği 404 döner.
+
+Supabase Cron görevi `finmanage-purge-voided-transactions` her gün 23.00 UTC'de (Bakü saatiyle 03.00) çalışır. Silinmesinin üzerinden en az 168 saat geçen satırları kalıcı olarak kaldırır. Bu adım bakiyeyi değiştirmez. Geçiş öncesi silinenlerin süresi ilk migrasyonla başlar.
+
+### Sürüm geçişi
+
+`transaction_restore_and_cleanup` migrasyonu geçiş boyunca `legacy_void` tetikleyicisiyle `is_void` ve `voided_at` alanlarını eşit tutar. Yeni API yalnızca `voided_at` kullanır. Eski mobil sürümler geri alırken yeni kayıt oluşturur. Yeni mobil sürüm için `/restore` desteği gerekir.
+
+- API geri alınacaksa `/restore` desteğini koru. Önceki API silme ve listelemede geçici sütunu kullanabilir ancak geri alma yolunu tanımaz. Bu durumda yeni istemcide geri alma başarısız olur.
+- Eski API'ye geri dönüş gerekmiyorsa ve mobil dağıtım doğrulandıysa `supabase/pending/retire_is_void.sql` taslağını incele. Otomatik migrasyonlara dahil değildir. Uygulamadan önce şema yedeğini ve geri dönüşü doğrula. Taslak, alanlar tutarsızsa durur.
+- Sütun kaldırıldıktan sonra eski bir API'ye dönmeden önce geçici boolean alanını `voided_at is not null` değerinden yeniden oluştur. Eski indeks, sütun güncelleme izni ve `legacy_void` tetikleyicisini geri yükle. Kalıcı olarak temizlenmiş satırlar bu işlemle kurtarılamaz.
 
 ## Kategoriler
 
@@ -49,4 +64,4 @@ Birikim ve borç türleri şemada ayrılmıştır. İlgili hesaplarla ilişki ku
 
 Dağıtımdan sonra salt okunur `supabase/tests/verify_finance.sql` kontrolü 19 gider, 8 gelir kategorisi ve RLS etkin 4 tablo göstermelidir. Eksik kurulum, tutarsız bakiye ve açık tetikleyici sayıları 0, doğrudan bakiye yazma ve anonim okuma izinleri `false` olmalıdır.
 
-Tüm migrasyonların uygulandığı geçici bir Supabase veritabanında `psql -v ON_ERROR_STOP=1 -f supabase/tests/finance.sql` çalıştır. Test iki geçici kullanıcıyla sahiplik, kayıt tekrarı, eksi bakiye, düzenleme, iptal ve düzeltme kurallarını sınar. Sonunda işlemi geri alır.
+Tüm migrasyonların uygulandığı geçici bir Supabase veritabanında `psql -v ON_ERROR_STOP=1 -f supabase/tests/finance.sql` çalıştır. Test iki geçici kullanıcıyla sahiplik, kayıt tekrarı, eksi bakiye, düzenleme, silme, geri alma, süre sonu, temizlik ve düzeltme kurallarını sınar. Sonunda işlemi geri alır.

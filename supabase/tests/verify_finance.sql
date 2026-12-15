@@ -7,7 +7,7 @@ select
   (select count(*) from public.accounts a
     left join (
       select account_id, sum(amount_minor) as total from public.transactions
-      where not is_void group by account_id
+      where voided_at is null group by account_id
     ) t on t.account_id = a.id
     where a.balance_minor <> coalesce(t.total, 0)) as inconsistent_balances,
   (select count(*) from public.categories where direction = 'expense') as expense_categories,
@@ -16,5 +16,7 @@ select
     and tablename in ('accounts','user_settings','categories','transactions')) as protected_tables,
   has_column_privilege('authenticated','public.accounts','balance_minor','UPDATE') as direct_balance_edit,
   has_table_privilege('anon','public.transactions','SELECT') as anonymous_history,
+  (select count(*) from cron.job where jobname = 'finmanage-purge-voided-transactions'
+    and active and schedule = '0 23 * * *') as cleanup_jobs,
   (select count(*) from pg_proc where pronamespace = 'finmanage_private'::regnamespace
     and has_function_privilege('authenticated',oid,'execute')) as exposed_triggers;

@@ -108,6 +108,71 @@ void main() {
     },
   );
 
+  test('undo restores the same expense and totals only after success', () async {
+    var reject = true;
+    final expense = {
+      ...row('original', 'expense', 'market', -125),
+      'note': 'Ərzaq',
+    };
+    final api = repository(
+      MockClient((request) async {
+        expect(request.headers['authorization'], 'Bearer test-session');
+        switch (request.method) {
+          case 'GET':
+            return send({'items': [expense], 'nextCursor': null});
+          case 'DELETE':
+            expect(request.url.path, '/api/v1/transactions/original');
+            return send(expense);
+          case 'POST':
+            expect(request.url.path, '/api/v1/transactions/original/restore');
+            expect(jsonDecode(request.body), isEmpty);
+            if (reject) {
+              return http.Response('{"error":"finance_unavailable"}', 503);
+            }
+            return send(expense);
+          default:
+            fail('Unexpected request');
+        }
+      }),
+    );
+    final snapshot = FinanceSnapshot(
+      875,
+      FinoCurrency.azn,
+      const [TransactionCategory.market],
+      await api.pageAfter(null),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionProvider.overrideWith(
+          () => SubscriptionController(const []),
+        ),
+        homePreviewProvider.overrideWith(
+          () => HomePreviewController(snapshot.toHome(user), api),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(homePreviewProvider.notifier);
+    HomePreviewData home() => container.read(homePreviewProvider);
+    final original = home().transactions.single;
+    await controller.removeTransaction(original);
+    expect(home().monthlyBalance, 10);
+    expect(home().todaySpent, 0);
+    await expectLater(
+      controller.restoreTransaction(original),
+      throwsA(isA<AuthFailure>()),
+    );
+    expect(home().transactions, isEmpty);
+    expect(home().monthlyBalance, 10);
+    reject = false;
+    await controller.restoreTransaction(original);
+    expect(home().transactions.single.id, original.id);
+    expect(home().transactions.single.note, 'Ərzaq');
+    expect(home().monthlyBalance, 8.75);
+    expect(home().monthlyExpenses, 1.25);
+    expect(home().todaySpent, 1.25);
+  });
+
   test('remote mutations use minor units, preserve Unicode, and failed writes leave state intact', () async {
     var reject = true;
     final api = repository(

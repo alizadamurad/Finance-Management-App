@@ -185,6 +185,9 @@ class FinanceRepository {
     await _send('DELETE', 'transactions/$id');
   }
 
+  Future<TransactionPreview> restore(String id) async =>
+      _parse(await _send('POST', 'transactions/$id/restore', const {}));
+
   Future<TransactionPreview> adjust(String id, int target) async => _parse(
     await _send('POST', 'account/adjust', {
       'id': id,

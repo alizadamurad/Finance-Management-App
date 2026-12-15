@@ -119,9 +119,30 @@ begin
 
   update public.transactions set amount_minor = -12001 where id = purchase;
   assert (select balance_minor from public.accounts) = -2001;
-  update public.transactions set is_void = true where id = purchase;
-  update public.transactions set is_void = false where id = purchase;
+  assert not has_column_privilege('authenticated','public.transactions','voided_at','INSERT');
+  update public.transactions set voided_at = now() - interval '30 days' where id = purchase;
+  assert (select voided_at = statement_timestamp() from public.transactions where id = purchase);
+  assert (select balance_minor from public.accounts) = 10000;
+  begin
+    update public.transactions set voided_at = null, amount_minor = -10 where id = purchase;
+    raise exception 'Edit during restore succeeded';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    update public.transactions set voided_at = now() where id = purchase;
+    raise exception 'Retention was reset';
+  exception when invalid_parameter_value then null;
+  end;
+  update public.transactions set voided_at = null where id = purchase and voided_at is not null;
+  assert found;
+  assert (select count(*) from public.transactions) = 2;
+  assert (select note = 'Sınaq əı' and amount_minor = -12001 and voided_at is null
+          from public.transactions where id = purchase);
+  assert (select balance_minor from public.accounts) = -2001;
+  update public.transactions set voided_at = null where id = purchase and voided_at is not null;
   assert not found;
+  assert (select balance_minor from public.accounts) = -2001;
+  update public.transactions set voided_at = 'now' where id = purchase;
   assert (select balance_minor from public.accounts) = 10000;
   insert into public.transactions (account_id,id,kind,category_code,amount_minor)
     values (a,gen_random_uuid(),'income','bonus',2500);
@@ -151,10 +172,10 @@ begin
       currency_code = excluded.currency_code, payday = excluded.payday,
       repeats_monthly = excluded.repeats_monthly;
   assert (select count(*) from public.accounts) = 1;
-  assert (select count(*) from public.transactions where not is_void) = 3;
+  assert (select count(*) from public.transactions where voided_at is null) = 3;
   assert (select currency_code from public.user_settings) = 'USD';
   assert (select balance_minor from public.accounts) = 10000;
-  assert (select sum(amount_minor) from public.transactions where not is_void) = 10000;
+  assert (select sum(amount_minor) from public.transactions where voided_at is null) = 10000;
 end;
 $test$;
 
@@ -162,7 +183,9 @@ select set_config('request.jwt.claim.sub', current_setting('test.bob'), true);
 do $test$
 begin
   assert not exists (select 1 from public.transactions);
-  update public.transactions set is_void = true;
+  update public.transactions set voided_at = 'now';
+  assert not found;
+  update public.transactions set voided_at = null where voided_at is not null;
   assert not found;
   assert (select balance_minor from public.accounts) = 0;
   assert (select currency_code from public.user_settings) = 'TRY';
@@ -176,6 +199,31 @@ end;
 $test$;
 
 reset role;
+-- Only the database owner can seed an already expired row.
+select set_config('test.expired', gen_random_uuid()::text, true);
+insert into public.transactions (account_id,id,kind,category_code,amount_minor,voided_at)
+  values (current_setting('test.bob_account')::uuid, current_setting('test.expired')::uuid,
+    'expense','market',-50,statement_timestamp() - interval '169 hours');
+set local role authenticated;
+do $expiry$
+begin
+  update public.transactions set voided_at = null where id = current_setting('test.expired')::uuid;
+  assert not found;
+end;
+$expiry$;
+reset role;
+do $purge$
+declare
+  stamp timestamptz := (select updated_at from public.accounts where user_id = current_setting('test.bob')::uuid);
+begin
+  perform finmanage_private.purge_voided_transactions();
+  assert not exists (select 1 from public.transactions where id = current_setting('test.expired')::uuid);
+  assert (select updated_at = stamp and balance_minor = 1234 from public.accounts
+          where user_id = current_setting('test.bob')::uuid);
+  assert (select count(*) from public.transactions t join public.accounts a on a.id = t.account_id
+          where a.user_id = current_setting('test.alice')::uuid and t.voided_at is not null) = 1;
+end;
+$purge$;
 delete from auth.users where id = current_setting('test.alice')::uuid;
 do $test$
 begin

@@ -1,9 +1,9 @@
--- Draft only. Excluded from db push until the API rollback window closes.
--- Run as one migration after confirming all writers use voided_at.
+-- Preserve all transaction IDs and deletion timestamps. Stop if the legacy flag disagrees.
+set local lock_timeout = '5s';
 lock table public.transactions in access exclusive mode;
 do $check$
 begin
-  if exists (select 1 from public.transactions where is_void <> (voided_at is not null)) then
+  if exists (select 1 from public.transactions where is_void is distinct from (voided_at is not null)) then
     raise exception 'Legacy void status differs from voided_at';
   end if;
 end;

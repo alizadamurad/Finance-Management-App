@@ -2,6 +2,14 @@
 begin;
 set local plpgsql.check_asserts = on;
 
+do $schema$
+begin
+  assert not exists (select 1 from pg_attribute
+    where attrelid = 'public.transactions'::regclass and attname = 'is_void' and not attisdropped);
+  assert to_regprocedure('finmanage_private.sync_legacy_void()') is null;
+end;
+$schema$;
+
 select set_config('test.alice', gen_random_uuid()::text, true),
        set_config('test.bob', gen_random_uuid()::text, true);
 

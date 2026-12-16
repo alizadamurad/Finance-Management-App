@@ -46,13 +46,11 @@ Silme zamanını PostgreSQL belirler. Geri alma aynı satırda `voided_at` alan�
 
 Supabase Cron görevi `finmanage-purge-voided-transactions` her gün 23.00 UTC'de (Bakü saatiyle 03.00) çalışır. Silinmesinin üzerinden en az 168 saat geçen satırları kalıcı olarak kaldırır. Bu adım bakiyeyi değiştirmez. Geçiş öncesi silinenlerin süresi ilk migrasyonla başlar.
 
-### Sürüm geçişi
+### Sürüm uyumluluğu
 
-`transaction_restore_and_cleanup` migrasyonu geçiş boyunca `legacy_void` tetikleyicisiyle `is_void` ve `voided_at` alanlarını eşit tutar. Yeni API yalnızca `voided_at` kullanır. Eski mobil sürümler geri alırken yeni kayıt oluşturur. Yeni mobil sürüm için `/restore` desteği gerekir.
+`retire_is_void` migrasyonu iki alanın tutarlı olduğunu doğrular, ardından eski sütunu ve geçici senkronizasyon tetikleyicisini kaldırır. Silinme durumu yalnızca `voided_at` alanında tutulur. API sürümü `voided_at` ve `/restore` desteğini içermelidir. Eski mobil sürümler geri alırken yeni kayıt oluşturur.
 
-- API geri alınacaksa `/restore` desteğini koru. Önceki API silme ve listelemede geçici sütunu kullanabilir ancak geri alma yolunu tanımaz. Bu durumda yeni istemcide geri alma başarısız olur.
-- Eski API'ye geri dönüş gerekmiyorsa ve mobil dağıtım doğrulandıysa `supabase/pending/retire_is_void.sql` taslağını incele. Otomatik migrasyonlara dahil değildir. Uygulamadan önce şema yedeğini ve geri dönüşü doğrula. Taslak, alanlar tutarsızsa durur.
-- Sütun kaldırıldıktan sonra eski bir API'ye dönmeden önce geçici boolean alanını `voided_at is not null` değerinden yeniden oluştur. Eski indeks, sütun güncelleme izni ve `legacy_void` tetikleyicisini geri yükle. Kalıcı olarak temizlenmiş satırlar bu işlemle kurtarılamaz.
+Eski sütunu kullanan bir API sürümüne dönmek gerekirse önce ayrı bir migrasyonla `is_void` değerlerini `voided_at is not null` ifadesinden yeniden oluştur. Eski indeks, sütun güncelleme izni ve `legacy_void` tetikleyicisini geri yükle. Kalıcı olarak temizlenmiş satırlar bu işlemle kurtarılamaz.
 
 ## Kategoriler
 

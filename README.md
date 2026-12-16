@@ -37,7 +37,7 @@ adb reverse tcp:3000 tcp:3000
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000
 ```
 
-Farklı bir sunucu kullanmak için `API_BASE_URL` değerini derleme sırasında verebilirsin. Yayın derlemesi yalnızca HTTPS bağlantılarını kabul eder. Uygulama oturum yenileme anahtarını her sunucu için ayrı saklar. Sunucu değiştiğinde tekrar giriş yapman gerekebilir.
+Farklı bir sunucu kullanmak için `API_BASE_URL` değerini derleme sırasında verebilirsin. Yayın derlemesi yalnızca HTTPS bağlantılarını kabul eder. Mobil uygulama oturumu her sunucu için ayrı bir güvenli kayıtta saklar ve açılışta `/me` ile doğrular. Sunucu değiştiğinde tekrar giriş yapman gerekebilir.
 
 ### Render
 

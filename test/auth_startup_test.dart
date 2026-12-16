@@ -1,6 +1,7 @@
 import 'package:finmanage/app/finmanage_app.dart';
 import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/features/auth/data/auth_repository.dart';
+import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,6 +59,11 @@ void main() {
       final l10n = AppLocalizationsEn();
       expect(refreshRequests, storageFails ? 0 : 1);
       expect(find.text(l10n.authRestoreFailed), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsNothing);
+      await tester.tap(find.text(l10n.entryProfileRetry));
+      await tester.pumpAndSettle();
+      expect(refreshRequests, storageFails ? 0 : 2);
+      expect(find.byType(OnboardingScreen), findsNothing);
 
       final signIn = find.widgetWithText(TextButton, l10n.entrySignIn);
       await tester.ensureVisible(signIn);

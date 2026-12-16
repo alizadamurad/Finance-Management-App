@@ -217,29 +217,11 @@ class _CategoryComparisonRowState extends State<_CategoryComparisonRow> {
     final change = item.previousAmount == 0
         ? l10n.statsCategoryNew
         : '$sign${CurrencyFormatter.formatPercent(item.changePercent.abs(), locale: locale)}';
-    final (icon, accent) = switch (item.category) {
-      TransactionCategory.market => (
-        item.category.icon,
-        FinoCategoryColors.market,
-      ),
-      TransactionCategory.dining => (
-        item.category.icon,
-        FinoCategoryColors.yemeIcme,
-      ),
-      TransactionCategory.shopping => (
-        item.category.icon,
-        FinoCategoryColors.alisveris,
-      ),
-      TransactionCategory.bills => (LucideIcons.zap, FinoCategoryColors.fatura),
-      TransactionCategory.coffee => (
-        item.category.icon,
-        FinoCategoryColors.kahve,
-      ),
-      TransactionCategory.transport => (
-        item.category.icon,
-        FinoCategoryColors.ulasim,
-      ),
-      _ => (LucideIcons.layers, FinoCategoryColors.diger),
+    final accent = transactionCategoryColor(context, item.category);
+    final icon = switch (item.category) {
+      TransactionCategory.bills => LucideIcons.zap,
+      TransactionCategory.other => LucideIcons.layers,
+      _ => item.category.icon,
     };
     final title = context.finoText.labelMedium?.copyWith(
       fontSize: 11.5,

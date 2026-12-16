@@ -16,11 +16,13 @@ class FinmanageShell extends ConsumerStatefulWidget {
     required this.onSignOut,
     required this.profileName,
     required this.profileEmail,
+    this.loadingHome,
   });
 
   final VoidCallback onSignOut;
   final String profileName;
   final String profileEmail;
+  final Widget? loadingHome;
 
   @override
   ConsumerState<FinmanageShell> createState() => _FinmanageShellState();
@@ -33,6 +35,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   @override
   Widget build(BuildContext context) {
     final currency = ref.watch(finoCurrencyProvider);
+    final loading = widget.loadingHome != null;
     final pages = [
       HomeScreen(
         onManageSubscriptionsTap: _openSubscriptions,
@@ -54,16 +57,21 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
     return Scaffold(
       body: CurrencySymbolScope(
         symbol: currency.symbol,
-        child: IndexedStack(index: _selectedIndex, children: pages),
+        child:
+            widget.loadingHome ??
+            IndexedStack(index: _selectedIndex, children: pages),
       ),
-      bottomNavigationBar: HomeBottomNavigation(
-        selectedIndex: _selectedIndex,
-        onHomeTap: () => _selectTab(0),
-        onTransactionsTap: () => _selectTab(1),
-        onQuickAddTap: () =>
-            showQuickAddSheet(context, ref, currencySymbol: currency.symbol),
-        onStatisticsTap: () => _selectTab(2),
-        onProfileTap: () => _selectTab(3),
+      bottomNavigationBar: IgnorePointer(
+        ignoring: loading,
+        child: HomeBottomNavigation(
+          selectedIndex: _selectedIndex,
+          onHomeTap: () => _selectTab(0),
+          onTransactionsTap: () => _selectTab(1),
+          onQuickAddTap: () =>
+              showQuickAddSheet(context, ref, currencySymbol: currency.symbol),
+          onStatisticsTap: () => _selectTab(2),
+          onProfileTap: () => _selectTab(3),
+        ),
       ),
     );
   }

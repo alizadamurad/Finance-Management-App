@@ -1,13 +1,15 @@
-import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
+import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
+import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
+import 'package:finmanage/features/finance/presentation/finance_components.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> showDailyLimitSheet(BuildContext context, WidgetRef ref) async {
@@ -42,16 +44,13 @@ class DailyLimitSheet extends ConsumerStatefulWidget {
 }
 
 class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
-  late final TextEditingController _controller;
+  late final _controller = TextEditingController(
+    text: NumberFormat(
+      '0.##',
+      Localizations.localeOf(context).toString(),
+    ).format(ref.read(homePreviewProvider).dailyLimit),
+  );
   String? _validationError;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: ref.read(homePreviewProvider).dailyLimit.toStringAsFixed(0),
-    );
-  }
 
   @override
   void dispose() {
@@ -108,8 +107,10 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
               const SizedBox(height: 13),
               TextField(
                 controller: _controller,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [DecimalAmountInputFormatter()],
                 onChanged: (_) => setState(() => _validationError = null),
                 textAlign: TextAlign.center,
                 style: context.finoText.headlineMedium?.copyWith(
@@ -166,10 +167,8 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
   }
 
   void _save() {
-    final amount = double.tryParse(
-      _controller.text.trim().replaceAll(',', '.'),
-    );
-    if (amount == null || amount < 0) {
+    final amount = parseCash(_controller.text);
+    if (amount == null) {
       setState(
         () =>
             _validationError = AppLocalizations.of(context)

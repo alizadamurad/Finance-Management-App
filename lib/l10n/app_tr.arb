@@ -985,6 +985,8 @@
   "financeCategoryIncomeOther": "Diğer gelir",
   "financeCategoryAdjustment": "Bakiye düzeltmesi",
   "financeLoadFailed": "Hesap bilgileri yüklenemedi. Lütfen tekrar dene.",
+  "homeLoading": "Hesap bilgilerin yükleniyor",
+  "homeRefreshFailed": "Bilgiler yenilenemedi. Önceki verilerin gösteriliyor.",
   "financeWriteFailed": "Değişiklik doğrulanamadı. Bağlantını kontrol edip tekrar dene.",
   "financeAdjust": "Bakiyeyi düzelt",
   "financeTarget": "Güncel bakiye",

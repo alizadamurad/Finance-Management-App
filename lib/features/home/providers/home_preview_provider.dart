@@ -1,4 +1,6 @@
 import 'package:finmanage/features/finance/data/finance_repository.dart';
+import 'package:finmanage/core/currency/currency_provider.dart';
+import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:finmanage/core/formatting/money_value.dart';
 import 'package:finmanage/features/debts/data/debt.dart';
@@ -21,13 +23,66 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   String? _cursor;
   bool get hasMore => _cursor != null;
   bool _loadingMore = false;
+  int _revision = 0;
+  Future<void>? _refresh;
+
+  Future<void> refresh() =>
+      _refresh ??= _reload().whenComplete(() => _refresh = null);
+
+  Future<void> _reload() async {
+    final repository = _repository;
+    if (repository == null) return;
+    final revision = _revision;
+    final previous = ref.read(currentUserProvider).requireValue;
+    final profile = ref.read(currentUserProvider.notifier);
+    final currency = ref.read(finoCurrencyProvider);
+    final (user, snapshot) = await (
+      profile.fetchLatest(),
+      repository.load(),
+    ).wait;
+    // A slow response must not roll back an edit made during the refresh.
+    if (!ref.mounted ||
+        revision != _revision ||
+        !identical(previous, ref.read(currentUserProvider).value) ||
+        currency != ref.read(finoCurrencyProvider)) {
+      return;
+    }
+
+    if (user.salary == null) {
+      profile.applyLatest(user);
+      return;
+    }
+    final fresh = snapshot.toHome(user);
+    // Debt and savings transfers are local until their APIs are available.
+    final local = state.transactions.where(
+      (item) => item.id == null && item.sourceId != null,
+    );
+    final items = local.isEmpty
+        ? fresh.transactions
+        : ([...fresh.transactions, ...local]..sort(_newestFirst));
+    _revision++;
+    _cursor = snapshot.history.cursor;
+    state = fresh.copyWith(
+      dailyLimit: state.dailyLimit,
+      unreadNotificationCount: state.unreadNotificationCount,
+      monthlySubscriptions: state.monthlySubscriptions,
+      savingsGoals: state.savingsGoals,
+      debts: state.debts,
+      transactions: items,
+    );
+    profile.applyLatest(user);
+    await ref
+        .read(finoCurrencyProvider.notifier)
+        .setCurrency(snapshot.currency);
+  }
 
   Future<void> loadMore() async {
     if (!hasMore || _loadingMore) return;
+    final revision = _revision;
     _loadingMore = true;
     try {
       final page = await _repository!.pageAfter(_cursor);
-      if (!ref.mounted) return;
+      if (!ref.mounted || revision != _revision) return;
       _cursor = page.cursor;
       final ids = state.transactions.map((tx) => tx.id).toSet();
       state = state.copyWith(
@@ -226,19 +281,26 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     double? targetBalance,
   }) {
     final items = [...state.transactions];
-    if (old != null && !items.remove(old)) return;
+    final TransactionPreview? removed;
+    if (old != null) {
+      final index = items.indexWhere(
+        (item) => old.id == null ? identical(item, old) : item.id == old.id,
+      );
+      if (index < 0) return;
+      removed = items.removeAt(index);
+    } else {
+      removed = null;
+    }
     if (next != null) {
       if (next.id != null && items.any((t) => t.id == next.id)) return;
       items.insert(0, next);
     }
-    items.sort((a, b) {
-      final day = DateUtils.dateOnly(b.date)
-          .compareTo(DateUtils.dateOnly(a.date));
-      return day != 0 ? day : b.time.compareTo(a.time);
-    });
+    _revision++;
+    items.sort(_newestFirst);
     final balance = state.accountBalance;
     double change(double Function(TransactionPreview) value) =>
-        (next == null ? 0 : value(next)) - (old == null ? 0 : value(old));
+        (next == null ? 0 : value(next)) -
+        (removed == null ? 0 : value(removed));
     state = state.copyWith(
       transactions: items,
       accountBalance:
@@ -252,6 +314,12 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       monthlyIncome: moneyValue(state.monthlyIncome + change(_monthlyIncome)),
       todaySpent: moneyValue(state.todaySpent + change(_todayExpense)),
     );
+  }
+
+  static int _newestFirst(TransactionPreview a, TransactionPreview b) {
+    final day = DateUtils.dateOnly(b.date)
+        .compareTo(DateUtils.dateOnly(a.date));
+    return day != 0 ? day : b.time.compareTo(a.time);
   }
 
   void updateSalary({

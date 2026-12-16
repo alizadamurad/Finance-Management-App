@@ -72,6 +72,8 @@ Future<void> showTransactionDetailSheet(
     ..showSnackBar(
       SnackBar(
         content: Text(l10n.transactionDeletedToast),
+        persist: false,
+        duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: l10n.actionUndo,
           textColor: Theme.of(context).extension<FinoColors>()!.safe,

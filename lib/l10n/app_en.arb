@@ -601,6 +601,8 @@
   "financeCategoryIncomeOther": "Other income",
   "financeCategoryAdjustment": "Balance adjustment",
   "financeLoadFailed": "Could not load account details. Please try again.",
+  "homeLoading": "Loading your account",
+  "homeRefreshFailed": "Couldn’t refresh. Your previous data is still shown.",
   "financeWriteFailed": "Could not confirm the change. Check your connection and try again.",
   "financeAdjust": "Adjust balance",
   "financeTarget": "Actual balance",

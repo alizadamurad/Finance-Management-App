@@ -1,7 +1,6 @@
 import 'package:finmanage/features/debts/presentation/debts_screen.dart';
 import 'package:finmanage/features/finance/presentation/sheets/salary_sheet.dart';
-import 'package:finmanage/features/finance/presentation/finance_components.dart';
-import 'package:finmanage/features/finance/presentation/payday_preview.dart';
+import 'package:finmanage/features/home/presentation/widgets/next_salary_card.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
@@ -38,6 +37,17 @@ class HomeScreen extends ConsumerWidget {
     final data = ref.watch(homePreviewProvider);
     final subscriptions = ref.watch(subscriptionProvider);
     final l = AppLocalizations.of(context);
+    Future<void> refresh() async {
+      try {
+        await ref.read(homePreviewProvider.notifier).refresh();
+      } catch (_) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l.homeRefreshFailed)));
+      }
+    }
+
     void showPreviewOnlyMessage() {
       final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -61,12 +71,13 @@ class HomeScreen extends ConsumerWidget {
         backgroundColor: colors.bg,
         body: SafeArea(
           bottom: false,
-          child: ListView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          child: _HomeList(
+            onRefresh: data.isDemo ? null : refresh,
             children: [
               HomeHeader(
-                data: data,
+                firstName: data.firstName,
+                date: data.referenceDate,
+                unreadCount: data.unreadNotificationCount,
                 onProTap: showPreviewOnlyMessage,
                 onAiCoachTap: showPreviewOnlyMessage,
                 onNotificationsTap: () => Navigator.of(context).push(
@@ -84,28 +95,16 @@ class HomeScreen extends ConsumerWidget {
               MonthlySummaryStrip(data: data),
               if (!data.isDemo && data.salaryAutoRepeat) ...[
                 const SizedBox(height: 14),
-                FinancePanel(
+                NextSalaryCard(
+                  amount: data.monthlySalary,
+                  day: data.salaryDay,
+                  date: data.referenceDate,
+                  symbol: CurrencySymbolScope.of(context),
                   onTap: () => showSalarySheet(
                     context,
                     ref,
                     savedSalary: ref.read(currentUserProvider).value?.salary,
                   ),
-                  children: [
-                    FinanceRow(
-                      l.nextPay,
-                      cashLabel(
-                        context,
-                        data.monthlySalary,
-                        CurrencySymbolScope.of(context),
-                      ),
-                      icon: Icons.calendar_today_outlined,
-                      subtitle: shortDate(
-                        context,
-                        nextPayday(data.referenceDate, data.salaryDay),
-                      ),
-                      action: true,
-                    ),
-                  ],
                 ),
               ],
               const SizedBox(height: 14),
@@ -156,6 +155,32 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HomeList extends StatelessWidget {
+  const _HomeList({required this.onRefresh, required this.children});
+
+  final RefreshCallback? onRefresh;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = ListView(
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: children,
+    );
+    final refresh = onRefresh;
+    if (refresh == null) return list;
+    return RefreshIndicator(
+      color: context.finoColors.safe,
+      backgroundColor: context.finoColors.cardBg,
+      onRefresh: refresh,
+      child: list,
     );
   }
 }

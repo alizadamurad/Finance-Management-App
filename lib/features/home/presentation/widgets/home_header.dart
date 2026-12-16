@@ -8,21 +8,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/fino_design_tokens.dart';
 import '../../../../core/theme/fino_theme.dart';
-import '../../data/home_preview_data.dart';
 
 class HomeHeader extends ConsumerWidget {
   const HomeHeader({
     super.key,
-    required this.data,
-    required this.onProTap,
-    required this.onAiCoachTap,
-    required this.onNotificationsTap,
+    required this.firstName,
+    required this.date,
+    this.unreadCount,
+    this.onProTap,
+    this.onAiCoachTap,
+    this.onNotificationsTap,
   });
 
-  final HomePreviewData data;
-  final VoidCallback onProTap;
-  final VoidCallback onAiCoachTap;
-  final VoidCallback onNotificationsTap;
+  final String firstName;
+  final DateTime date;
+  final int? unreadCount;
+  final VoidCallback? onProTap;
+  final VoidCallback? onAiCoachTap;
+  final VoidCallback? onNotificationsTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,16 +33,16 @@ class HomeHeader extends ConsumerWidget {
     final colors = context.finoColors;
     final textTheme = context.finoText;
     final localeName = Localizations.localeOf(context).toString();
-    final date = DateFormat.yMMMMd(localeName).format(data.referenceDate);
+    final formattedDate = DateFormat.yMMMMd(localeName).format(date);
     final signedIn = ref.watch(
       authSessionProvider.select((session) => session.value != null),
     );
-    final firstName = signedIn
+    final profileName = signedIn
         ? ref.watch(currentUserProvider.select((user) => user.value?.firstName))
         : null;
 
-    return SizedBox(
-      height: 45,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 45),
       child: Row(
         children: [
           Expanded(
@@ -48,7 +51,9 @@ class HomeHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  date,
+                  formattedDate,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium?.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -56,7 +61,7 @@ class HomeHeader extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  l10n.homeGreeting(firstName ?? data.firstName),
+                  l10n.homeGreeting(profileName ?? firstName),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
@@ -86,7 +91,7 @@ class HomeHeader extends ConsumerWidget {
             foreground: colors.textPrimary,
             borderColor: colors.cardBorder,
             tooltip: l10n.homeNotifications,
-            badge: data.unreadNotificationCount,
+            badge: unreadCount,
             onPressed: onNotificationsTap,
           ),
         ],
@@ -98,7 +103,7 @@ class HomeHeader extends ConsumerWidget {
 class _ProButton extends StatelessWidget {
   const _ProButton({required this.onPressed});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +164,7 @@ class _HeaderIconButton extends StatelessWidget {
   final Color? borderColor;
   final String tooltip;
   final int? badge;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

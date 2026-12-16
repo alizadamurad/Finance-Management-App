@@ -19,7 +19,13 @@ class CurrentUserController extends AsyncNotifier<CurrentUser> {
     );
     if (accountId == null) throw const AuthFailure('session_expired');
 
-    final repository = ref.watch(authRepositoryProvider);
+    return _fetch(ref.watch(authRepositoryProvider), accountId);
+  }
+
+  Future<CurrentUser> _fetch(
+    AuthRepository repository,
+    String accountId,
+  ) async {
     final user = await ref
         .read(authSessionProvider.notifier)
         .withAccessToken(repository.getCurrentUser);
@@ -29,6 +35,17 @@ class CurrentUserController extends AsyncNotifier<CurrentUser> {
       throw const AuthFailure('session_expired');
     }
     return user;
+  }
+
+  // Keep the current profile visible until the complete refresh succeeds.
+  Future<CurrentUser> fetchLatest() {
+    final user = state.requireValue;
+    return _fetch(ref.read(authRepositoryProvider), user.id);
+  }
+
+  void applyLatest(CurrentUser user) {
+    _activeUser(user.id);
+    state = AsyncData(user);
   }
 
   Future<void> setup(String id, SalarySettings salary, int openingMinor) async {

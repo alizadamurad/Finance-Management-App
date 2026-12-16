@@ -3344,6 +3344,18 @@ abstract class AppLocalizations {
   /// **'Could not load account details. Please try again.'**
   String get financeLoadFailed;
 
+  /// No description provided for @homeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your account'**
+  String get homeLoading;
+
+  /// No description provided for @homeRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh. Your previous data is still shown.'**
+  String get homeRefreshFailed;
+
   /// No description provided for @financeWriteFailed.
   ///
   /// In en, this message translates to:

@@ -16,6 +16,7 @@ import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
 import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
 import 'package:finmanage/features/entry/presentation/widgets/demo_mode_banner.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
+import 'package:finmanage/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/profile/data/current_user.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
@@ -165,21 +166,39 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authSessionProvider);
     ref.listen(authSessionProvider, (previous, next) {
-      if (previous?.value != null && next.hasValue && next.value == null) {
+      final error = next.error;
+      final expired = error is AuthFailure && error.sessionExpired;
+      final signedOut =
+          previous?.value != null && next.hasValue && next.value == null;
+      if (expired || signedOut) {
         _verificationEmail = null;
         _recoveredEmail = null;
         _goTo(_EntryPage.signIn);
       }
     });
     if (auth.value case final session?) {
-      return _AuthenticatedEntry(key: ValueKey(session.account.id));
+      return _AuthenticatedEntry(
+        key: ValueKey(session.account.id),
+        account: session.account,
+      );
     }
     if (_handlingLink || (auth.isLoading && _page != _EntryPage.demo)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final restoreError = auth.error;
+    if (_page == _EntryPage.onboarding &&
+        restoreError != null &&
+        !(restoreError is AuthFailure && restoreError.sessionExpired)) {
+      final l10n = AppLocalizations.of(context);
+      return _EntryRetry(
+        message: l10n.authRestoreFailed,
+        onRetry: () => ref.invalidate(authSessionProvider),
+        alternative: l10n.entrySignIn,
+        onAlternative: () => _goTo(_EntryPage.signIn),
+      );
+    }
     return switch (_page) {
       _EntryPage.onboarding => OnboardingScreen(
-        sessionRestoreFailed: auth.hasError,
         onSignUp: () => _goTo(_EntryPage.signUp),
         onSignIn: () => _goTo(_EntryPage.signIn),
         onDemo: _openDemo,
@@ -217,8 +236,47 @@ class _FinmanageEntryFlowState extends ConsumerState<FinmanageEntryFlow> {
   }
 }
 
+class _EntryRetry extends StatelessWidget {
+  const _EntryRetry({
+    required this.message,
+    required this.onRetry,
+    required this.alternative,
+    required this.onAlternative,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+  final String alternative;
+  final VoidCallback onAlternative;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onRetry,
+                child: Text(AppLocalizations.of(context).entryProfileRetry),
+              ),
+              TextButton(onPressed: onAlternative, child: Text(alternative)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _AuthenticatedEntry extends ConsumerStatefulWidget {
-  const _AuthenticatedEntry({super.key});
+  const _AuthenticatedEntry({super.key, required this.account});
+
+  final AuthAccount account;
 
   @override
   ConsumerState<_AuthenticatedEntry> createState() =>
@@ -277,6 +335,13 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
         .showSnackBar(SnackBar(content: Text(authFailureMessage(l10n, error))));
   }
 
+  Widget _loadingHome(HomeSkeleton skeleton) => FinmanageShell(
+    profileName: widget.account.displayName,
+    profileEmail: widget.account.email,
+    onSignOut: _signOut,
+    loadingHome: skeleton,
+  );
+
   @override
   Widget build(BuildContext context) {
     final currentUser = ref.watch(currentUserProvider);
@@ -284,36 +349,18 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
     if (user == null) {
       if (currentUser case AsyncError(:final error)) {
         final l10n = AppLocalizations.of(context);
-        return Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    authFailureMessage(l10n, error),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => ref.invalidate(currentUserProvider),
-                    child: Text(l10n.entryProfileRetry),
-                  ),
-                  TextButton(
-                    onPressed: _signOut,
-                    child: Text(l10n.profileLogout),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        return _EntryRetry(
+          message: authFailureMessage(l10n, error),
+          onRetry: () => ref.invalidate(currentUserProvider),
+          alternative: l10n.profileLogout,
+          onAlternative: _signOut,
         );
       }
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return _loadingHome(const HomeSkeleton());
     }
     final salary = user.salary;
     if (salary == null) {
+      _home = null;
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -330,25 +377,18 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
     final finance = ref.watch(provider);
     final snapshot = finance.value;
     if (snapshot == null) {
-      final l10n = AppLocalizations.of(context);
-      return Scaffold(
-        body: Center(
-          child: finance.hasError
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.financeLoadFailed),
-                    FilledButton(
-                      onPressed: () => ref.invalidate(provider),
-                      child: Text(l10n.entryProfileRetry),
-                    ),
-                    TextButton(
-                      onPressed: _signOut,
-                      child: Text(l10n.profileLogout),
-                    ),
-                  ],
-                )
-              : const CircularProgressIndicator(),
+      final account = financeAccountProvider(user.id);
+      return _loadingHome(
+        HomeSkeleton(
+          user: user,
+          account: ref.watch(account).value,
+          onRetry: finance.hasError
+              ? () {
+                  ref.invalidate(account);
+                  ref.invalidate(provider);
+                }
+              : null,
+          onSignOut: _signOut,
         ),
       );
     }

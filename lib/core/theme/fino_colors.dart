@@ -242,17 +242,31 @@ class FinoColors extends ThemeExtension<FinoColors> {
   }
 }
 
-/// Prototipteki sabit işlem ve abonelik kategori renkleri
 abstract final class FinoCategoryColors {
-  static const market = Color(0xFF059669);
-  static const yemeIcme = Color(0xFFD97706);
-  static const kahve = Color(0xFF92400E);
-  static const ulasim = Color(0xFF2563EB);
-  static const alisveris = Color(0xFFE11D48);
-  static const fatura = Color(0xFF7C3AED);
-  static const diger = Color(0xFF64748B);
-  static const income = Color(0xFF059669);
-  static const savings = Color(0xFF6366F1);
+  // Her çiftin ilk rengi açık, ikincisi koyu tema içindir.
+  static const emerald = (Color(0xFF048860), Color(0xFF34D399));
+  static const amber = (Color(0xFFBF6505), Color(0xFFFBBF24));
+  static const brown = (Color(0xFF92400E), Color(0xFFE5AB76));
+  static const blue = (Color(0xFF2563EB), Color(0xFF60A5FA));
+  static const orange = (Color(0xFFC2410C), Color(0xFFFB923C));
+  static const cyan = (Color(0xFF0E7490), Color(0xFF22D3EE));
+  static const fuchsia = (Color(0xFFA21CAF), Color(0xFFE879F9));
+  static const rose = (Color(0xFFE11D48), Color(0xFFFB7185));
+  static const indigo = (Color(0xFF4F46E5), Color(0xFFA5B4FC));
+  static const teal = (Color(0xFF0F766E), Color(0xFF2DD4BF));
+  static const violet = (Color(0xFF7C3AED), Color(0xFFB794F6));
+  static const sky = (Color(0xFF0369A1), Color(0xFF38BDF8));
+  static const red = (Color(0xFFDC2626), Color(0xFFFF8181));
+  static const purple = (Color(0xFF9333EA), Color(0xFFC084FC));
+  static const lime = (Color(0xFF4D7C0F), Color(0xFFA3E635));
+  static const pink = (Color(0xFFBE185D), Color(0xFFF472B6));
+  static const ochre = (Color(0xFFB45309), Color(0xFFFDBA74));
+  static const deepViolet = (Color(0xFF6D28D9), Color(0xFFA78BFA));
+  static const slate = (Color(0xFF64748B), Color(0xFF94A3B8));
+  static const gold = (Color(0xFFA16207), Color(0xFFFACC15));
+  static const steelBlue = (Color(0xFF47718B), Color(0xFF93BED7));
+  static const periwinkle = (Color(0xFF6366F1), Color(0xFF9DA9FF));
+  static const graphite = (Color(0xFF475569), Color(0xFFCBD5E1));
 
   // Abonelik kategorileri
   static const subDigital = Color(0xFFE11D48);

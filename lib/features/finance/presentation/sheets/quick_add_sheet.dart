@@ -104,23 +104,29 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
               children: [
                 _SheetHandle(),
                 const SizedBox(height: 12),
-                Row(
+                OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  overflowSpacing: 6,
                   children: [
                     _TransactionTypeSelector(
                       kind: _kind,
                       onChanged: _changeKind,
                     ),
-                    const Spacer(),
-                    _CaptureButton(
-                      icon: LucideIcons.mic,
-                      label: l10n.quickAddVoice,
-                      onTap: _showCapturePreview,
-                    ),
-                    const SizedBox(width: 6),
-                    _CaptureButton(
-                      icon: LucideIcons.camera,
-                      label: l10n.quickAddReceipt,
-                      onTap: _showCapturePreview,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _CaptureButton(
+                          icon: LucideIcons.mic,
+                          label: l10n.quickAddVoice,
+                          onTap: _showCapturePreview,
+                        ),
+                        _CaptureButton(
+                          icon: LucideIcons.camera,
+                          label: l10n.quickAddReceipt,
+                          onTap: _showCapturePreview,
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -718,9 +724,11 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final accent = transactionCategoryColor(category);
+    final accent = transactionCategoryColor(context, category);
     return Material(
-      color: selected ? colors.safeBg : colors.subtleBg,
+      color: selected
+          ? Color.alphaBlend(accent.withValues(alpha: 0.12), colors.cardBg)
+          : colors.subtleBg,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -729,18 +737,14 @@ class _CategoryTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? colors.safe : Colors.transparent,
+              color: selected ? accent : Colors.transparent,
               width: 1.5,
             ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                category.icon,
-                size: 16,
-                color: selected ? colors.safe : accent,
-              ),
+              Icon(category.icon, size: 16, color: accent),
               const SizedBox(height: 4),
               Flexible(
                 child: Text(
@@ -749,7 +753,7 @@ class _CategoryTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.finoText.labelSmall?.copyWith(
-                    color: selected ? colors.safe : colors.textPrimary,
+                    color: colors.textPrimary,
                     fontSize: 10,
                     height: 1.15,
                     fontWeight: FontWeight.w700,

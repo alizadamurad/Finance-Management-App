@@ -46,6 +46,12 @@ class AuthSession {
   final AuthAccount account;
   final String accessToken;
   final String refreshToken;
+
+  Map<String, Object> toJson() => {
+    'user': {'id': account.id, 'email': account.email, 'name': account.name},
+    'accessToken': accessToken,
+    'refreshToken': refreshToken,
+  };
 }
 
 class PasswordRecovery {

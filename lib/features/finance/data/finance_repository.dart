@@ -14,9 +14,20 @@ final financeRepositoryProvider = Provider<FinanceRepository>(
   ),
 );
 
+typedef FinanceAccount = ({int balanceMinor, FinoCurrency currency});
+
+final financeAccountProvider = FutureProvider.autoDispose
+    .family<FinanceAccount, String>(
+      (ref, userId) => ref.watch(financeRepositoryProvider).account(),
+      retry: (_, _) => null,
+    );
+
 final financeSnapshotProvider = FutureProvider.autoDispose
     .family<FinanceSnapshot, String>((ref, userId) async {
-      final snapshot = await ref.watch(financeRepositoryProvider).load();
+      final account = ref.watch(financeAccountProvider(userId).future);
+      final snapshot = await ref
+          .watch(financeRepositoryProvider)
+          .load(account: account);
       if (!ref.mounted ||
           ref.read(authSessionProvider).value?.account.id != userId) {
         throw const AuthFailure('session_expired');
@@ -114,12 +125,23 @@ class FinanceRepository {
     await _send('PATCH', 'account/settings', {'currencyCode': currency.code});
   }
 
-  Future<FinanceSnapshot> load() async {
-    final account = await _send('GET', 'account');
-    final (catalog, history) = await (_categories(), _recentHistory()).wait;
+  Future<FinanceAccount> account() async {
+    final data = await _send('GET', 'account');
+    return (
+      balanceMinor: data['balanceMinor'] as int,
+      currency: FinoCurrency.fromCode(data['currencyCode'] as String),
+    );
+  }
+
+  Future<FinanceSnapshot> load({Future<FinanceAccount>? account}) async {
+    final (balance, catalog, history) = await (
+      account ?? this.account(),
+      _categories(),
+      _recentHistory(),
+    ).wait;
     return FinanceSnapshot(
-      account['balanceMinor'] as int,
-      FinoCurrency.fromCode(account['currencyCode'] as String),
+      balance.balanceMinor,
+      balance.currency,
       catalog,
       history,
     );

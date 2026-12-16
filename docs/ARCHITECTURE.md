@@ -52,7 +52,15 @@ Uygulama durumu Riverpod ile yönetilir. Provider/Notifier'lar ekranların ihtiy
 
 Üretim veri akışı `Flutter → Node.js HTTP API → Supabase` şeklindedir. `backend/` dizini ayrı çalıştırılır ve Supabase yapılandırmasını kendi ortam değişkenlerinden okur. Flutter veri katmanı Node.js API'nin adresini kullanır.
 
-E-posta ile kayıt, giriş ve oturum yenileme işlemleri Node.js üzerinden Supabase Auth'a gider. Flutter'daki `AuthRepository` HTTP yanıtlarını hesap ve oturum modellerine dönüştürür. Riverpod oturum durumunu yönetir. Mobil cihazda yenileme anahtarı işletim sisteminin güvenli deposunda saklanır. Kullanıcıya ait finans verileri eklendiğinde erişim kuralları Supabase Row Level Security ile de uygulanır.
+E-posta ile kayıt, giriş ve oturum yenileme işlemleri Node.js üzerinden Supabase Auth'a gider. Flutter'daki `AuthRepository` HTTP yanıtlarını hesap ve oturum modellerine dönüştürür. Riverpod oturum durumunu yönetir. Mobil cihazda hesap bilgileri, erişim ve yenileme belirteçleri sunucu başına tek bir kayıt olarak işletim sisteminin güvenli deposunda saklanır. Yalnızca yenileme belirteci bulunan eski kayıtlar ilk başarılı yenilemede dönüştürülür.
+
+Kayıtlı oturum okunduğunda ana ekranın yükleme görünümü açılır. `GET /api/v1/me` doğrulanana kadar kişisel bilgiler gösterilmez. Maaş yoksa kurulum ekranına geçilir. Maaş varsa hesap, kategoriler ve işlem geçmişi paralel yüklenir. Bakiye yanıtı geldiğinde gösterilir. Gezinme ve kayıt işlemleri ilk yükleme tamamlanınca etkinleşir.
+
+Ana ekranı aşağı çekmek profil ile finans verilerini yeniden yükler. Yenileme sırasında önceki değerler görünür kalır. Tüm istekler başarılı olduğunda ekran güncellenir. Cihazdaki limit, abonelikler, borçlar ve birikimler korunur. İşlem listesinin sonraki sayfası yeni yanıttaki imleçle alınır.
+
+Aynı oturumdaki eşzamanlı 401 yanıtları tek bir yenileme isteğini paylaşır. Geçici bağlantı hatalarında kayıt korunur ve yeniden deneme sunulur. Kullanıcı çıkış yaptığında veya yenileme isteği `401 session_expired` döndürdüğünde kayıt silinir.
+
+Geçici bağlantı hatasında veya HTTP 408, 502, 503 ve 504 yanıtlarında yalnızca başarısız olan GET isteği mevcut zaman aşımı süresi içinde en fazla iki kez otomatik tekrarlanır. Bu kural oturum yenileme ve finansal kayıtları değiştiren istekler için geçerli değildir.
 
 Google girişi ve şifre yenileme PKCE kullanır. Flutter geçici doğrulayıcıyı cihazın güvenli deposunda saklar. Dönüş kodunu ve doğrulayıcıyı Node.js API'ye gönderir. Şifre yenileme yetkisi yalnızca yenileme ekranında kullanılır ve uygulama oturumuna kaydedilmez.
 

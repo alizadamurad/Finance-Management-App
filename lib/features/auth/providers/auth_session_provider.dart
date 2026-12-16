@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,28 +15,30 @@ final authSessionProvider =
     );
 
 class AuthSessionController extends AsyncNotifier<AuthSession?> {
+  Future<AuthSession>? _renewal;
+
   @override
   Future<AuthSession?> build() async {
     final repository = ref.watch(authRepositoryProvider);
     final key = repository.storageKey;
     if (kIsWeb || key == null) return null;
 
-    final token = await useAuthStorage(() => authStorage.read(key: key));
-    if (token == null || !ref.mounted) return null;
+    final saved = await useAuthStorage(() => authStorage.read(key: key));
+    if (saved == null || !ref.mounted) return null;
+
+    // /me validates the cached access token before the workspace opens.
+    if (saved.startsWith('{')) return AuthSession.fromJson(jsonDecode(saved));
+
+    // Older installations stored only the refresh token.
     try {
-      final session = await repository.refresh(token);
-      if (ref.mounted) {
-        await useAuthStorage(
-          () => authStorage.write(key: key, value: session.refreshToken),
-        );
-      }
+      final session = await repository.refresh(saved);
+      if (ref.mounted) await _persist(session);
       return session;
     } on AuthFailure catch (error) {
-      if (error.statusCode != 401) rethrow;
-      if (ref.mounted) {
+      if (error.sessionExpired && ref.mounted) {
         await useAuthStorage(() => authStorage.delete(key: key));
       }
-      return null;
+      rethrow;
     }
   }
 
@@ -81,27 +85,47 @@ class AuthSessionController extends AsyncNotifier<AuthSession?> {
       if (current == null || current.account.id != session.account.id) rethrow;
       if (!identical(current, session)) return operation(current.accessToken);
 
-      final renewed = await ref
-          .read(authRepositoryProvider)
-          .refresh(session.refreshToken);
-      if (!ref.mounted ||
-          renewed.account.id != session.account.id ||
-          !identical(state.value, session)) {
-        rethrow;
-      }
-      await _saveSession(renewed);
+      // Parallel requests can all receive 401 for the same access token.
+      final renewed = await (_renewal ??= _renew(session));
+      if (!ref.mounted || !identical(state.value, renewed)) rethrow;
       return operation(renewed.accessToken);
     }
+  }
+
+  Future<AuthSession> _renew(AuthSession session) async {
+    final repository = ref.read(authRepositoryProvider);
+    try {
+      final renewed = await repository.refresh(session.refreshToken);
+      if (!ref.mounted ||
+          !identical(state.value, session) ||
+          renewed.account.id != session.account.id) {
+        throw const AuthFailure('session_expired');
+      }
+      await _saveSession(renewed);
+      return renewed;
+    } on AuthFailure catch (error) {
+      if (error.sessionExpired &&
+          ref.mounted &&
+          identical(state.value, session)) {
+        await _clearSession(repository.storageKey);
+      }
+      rethrow;
+    } finally {
+      _renewal = null;
+    }
+  }
+
+  Future<void> _clearSession(String? key) async {
+    if (!kIsWeb && key != null) {
+      await useAuthStorage(() => authStorage.delete(key: key));
+    }
+    if (ref.mounted) state = const AsyncData(null);
   }
 
   Future<void> signOut() async {
     final session = state.value;
     final repository = ref.read(authRepositoryProvider);
-    final key = repository.storageKey;
-    if (!kIsWeb && key != null) {
-      await useAuthStorage(() => authStorage.delete(key: key));
-    }
-    if (ref.mounted) state = const AsyncData(null);
+    await _clearSession(repository.storageKey);
     if (session == null) return;
 
     try {
@@ -119,12 +143,16 @@ class AuthSessionController extends AsyncNotifier<AuthSession?> {
 
   Future<void> _saveSession(AuthSession session) async {
     if (!ref.mounted) return;
+    await _persist(session);
+    if (ref.mounted) state = AsyncData(session);
+  }
+
+  Future<void> _persist(AuthSession session) async {
     final key = ref.read(authRepositoryProvider).storageKey;
     if (!kIsWeb && key != null) {
       await useAuthStorage(
-        () => authStorage.write(key: key, value: session.refreshToken),
+        () => authStorage.write(key: key, value: jsonEncode(session.toJson())),
       );
     }
-    if (ref.mounted) state = AsyncData(session);
   }
 }

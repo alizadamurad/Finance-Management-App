@@ -87,19 +87,42 @@ String transactionDateLabel(
   return DateFormat.MMMd(localeName).format(transactionDate);
 }
 
-Color transactionCategoryColor(TransactionCategory category) =>
-    switch (category) {
-      TransactionCategory.coffee => FinoCategoryColors.kahve,
-      TransactionCategory.market => FinoCategoryColors.market,
-      TransactionCategory.dining => FinoCategoryColors.yemeIcme,
-      TransactionCategory.transport => FinoCategoryColors.ulasim,
-      TransactionCategory.shopping => FinoCategoryColors.alisveris,
-      TransactionCategory.bills => FinoCategoryColors.fatura,
-      TransactionCategory.other => FinoCategoryColors.diger,
-      TransactionCategory.salary => FinoCategoryColors.income,
-      TransactionCategory.savings => FinoCategoryColors.savings,
-      TransactionCategory.debt => FinoCategoryColors.fatura,
-      TransactionCategory.opening => FinoCategoryColors.income,
-      _ =>
-        category.income ? FinoCategoryColors.income : FinoCategoryColors.diger,
-    };
+Color transactionCategoryColor(
+  BuildContext context,
+  TransactionCategory category,
+) {
+  final (light, dark) = switch (category) {
+    TransactionCategory.market => FinoCategoryColors.emerald,
+    TransactionCategory.dining => FinoCategoryColors.amber,
+    TransactionCategory.coffee => FinoCategoryColors.brown,
+    TransactionCategory.transport => FinoCategoryColors.blue,
+    TransactionCategory.fuel => FinoCategoryColors.orange,
+    TransactionCategory.car => FinoCategoryColors.cyan,
+    TransactionCategory.clothing => FinoCategoryColors.fuchsia,
+    TransactionCategory.shopping => FinoCategoryColors.rose,
+    TransactionCategory.technology => FinoCategoryColors.indigo,
+    TransactionCategory.rent => FinoCategoryColors.teal,
+    TransactionCategory.bills => FinoCategoryColors.violet,
+    TransactionCategory.phoneInternet => FinoCategoryColors.sky,
+    TransactionCategory.health => FinoCategoryColors.red,
+    TransactionCategory.entertainment => FinoCategoryColors.purple,
+    TransactionCategory.sports => FinoCategoryColors.lime,
+    TransactionCategory.gift => FinoCategoryColors.pink,
+    TransactionCategory.family => FinoCategoryColors.ochre,
+    TransactionCategory.subscription => FinoCategoryColors.deepViolet,
+    TransactionCategory.other => FinoCategoryColors.slate,
+    TransactionCategory.salary => FinoCategoryColors.emerald,
+    TransactionCategory.bonus => FinoCategoryColors.gold,
+    TransactionCategory.freelance => FinoCategoryColors.indigo,
+    TransactionCategory.business => FinoCategoryColors.sky,
+    TransactionCategory.investment => FinoCategoryColors.teal,
+    TransactionCategory.rental => FinoCategoryColors.ochre,
+    TransactionCategory.incomeGift => FinoCategoryColors.pink,
+    TransactionCategory.incomeOther => FinoCategoryColors.steelBlue,
+    TransactionCategory.savings => FinoCategoryColors.periwinkle,
+    TransactionCategory.debt => FinoCategoryColors.violet,
+    TransactionCategory.opening => FinoCategoryColors.emerald,
+    TransactionCategory.adjustment => FinoCategoryColors.graphite,
+  };
+  return Theme.of(context).brightness == Brightness.dark ? dark : light;
+}

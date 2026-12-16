@@ -384,7 +384,11 @@ class ArchivedStatisticsOverview extends StatelessWidget {
                   Row(
                     spacing: 7,
                     children: [
-                      Icon(entry.key.icon, size: 15, color: colors.safe),
+                      Icon(
+                        entry.key.icon,
+                        size: 15,
+                        color: transactionCategoryColor(context, entry.key),
+                      ),
                       Expanded(
                         child: Text(transactionCategoryLabel(l10n, entry.key)),
                       ),
@@ -400,7 +404,7 @@ class ArchivedStatisticsOverview extends StatelessWidget {
                     value: entry.value / report.spending,
                     minHeight: 5,
                     borderRadius: FinoRadius.all(FinoRadius.pill),
-                    color: colors.safe,
+                    color: transactionCategoryColor(context, entry.key),
                     backgroundColor: colors.subtleBg,
                   ),
                 ],

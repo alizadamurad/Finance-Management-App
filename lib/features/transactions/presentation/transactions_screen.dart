@@ -692,7 +692,10 @@ class _TransactionRow extends StatelessWidget {
     final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
     final currencySymbol = CurrencySymbolScope.of(context);
-    final categoryColor = transactionCategoryColor(transaction.category);
+    final categoryColor = transactionCategoryColor(
+      context,
+      transaction.category,
+    );
     final dateLabel = transactionDateLabel(
       l10n,
       transactionDate: transaction.date,

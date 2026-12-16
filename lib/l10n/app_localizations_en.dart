@@ -1809,6 +1809,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load account details. Please try again.';
 
   @override
+  String get homeLoading => 'Loading your account';
+
+  @override
+  String get homeRefreshFailed =>
+      'Couldn’t refresh. Your previous data is still shown.';
+
+  @override
   String get financeWriteFailed =>
       'Could not confirm the change. Check your connection and try again.';
 

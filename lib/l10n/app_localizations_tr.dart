@@ -1805,6 +1805,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesap bilgileri yüklenemedi. Lütfen tekrar dene.';
 
   @override
+  String get homeLoading => 'Hesap bilgilerin yükleniyor';
+
+  @override
+  String get homeRefreshFailed =>
+      'Bilgiler yenilenemedi. Önceki verilerin gösteriliyor.';
+
+  @override
   String get financeWriteFailed =>
       'Değişiklik doğrulanamadı. Bağlantını kontrol edip tekrar dene.';
 

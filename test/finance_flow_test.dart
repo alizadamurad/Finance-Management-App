@@ -1,4 +1,8 @@
 import 'package:finmanage/features/finance/presentation/finance_components.dart';
+import 'package:finmanage/features/finance/presentation/sheets/daily_limit_sheet.dart';
+import 'package:finmanage/features/finance/presentation/sheets/quick_add_sheet.dart';
+import 'package:finmanage/features/finance/presentation/sheets/transaction_detail_sheet.dart';
+import 'package:finmanage/features/home/presentation/widgets/monthly_summary_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,6 +130,7 @@ void main() {
     Widget child, {
     String lang = 'en',
     bool demo = false,
+    HomePreviewData? data,
   }) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
@@ -143,7 +148,7 @@ void main() {
             ),
           homePreviewProvider.overrideWith(
             () => HomePreviewController(
-              demo ? HomePreviewData.prototype : home(),
+              data ?? (demo ? HomePreviewData.prototype : home()),
             ),
           ),
         ],
@@ -168,6 +173,144 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(finder.first);
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('Deleted expense can be undone for four seconds', (tester) async {
+    await controller().addTransaction(
+      amount: 1.25,
+      category: TransactionCategory.market,
+      kind: TransactionKind.expense,
+      date: home().referenceDate,
+      time: '09:30',
+    );
+    final expense = home().transactions.first;
+    await pump(
+      tester,
+      Scaffold(
+        body: Consumer(
+          builder: (context, ref, _) => TextButton(
+            onPressed: () => showTransactionDetailSheet(
+              context,
+              ref,
+              expense,
+              currencySymbol: '₺',
+            ),
+            child: const Text('Details'),
+          ),
+        ),
+      ),
+    );
+    await tap(tester, find.text('Details'));
+    await tap(tester, find.text('Delete Transaction'));
+    expect(find.text('Transaction deleted'), findsOneWidget);
+    expect(
+      tester.widget<SnackBar>(find.byType(SnackBar)).duration,
+      const Duration(seconds: 4),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  for (final lang in ['en', 'tr']) {
+    testWidgets('Daily limit preserves decimals after reopening ($lang)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        Scaffold(
+          body: Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () => showDailyLimitSheet(context, ref),
+              child: const Text('Open limit'),
+            ),
+          ),
+        ),
+        lang: lang,
+      );
+      final open = find.text('Open limit');
+      final context = tester.element(open);
+      final scope = ProviderScope.containerOf(context, listen: false);
+      final save = find.text(AppLocalizations.of(context).dailyLimitSave);
+      final field = find.byType(TextField);
+      String input() => tester.widget<TextField>(field).controller!.text;
+
+      for (final value in ['20,45', '20.45']) {
+        await tap(tester, open);
+        expect(tester.widget<TextField>(field).keyboardType.decimal, isTrue);
+        await tester.enterText(field, value);
+        for (final invalid in ['${value}6', '20,4.5', '20a45']) {
+          await tester.enterText(field, invalid);
+          expect(input(), value);
+        }
+        await tap(tester, save);
+        expect(scope.read(homePreviewProvider).dailyLimit, 20.45);
+        await tap(tester, open);
+        expect(input(), lang == 'tr' ? '20,45' : '20.45');
+        await tap(tester, save);
+        expect(scope.read(homePreviewProvider).dailyLimit, 20.45);
+      }
+    });
+
+    testWidgets('Quick add keeps category colors when selected ($lang)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const Scaffold(body: QuickAddSheet(currencySymbol: '₺')),
+        lang: lang,
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(QuickAddSheet)),
+      );
+      Color? iconColor(TransactionCategory category) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byType(GridView),
+              matching: find.byIcon(category.icon),
+            ),
+          )
+          .color;
+
+      final expenses = home().catalog.where((category) => category.expense);
+      expect(expenses.map(iconColor).toSet(), hasLength(expenses.length));
+      final fuelColor = iconColor(TransactionCategory.fuel);
+      await tap(tester, find.text(l10n.financeCategoryFuel));
+      expect(iconColor(TransactionCategory.fuel), fuelColor);
+
+      await tap(tester, find.text(l10n.quickAddIncome));
+      final income = home().catalog.where((category) => category.income);
+      expect(income.map(iconColor).toSet(), hasLength(income.length));
+    });
+
+    testWidgets('Balance action opens the adjustment sheet ($lang)', (
+      tester,
+    ) async {
+      final data = home().copyWith(accountBalance: -12.5);
+      await pump(
+        tester,
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: MonthlySummaryStrip(data: data),
+          ),
+        ),
+        lang: lang,
+        data: data,
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(MonthlySummaryStrip)),
+      );
+      expect(find.text(l10n.balanceTitle), findsOneWidget);
+      expect(find.text(l10n.homeAdjust), findsNothing);
+      final arrow = find.byIcon(LucideIcons.chevronRight);
+      expect(arrow, findsOneWidget);
+      await tap(tester, lang == 'en' ? arrow : find.text(l10n.balanceTitle));
+      expect(find.text(l10n.financeTarget), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets(

@@ -1,8 +1,9 @@
 import { isSalaryInput, supportedCurrencies } from './current-user.js';
+import { accountItems, accountQuery, saveItem } from './savings-debts.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const timestamp = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/;
-const columns = 'id,kind,amount_minor,category_code,title,note,occurred_at';
+const columns = 'id,kind,amount_minor,category_code,title,note,occurred_at,savings_goal_id,debt_id';
 const editable = ['income', 'expense', 'salary', 'subscription'];
 
 export class FinanceError extends Error {
@@ -42,7 +43,9 @@ function money(value) {
 function entry(row) {
   if (!row) throw new FinanceError(404, 'transaction_not_found');
   return {
-    id: row.id, kind: row.kind, amountMinor: row.amount_minor,
+    id: row.id, kind: row.savings_goal_id ? 'savings' : row.debt_id ? 'debt' : row.kind,
+    amountMinor: row.amount_minor,
+    ...(row.savings_goal_id || row.debt_id ? { sourceId: row.savings_goal_id ?? row.debt_id } : {}),
     categoryCode: row.category_code, title: row.title, note: row.note,
     occurredAt: row.occurred_at,
   };
@@ -85,6 +88,8 @@ function pageOptions(url) {
     check(validTime(time) && !extra.length);
     query.or = '(occurred_at.lt.' + time + ',and(occurred_at.eq.' + time + ',id.lt.' + idOf(id) + '))';
   }
+  if (params.has('goalId')) query.savings_goal_id = 'eq.' + idOf(params.get('goalId'));
+  if (params.has('debtId')) query.debt_id = 'eq.' + idOf(params.get('debtId'));
   return { limit: Number(limit), query };
 }
 
@@ -120,7 +125,8 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
     const transaction = /^\/api\/v1\/transactions\/([^/]+)(\/restore)?$/.exec(path);
     const id = transaction?.[1];
     const restore = Boolean(transaction?.[2]);
-    const allowed = restore ? ['POST'] : id ? ['PATCH', 'DELETE'] : routes[path];
+    const item = /^\/api\/v1\/(savings-goals|debts)(?:\/([^/]+))?$/.exec(path);
+    const allowed = restore ? ['POST'] : id || item?.[2] ? ['PATCH', 'DELETE'] : item ? ['POST'] : routes[path];
     if (!allowed) throw new FinanceError(404, 'not_found');
     const method = request.method;
     if (!allowed.includes(method)) {
@@ -134,6 +140,11 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
       });
     const send = (payload, status = 200) => sendJson(response, status, payload);
     const body = ['POST', 'PATCH'].includes(method) ? await readBody(request) : {};
+    if (item) {
+      const saved = await saveItem({ data, check, idOf, method, resource: item[1], itemId: item[2], body });
+      if (!saved) throw new FinanceError(404, 'not_found');
+      return send(saved, method === 'POST' ? 201 : 200);
+    }
     if (id) {
       const query = {
         id: 'eq.' + idOf(id), voided_at: restore ? 'not.is.null' : 'is.null', select: columns,
@@ -167,11 +178,21 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
       return send({ amountMinor, currencyCode, payday, repeatsMonthly }, 201);
     }
     if (path === '/api/v1/account/settings') {
-      check(supportedCurrencies.has(body.currencyCode));
-      const [row] = await data('user_settings', { select: 'currency_code', user_id: 'not.is.null' },
-        { currency_code: body.currencyCode }, 'PATCH');
+      const settings = {};
+      if ('currencyCode' in body) {
+        check(supportedCurrencies.has(body.currencyCode));
+        settings.currency_code = body.currencyCode;
+      }
+      if ('dailyLimitMinor' in body) {
+        const limit = money(body.dailyLimitMinor);
+        check(limit >= 0 && limit <= 99999999999);
+        settings.daily_limit_minor = limit;
+      }
+      check(Object.keys(settings).length);
+      const [row] = await data('user_settings', { select: 'currency_code,daily_limit_minor', user_id: 'not.is.null' },
+        settings, 'PATCH');
       if (!row) throw new FinanceError(404, 'account_not_found');
-      return send({ currencyCode: row.currency_code });
+      return send({ currencyCode: row.currency_code, dailyLimitMinor: row.daily_limit_minor });
     }
     if (path === '/api/v1/transactions' && method === 'GET') {
       const { query, limit } = pageOptions(request.url);
@@ -187,16 +208,25 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
     let input;
     if (adjustment) {
       input = { id: idOf(body.id), kind: 'balance_adjustment', target_balance_minor: money(body.targetBalanceMinor) };
+    } else if (method === 'POST' && ['savings', 'debt'].includes(body.kind)) {
+      check(!('categoryCode' in body) && money(body.amountMinor) !== 0);
+      const saving = body.kind === 'savings';
+      const credit = body.amountMinor > 0;
+      const kind = saving ? (credit ? 'savings_withdrawal' : 'savings_deposit')
+        : (credit ? 'debt_collection' : 'debt_payment');
+      input = { id: idOf(body.id), kind, ...fields(body),
+        [saving ? 'savings_goal_id' : 'debt_id']: idOf(body.sourceId) };
     } else if (method === 'POST') {
       check(editable.includes(body.kind) && body.categoryCode && money(body.amountMinor) !== 0);
       check((body.amountMinor > 0) === ['salary', 'income'].includes(body.kind));
       input = { id: idOf(body.id), kind: body.kind, ...fields(body) };
     }
-    const [account] = await data('accounts', { select: 'id,balance_minor' });
+    const [account] = await data('accounts', path === '/api/v1/account' ? accountQuery : { select: 'id' });
     if (!account) throw new FinanceError(404, 'account_not_found');
     if (path === '/api/v1/account') {
-      const [settings] = await data('user_settings', { select: 'currency_code' });
-      return send({ id: account.id, balanceMinor: account.balance_minor, currencyCode: settings.currency_code });
+      const [settings] = await data('user_settings', { select: 'currency_code,daily_limit_minor' });
+      return send({ id: account.id, balanceMinor: account.balance_minor, currencyCode: settings.currency_code,
+        dailyLimitMinor: settings.daily_limit_minor, ...accountItems(account) });
     }
     return send(await record(data, { account_id: account.id, ...input }), 201);
   };

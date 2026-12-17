@@ -58,13 +58,57 @@ test('setup posts a single invoker RPC without client-supplied user ID', async t
 
 test('reads account and catalog and updates only display currency', async t => {
   const run = api(t, url => ({
-    accounts: [{ id: account, balance_minor: -300 }], user_settings: [{ currency_code: 'AZN' }],
+    accounts: [{ id: account, balance_minor: -300, debts: [], savings_goals: [] }],
+    user_settings: [{ currency_code: 'AZN', daily_limit_minor: 2045 }],
     categories: [{ code: 'market', direction: 'expense', kind: 'expense' }],
   })[url.pathname.split('/').at(-1)]);
-  assert.deepEqual((await run('GET','account')).body, { id: account, balanceMinor: -300, currencyCode: 'AZN' });
+  assert.deepEqual((await run('GET','account')).body, { id: account, balanceMinor: -300,
+    currencyCode: 'AZN', dailyLimitMinor: 2045, debts: [], savingsGoals: [] });
   assert.equal((await run('GET','categories')).body.categories[0].code, 'market');
   const saved = await run('PATCH','account/settings',{ currencyCode: 'AZN', user_id: id });
   assert.deepEqual(JSON.parse(saved.calls.at(-1).options.body), { currency_code: 'AZN' });
+});
+
+test('limit updates preserve other settings, validate minor units and support clearing', async t => {
+  const run = api(t, (_, opts) => [JSON.parse(opts.body)]);
+  for (const dailyLimitMinor of [-1, 1.1, '5', null, 100000000000]) {
+    assert.equal((await run('PATCH', 'account/settings', { dailyLimitMinor })).status, 400);
+  }
+  for (const dailyLimitMinor of [2045, 0]) {
+    const result = await run('PATCH', 'account/settings', { dailyLimitMinor, user_id: id });
+    assert.equal(result.body.dailyLimitMinor, dailyLimitMinor);
+    assert.deepEqual(JSON.parse(result.calls.at(-1).options.body), { daily_limit_minor: dailyLimitMinor });
+  }
+});
+
+test('goals and debts restrict edits and archive without deleting history', async t => {
+  const run = api(t, (url, opts) => url.pathname.endsWith('accounts') ? [{ id: account }] : [JSON.parse(opts.body)]);
+  const goal = { id, title: 'Home', iconKey: 'home', targetMinor: 200, savedMinor: 50 };
+  const loan = { id, title: 'Loan', receivable: false, totalMinor: 450, paidMinor: 25, dueDate: '2027-01-15' };
+  assert.equal((await run('POST', 'debts', { ...loan, paidMinor: 451 })).status, 400);
+  assert.equal((await run('POST', 'debts', { ...loan, dueDate: '2027-02-30' })).status, 400);
+  assert.equal((await run('POST', 'savings-goals', { ...goal, iconKey: 'bad' })).status, 400);
+  assert.equal((await run('POST', 'savings-goals', goal)).body.savedMinor, 50);
+  assert.equal((await run('POST', 'debts', loan)).body.paidMinor, 25);
+  for (const [resource, item] of [['savings-goals', goal], ['debts', loan]]) {
+    assert.equal((await run('PATCH', resource + '/' + id, item)).status, 400);
+    const saved = await run('DELETE', resource + '/' + id);
+    assert.equal(saved.calls.at(-1).options.method, 'PATCH');
+    assert.deepEqual(JSON.parse(saved.calls.at(-1).options.body), { archived_at: 'now' });
+  }
+});
+
+test('linked amounts use a single ledger write and map back to their source', async t => {
+  const run = api(t, (url, opts) => url.pathname.endsWith('accounts') ? [{ id: account }] : [JSON.parse(opts.body)]);
+  for (const [kind, amountMinor, expected] of [['debt', -1, 'debt_payment'], ['debt', 1, 'debt_collection'],
+    ['savings', -2, 'savings_deposit'], ['savings', 2, 'savings_withdrawal']]) {
+    const result = await run('POST', 'transactions', { kind, amountMinor, id, sourceId: id });
+    const saved = JSON.parse(result.calls.at(-1).options.body);
+    assert.equal(saved.account_id, account);
+    assert.equal(saved.kind, expected);
+    assert.equal(result.body.sourceId, id);
+    assert.equal(result.body.kind, kind);
+  }
 });
 
 test('create, edit, void and correction use the account and an explicit column allow-list', async t => {

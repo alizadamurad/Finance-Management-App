@@ -51,6 +51,7 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
     ).format(ref.read(homePreviewProvider).dailyLimit),
   );
   String? _validationError;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -107,6 +108,7 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
               const SizedBox(height: 13),
               TextField(
                 controller: _controller,
+                readOnly: _saving,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -137,6 +139,7 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
                       child: _PresetButton(
                         label: '$value $symbol',
                         onTap: () {
+                          if (_saving) return;
                           _controller.text = value.toString();
                           setState(() => _validationError = null);
                         },
@@ -147,7 +150,7 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
               ),
               const SizedBox(height: 15),
               FilledButton.icon(
-                onPressed: _save,
+                onPressed: _saving ? null : _save,
                 icon: const Icon(LucideIcons.check, size: 17),
                 label: Text(l10n.dailyLimitSave),
                 style: FilledButton.styleFrom(
@@ -166,7 +169,8 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final amount = parseCash(_controller.text);
     if (amount == null) {
       setState(
@@ -176,8 +180,17 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
       );
       return;
     }
-    ref.read(homePreviewProvider.notifier).updateDailyLimit(amount);
-    Navigator.of(context).pop(amount);
+    setState(() => _saving = true);
+    try {
+      await ref.read(homePreviewProvider.notifier).updateDailyLimit(amount);
+      if (mounted) Navigator.of(context).pop(amount);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _validationError = AppLocalizations.of(context).financeWriteFailed;
+      });
+    }
   }
 }
 

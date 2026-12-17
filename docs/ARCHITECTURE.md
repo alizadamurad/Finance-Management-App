@@ -56,7 +56,17 @@ E-posta ile kayıt, giriş ve oturum yenileme işlemleri Node.js üzerinden Supa
 
 Kayıtlı oturum okunduğunda ana ekranın yükleme görünümü açılır. `GET /api/v1/me` doğrulanana kadar kişisel bilgiler gösterilmez. Maaş yoksa kurulum ekranına geçilir. Maaş varsa hesap, kategoriler ve işlem geçmişi paralel yüklenir. Bakiye yanıtı geldiğinde gösterilir. Gezinme ve kayıt işlemleri ilk yükleme tamamlanınca etkinleşir.
 
-Ana ekranı aşağı çekmek profil ile finans verilerini yeniden yükler. Yenileme sırasında önceki değerler görünür kalır. Tüm istekler başarılı olduğunda ekran güncellenir. Cihazdaki limit, abonelikler, borçlar ve birikimler korunur. İşlem listesinin sonraki sayfası yeni yanıttaki imleçle alınır.
+Ana ekranı aşağı çekmek profil ile finans verilerini yeniden yükler. Yenileme sırasında önceki değerler görünür kalır. Tüm istekler başarılı olduğunda ekran güncellenir. Günlük limit, birikimler ve borçlar sunucudan alınır. Abonelikler şimdilik oturumda tutulur. İşlem listesinin sonraki sayfası yeni yanıttaki imleçle alınır.
+
+### Günlük limit, birikimler ve borçlar
+
+- `GET /api/v1/account` bakiyenin yanında `dailyLimitMinor`, `savingsGoals` ve `debts` döndürür. `PATCH /api/v1/account/settings` yalnızca gönderilen ayarları değiştirir. `user_settings.daily_limit_minor` en küçük para birimiyle tutulur. Örneğin 20,45 ₼ için 2045 kaydedilir. Sıfır limiti devre dışı bırakır. Yalnızca güncel limit saklanır.
+- `/api/v1/savings-goals` ve `/api/v1/debts` için POST yeni kayıt açar. Kimlik eklenmiş yollarda PATCH düzenler, DELETE arşivler. Arşivlemek önceki işlemleri ve bakiyeyi değiştirmez. Başlangıç birikimi ile borcun önceden ödenmiş kısmı hesap bakiyesini etkilemez.
+- `POST /api/v1/transactions` birikim ve borç hareketleri için `sourceId` ve işaretli `amountMinor` alır. Birikime yatırma ve borç ödeme eksi, çekim ve tahsilat artı tutardır. Aynı istek tekrarlandığında işlem kimliği korunur. Bağlı işlemler normal gider gibi düzenlenemez veya silinemez.
+- PostgreSQL aynı işlem içinde hesap bakiyesini ve ilgili hedef ya da borcu günceller. Bir kural ihlalinde iki değişiklik de geri alınır. Hedef tamamlanınca veya elle kapatılınca sonraki çekimler hedefi tekrar açmaz. Günlük harcama limiti bu transferleri içermez.
+- Gerçek hesapta Flutter doğrudan sunucunun bakiyesini kullanır. Ay filtresi yalnızca istatistiklere uygulanır. Geçmiş aya kaydedilen borç ödemesi bugünkü bakiyeyi değiştirir. Hedef ve borç geçmişinde gerekirse `goalId` veya `debtId` filtresiyle eski sayfalar alınır. Demo verileri cihazda kalır.
+
+Alt menüdeki her ekran ilk seçildiğinde oluşturulur. `IndexedStack` ekran durumunu korur. `TickerMode` görünmeyen sekmelerin animasyonlarını ve Riverpod `ref.watch` dinlemelerini duraklatır. Başlamış istekler tamamlanabilir. İşlemler ekranı bellekteki kayıtları onar onar gösterir. Yükleme göstergesi yalnızca API'den daha eski kayıtlar istenirken görünür.
 
 Aynı oturumdaki eşzamanlı 401 yanıtları tek bir yenileme isteğini paylaşır. Geçici bağlantı hatalarında kayıt korunur ve yeniden deneme sunulur. Kullanıcı çıkış yaptığında veya yenileme isteği `401 session_expired` döndürdüğünde kayıt silinir.
 

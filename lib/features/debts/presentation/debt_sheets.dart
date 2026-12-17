@@ -1,3 +1,4 @@
+import 'package:uuid/uuid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -37,14 +38,25 @@ void payDebt(BuildContext context, Debt debt, String symbol) {
   );
 }
 
-void showDebt(BuildContext context, WidgetRef ref, Debt debt, String symbol) {
+Future<void> showDebt(
+  BuildContext context,
+  WidgetRef ref,
+  Debt debt,
+  String symbol,
+) async {
   final l = AppLocalizations.of(context);
-  final history = ref
-      .read(homePreviewProvider)
-      .transactions
-      .where(
-        (t) => t.category == TransactionCategory.debt && t.sourceId == debt.id,
-      );
+  final List<TransactionPreview> history;
+  try {
+    history = await ref
+        .read(homePreviewProvider.notifier)
+        .transferHistory(debt.id, TransactionCategory.debt);
+  } on Exception {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.financeLoadFailed)));
+    return;
+  }
+  if (!context.mounted) return;
   final initial =
       debt.paid - history.fold<double>(0, (sum, t) => sum + t.amount);
   String money(double n) => cashLabel(context, n, symbol);
@@ -114,6 +126,8 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
   DateTime? date;
   String? error;
   double? confirmed;
+  bool _busy = false;
+  final _requestId = const Uuid().v4();
   @override
   void initState() {
     super.initState();
@@ -141,6 +155,30 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
     if (mounted && value != null) setState(() => date = value);
   }
 
+  Future<void> _submit(Future<bool> Function() write) async {
+    if (_busy) return;
+    final l = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final saved = await write();
+      if (!mounted) return;
+      if (saved) {
+        Navigator.pop(context);
+      } else {
+        setState(() {
+          _busy = false;
+          error = l.debtPayInvalid;
+        });
+      }
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        error = l.financeWriteFailed;
+      });
+    }
+  }
+
   void save() {
     final l = AppLocalizations.of(context);
     final n = parseCash(total.text);
@@ -161,10 +199,7 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
         });
         return;
       }
-      if (!controller.payDebt(d.id, n, date!)) {
-        setState(() => error = l.debtPayInvalid);
-        return;
-      }
+      _submit(() => controller.payDebt(d.id, n, date!, requestId: _requestId));
     } else {
       final prior = d?.paid ?? (paid.text.isEmpty ? 0.0 : parseCash(paid.text));
       if (name.text.trim().isEmpty ||
@@ -176,18 +211,20 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
         setState(() => error = l.debtInvalid);
         return;
       }
-      controller.saveDebt(
-        Debt(
-          id: d?.id ?? 'debt-${DateTime.now().microsecondsSinceEpoch}',
-          title: name.text.trim(),
-          total: n,
-          paid: prior,
-          due: date!,
-          receivable: widget.credit,
-        ),
-      );
+      _submit(() async {
+        await controller.saveDebt(
+          Debt(
+            id: d?.id ?? _requestId,
+            title: name.text.trim(),
+            total: n,
+            paid: prior,
+            due: date!,
+            receivable: widget.credit,
+          ),
+        );
+        return true;
+      });
     }
-    Navigator.pop(context);
   }
 
   Future<void> remove() async {
@@ -200,8 +237,12 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
           danger: true,
         ) &&
         mounted) {
-      ref.read(homePreviewProvider.notifier).removeDebt(widget.debt!.id);
-      Navigator.pop(context);
+      await _submit(() async {
+        await ref
+            .read(homePreviewProvider.notifier)
+            .removeDebt(widget.debt!.id);
+        return true;
+      });
     }
   }
 
@@ -299,10 +340,10 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
             error!,
             style: context.finoText.bodySmall?.copyWith(color: c.danger),
           ),
-        FilledButton(onPressed: save, child: Text(l.debtSave)),
+        FilledButton(onPressed: _busy ? null : save, child: Text(l.debtSave)),
         if (!widget.payment && d != null)
           TextButton(
-            onPressed: remove,
+            onPressed: _busy ? null : remove,
             style: TextButton.styleFrom(
               foregroundColor: c.danger,
               backgroundColor: c.dangerBg,

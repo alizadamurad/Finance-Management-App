@@ -1,3 +1,5 @@
+import 'package:finmanage/features/debts/data/debt.dart';
+import 'package:finmanage/features/savings/data/goal_icon.dart';
 import 'package:finmanage/core/currency/fino_currency.dart';
 import 'package:finmanage/core/network/api_client.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
@@ -7,6 +9,8 @@ import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/profile/data/current_user.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+part 'finance_items.dart';
+
 final financeRepositoryProvider = Provider<FinanceRepository>(
   (ref) => FinanceRepository(
     ref.watch(authRepositoryProvider).api,
@@ -14,7 +18,13 @@ final financeRepositoryProvider = Provider<FinanceRepository>(
   ),
 );
 
-typedef FinanceAccount = ({int balanceMinor, FinoCurrency currency});
+typedef FinanceAccount = ({
+  int balanceMinor,
+  FinoCurrency currency,
+  int dailyLimitMinor,
+  List<SavingsGoalPreview> savingsGoals,
+  List<Debt> debts,
+});
 
 final financeAccountProvider = FutureProvider.autoDispose
     .family<FinanceAccount, String>(
@@ -45,8 +55,14 @@ class FinanceSnapshot {
     this.balanceMinor,
     this.currency,
     this.catalog,
-    this.history,
-  );
+    this.history, {
+    this.dailyLimitMinor = 0,
+    this.savingsGoals = const [],
+    this.debts = const [],
+  });
+  final int dailyLimitMinor;
+  final List<SavingsGoalPreview> savingsGoals;
+  final List<Debt> debts;
   final int balanceMinor;
   final FinoCurrency currency;
   final List<TransactionCategory> catalog;
@@ -79,6 +95,9 @@ class FinanceSnapshot {
     }
     return home.copyWith(
       accountBalance: balanceMinor / 100,
+      dailyLimit: dailyLimitMinor / 100,
+      savingsGoals: savingsGoals,
+      debts: debts,
       catalog: catalog,
       transactions: history.items,
       monthlyExpenses: expenses / 100,
@@ -125,10 +144,22 @@ class FinanceRepository {
     await _send('PATCH', 'account/settings', {'currencyCode': currency.code});
   }
 
+  Future<double> setDailyLimit(int minor) async {
+    final result = await _send('PATCH', 'account/settings', {
+      'dailyLimitMinor': minor,
+    });
+    return (result['dailyLimitMinor'] as int) / 100;
+  }
+
   Future<FinanceAccount> account() async {
     final data = await _send('GET', 'account');
     return (
       balanceMinor: data['balanceMinor'] as int,
+      dailyLimitMinor: data['dailyLimitMinor'] as int? ?? 0,
+      savingsGoals: [
+        for (final row in data['savingsGoals'] as List? ?? const []) _goal(row),
+      ],
+      debts: [for (final row in data['debts'] as List? ?? const []) _debt(row)],
       currency: FinoCurrency.fromCode(data['currencyCode'] as String),
     );
   }
@@ -144,6 +175,9 @@ class FinanceRepository {
       balance.currency,
       catalog,
       history,
+      dailyLimitMinor: balance.dailyLimitMinor,
+      savingsGoals: balance.savingsGoals,
+      debts: balance.debts,
     );
   }
 
@@ -175,11 +209,20 @@ class FinanceRepository {
     return (items: items, cursor: cursor);
   }
 
-  Future<TransactionPage> pageAfter(String? cursor) async {
-    final result = await _send(
-      'GET',
-      'transactions?limit=50${cursor == null ? '' : '&cursor=$cursor'}',
-    );
+  Future<TransactionPage> pageAfter(
+    String? cursor, {
+    String? goalId,
+    String? debtId,
+  }) async {
+    final query = Uri(
+      queryParameters: {
+        'limit': '50',
+        'cursor': ?cursor,
+        'goalId': ?goalId,
+        'debtId': ?debtId,
+      },
+    ).query;
+    final result = await _send('GET', 'transactions?$query');
     return (
       items: [
         for (final row in result['items'] as List)
@@ -229,7 +272,10 @@ class FinanceRepository {
     );
     final now = DateTime.now();
     return {
-      'categoryCode': value.category.code,
+      if (value.sourceId != null)
+        'sourceId': value.sourceId
+      else
+        'categoryCode': value.category.code,
       'amountMinor': (value.signedAmount * 100).round(),
       'title': value.customTitle,
       'occurredAt': (occurred.isAfter(now) ? now : occurred)
@@ -243,6 +289,7 @@ class FinanceRepository {
     final date = DateTime.parse(json['occurredAt'] as String).toLocal();
     return TransactionPreview(
       id: json['id'] as String,
+      sourceId: json['sourceId'] as String?,
       category: TransactionCategory.fromCode(
         json['kind'] as String,
         json['categoryCode'] as String?,

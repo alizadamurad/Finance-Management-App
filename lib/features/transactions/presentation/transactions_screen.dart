@@ -32,19 +32,28 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   static const _pageSize = 10;
   final _scrollController = ScrollController();
-  _TransactionsTab _tab = _TransactionsTab.expenses;
+  late _TransactionsTab _tab = widget.subscriptionsNavigationRequest > 0
+      ? _TransactionsTab.subscriptions
+      : _TransactionsTab.expenses;
   TransactionCategory? _category;
   String _search = '';
   var _visibleCount = _pageSize;
+  int _filteredCount = 0;
   bool _loading = false;
 
+  bool get _expensesActive =>
+      _tab == _TransactionsTab.expenses &&
+      TickerMode.getValuesNotifier(context).value.enabled;
+
   Future<void> _older() async {
-    if (_loading) return;
+    if (_loading || !_expensesActive) return;
+    final controller = ref.read(homePreviewProvider.notifier);
+    if (!controller.hasMore) return;
     setState(() => _loading = true);
     try {
-      await ref.read(homePreviewProvider.notifier).loadMore();
+      await controller.loadMore();
     } on Exception {
-      if (mounted) {
+      if (mounted && _expensesActive) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).financeLoadFailed),
@@ -84,10 +93,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final data = ref.watch(homePreviewProvider);
-    final subscriptions = ref.watch(subscriptionProvider);
+    final data = _tab == _TransactionsTab.expenses
+        ? ref.watch(homePreviewProvider)
+        : null;
+    final subscriptions = data == null
+        ? ref.watch(subscriptionProvider)
+        : const <SubscriptionEntry>[];
     final currencySymbol = CurrencySymbolScope.of(context);
-    final transactions = _filteredTransactions(data.transactions, l10n);
+    final transactions = data == null
+        ? const <TransactionPreview>[]
+        : _filteredTransactions(data.transactions, l10n);
+    _filteredCount = transactions.length;
 
     return Scaffold(
       backgroundColor: colors.bg,
@@ -115,7 +131,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     onChanged: (tab) => setState(() => _tab = tab),
                   ),
                   const SizedBox(height: 14),
-                  if (_tab == _TransactionsTab.expenses) ...[
+                  if (data != null) ...[
                     _TransactionSearchField(
                       hint: l10n.transactionsSearchHint,
                       onChanged: (value) => setState(() {
@@ -151,13 +167,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               currencySymbol: currencySymbol,
                             ),
                       ),
-                    if (transactions.length <= _visibleCount &&
-                        ref.read(homePreviewProvider.notifier).hasMore)
-                      TextButton(
-                        onPressed: _loading ? null : _older,
-                        child: Text(l10n.financeLoadMore),
-                      ),
-                    if (transactions.length > _visibleCount)
+                    if (_loading)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),
                         child: Center(
@@ -167,6 +177,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         ),
+                      )
+                    else if (transactions.length <= _visibleCount &&
+                        ref.read(homePreviewProvider.notifier).hasMore)
+                      TextButton(
+                        onPressed: _older,
+                        child: Text(l10n.financeLoadMore),
                       ),
                   ] else
                     subscriptions.isEmpty
@@ -194,8 +210,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   ) {
     final query = _search.trim().toLowerCase();
     final filtered = source.where((transaction) {
-      final matchesCategory =
-          _category == null || transaction.category == _category;
+      if (_category != null && transaction.category != _category) return false;
+      if (query.isEmpty) return true;
       final categoryLabel = transactionCategoryLabel(
         l10n,
         transaction.category,
@@ -206,12 +222,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         transaction.category,
         transaction.customTitle,
       ).toLowerCase();
-      final matchesQuery =
-          query.isEmpty ||
-          title.contains(query) ||
+      return title.contains(query) ||
           categoryLabel.contains(query) ||
           (transaction.note?.toLowerCase().contains(query) ?? false);
-      return matchesCategory && matchesQuery;
     }).toList();
     filtered.sort((a, b) {
       final dateOrder = b.date.compareTo(a.date);
@@ -221,23 +234,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   void _loadNextPageWhenNearEnd() {
-    if (!_scrollController.hasClients ||
+    if (!_expensesActive ||
+        _loading ||
+        !_scrollController.hasClients ||
         _scrollController.position.extentAfter > 280) {
       return;
     }
-    final data = ref.read(homePreviewProvider);
-    final count = _filteredTransactions(
-      data.transactions,
-      AppLocalizations.of(context),
-    ).length;
-    if (_visibleCount >= count) {
-      if (_tab == _TransactionsTab.expenses &&
-          ref.read(homePreviewProvider.notifier).hasMore) {
-        _older();
-      }
+    if (_visibleCount >= _filteredCount) {
+      _older();
       return;
     }
-    setState(() => _visibleCount = (_visibleCount + _pageSize).clamp(0, count));
+    setState(() => _visibleCount += _pageSize);
   }
 
   Future<void> _addSubscription() => _openSubscriptionEditor();

@@ -8,9 +8,13 @@ import 'package:finmanage/features/auth/data/auth_repository.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/screens/home_screen.dart';
+import 'package:finmanage/features/home/presentation/widgets/home_bottom_navigation.dart';
 import 'package:finmanage/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
+import 'package:finmanage/features/profile/presentation/profile_screen.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
+import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
+import 'package:finmanage/features/transactions/presentation/transactions_screen.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,14 +35,39 @@ class _Api {
   Completer<void>? accountGate;
   Completer<void>? historyGate;
   bool failHistory = false;
+  int historyCount = 1;
+  bool hasOlder = false;
   int? salary = 120000;
   int balance = 4250;
+  int limit = 0;
+  Map<String, dynamic>? goal;
+  Map<String, dynamic>? transfer;
   String name = 'Ada';
 
   Future<http.Response> send(http.Request request) async {
     if (request.method == 'DELETE') {
       expectSync(request.url.path, '/api/v1/transactions/expense');
       return http.Response('{}', 200);
+    }
+    if (request.method == 'PATCH' || request.method == 'POST') {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      switch (request.url.pathSegments.last) {
+        case 'settings':
+          limit = body['dailyLimitMinor'] as int;
+          break;
+        case 'savings-goals':
+          goal = body..['completed'] = false;
+          break;
+        case 'transactions':
+          transfer = body;
+          final value = body['amountMinor'] as int;
+          balance += value;
+          goal!['savedMinor'] = (goal!['savedMinor'] as int) - value;
+          break;
+        default:
+          fail('Unexpected write');
+      }
+      return http.Response(jsonEncode(body), 200);
     }
     expectSync(request.method, 'GET');
     expectSync(request.headers['authorization'], 'Bearer access');
@@ -62,23 +91,36 @@ class _Api {
         });
       case 'account':
         await accountGate?.future;
-        return ok({'balanceMinor': balance, 'currencyCode': 'AZN'});
+        return ok({
+          'balanceMinor': balance,
+          'currencyCode': 'AZN',
+          'dailyLimitMinor': limit,
+          'savingsGoals': [?goal],
+          'debts': [],
+        });
       case 'categories':
         return ok({'categories': []});
       case 'transactions':
         await historyGate?.future;
         if (failHistory) return http.Response('{}', 400);
+        final older = request.url.queryParameters['cursor'] == 'older';
+        final date = hasOlder ? DateTime.utc(2020) : DateTime.now().toUtc();
         return ok({
           'items': [
-            {
-              'id': 'expense',
-              'kind': 'expense',
-              'categoryCode': 'market',
-              'amountMinor': -125,
-              'occurredAt': DateTime.now().toUtc().toIso8601String(),
-            },
+            ?transfer,
+            for (var i = 0; i < (older ? 1 : historyCount); i++)
+              {
+                'id': older ? 'old' : (i == 0 ? 'expense' : 'expense$i'),
+                'title': older ? 'Older item' : 'Item $i',
+                'kind': 'expense',
+                'categoryCode': 'market',
+                'amountMinor': -125,
+                'occurredAt': date
+                    .subtract(Duration(seconds: i))
+                    .toIso8601String(),
+              },
           ],
-          'nextCursor': null,
+          'nextCursor': hasOlder && !older ? 'older' : null,
         });
       default:
         fail('Unexpected request $path');
@@ -129,6 +171,123 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pump();
   }
+
+  Future<void> selectTab(WidgetTester tester, String label) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HomeBottomNavigation),
+        matching: find.text(label),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'tabs mount on demand and local rows need no spinner or API call',
+    (tester) async {
+      api.historyCount = 11;
+      await open(tester);
+      await tester.pumpAndSettle();
+      final transactions = find.byType(TransactionsScreen, skipOffstage: false);
+      final spinner = find.byType(
+        CircularProgressIndicator,
+        skipOffstage: false,
+      );
+      expect(transactions, findsNothing);
+      expect(find.byType(StatisticsScreen, skipOffstage: false), findsNothing);
+      expect(find.byType(ProfileScreen, skipOffstage: false), findsNothing);
+      expect(spinner, findsNothing);
+
+      await selectTab(tester, l.navTransactions);
+      expect(spinner, findsNothing);
+      expect(find.text('Item 10'), findsNothing);
+      final list = tester
+          .widget<CustomScrollView>(
+            find
+                .descendant(
+                  of: transactions,
+                  matching: find.byType(CustomScrollView),
+                )
+                .first,
+          )
+          .controller!;
+      list.jumpTo(list.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(find.text('Item 10'), findsOneWidget);
+      final offset = list.offset;
+      expect(offset, greaterThan(0));
+      await selectTab(tester, l.navHome);
+      final mode = TickerMode.getValuesNotifier(tester.element(transactions));
+      expect(mode.value.enabled, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await selectTab(tester, l.navTransactions);
+      expect(mode.value.enabled, isTrue);
+      expect(list.offset, offset);
+      expect(api.reads['transactions'], 1);
+    },
+  );
+
+  testWidgets(
+    'hidden transactions defer updates and keep search and category selection',
+    (tester) async {
+      await open(tester);
+      await tester.pumpAndSettle();
+      final container = scope(tester);
+      await selectTab(tester, l.navTransactions);
+      await tester.enterText(find.byType(TextField), 'Item');
+      await tester.tap(find.text(l.homeCategoryDining));
+      await tester.pumpAndSettle();
+      expect(find.text(l.transactionsNoResults), findsOneWidget);
+      await selectTab(tester, l.navProfile);
+      await selectTab(tester, l.navTransactions);
+      expect(find.text('Item'), findsOneWidget);
+      expect(find.text(l.transactionsNoResults), findsOneWidget);
+      await tester.tap(find.text(l.homeCategoryMarket));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 0'), findsOneWidget);
+      await selectTab(tester, l.navHome);
+      await container
+          .read(homePreviewProvider.notifier)
+          .removeTransaction(
+            container.read(homePreviewProvider).transactions.single,
+          );
+      await tester.pumpAndSettle();
+      expect(find.text('Item 0', skipOffstage: false), findsOneWidget);
+      await selectTab(tester, l.navTransactions);
+      expect(find.text('Item 0'), findsNothing);
+      expect(find.text(l.transactionsEmpty), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'first shortcut opens subscriptions and a pending page pauses offstage',
+    (tester) async {
+      api.hasOlder = true;
+      await open(tester);
+      await tester.pumpAndSettle();
+      tester
+          .widget<HomeScreen>(find.byType(HomeScreen))
+          .onManageSubscriptionsTap();
+      await tester.pumpAndSettle();
+      expect(find.text(l.transactionsAdd), findsOneWidget);
+      expect(api.reads['transactions'], 1);
+      await tester.tap(find.text(l.transactionsExpenses));
+      await tester.pumpAndSettle();
+      api.historyGate = Completer();
+      await tester.tap(find.text(l.financeLoadMore));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(api.reads['transactions'], 2);
+      await selectTab(tester, l.navHome);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      api.historyGate!.complete();
+      await tester.pumpAndSettle();
+      await selectTab(tester, l.navTransactions);
+      expect(find.text('Older item'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(api.reads['transactions'], 2);
+    },
+  );
 
   testWidgets('shows staged content without exposing an unverified profile', (
     tester,
@@ -193,16 +352,18 @@ void main() {
   });
 
   testWidgets(
-    'pull to refresh keeps previous values and merges local transfers once',
+    'pull to refresh keeps previous values and reflects the server balance once',
     (tester) async {
       await open(tester);
       await tester.pumpAndSettle();
       final controller = scope(tester).read(homePreviewProvider.notifier);
-      controller.updateDailyLimit(18);
-      final goal = HomePreviewData.prototype.savingsGoals.first;
-      controller.addSavingsGoal(goal);
+      await controller.updateDailyLimit(18);
+      final goal = HomePreviewData.prototype.savingsGoals.first.copyWith(
+        customName: 'Test',
+      );
+      await controller.addSavingsGoal(goal);
       expect(
-        controller.moveSavings(
+        await controller.moveSavings(
           id: goal.id,
           title: 'Test',
           amount: 2,
@@ -212,7 +373,7 @@ void main() {
       );
       await tester.pump();
       api.historyGate = Completer();
-      api.balance = 10250;
+      api.balance = 10050;
       api.salary = 240000;
       api.name = 'Anne';
       await pull(tester);

@@ -13,7 +13,9 @@ select
   (select count(*) from public.categories where direction = 'expense') as expense_categories,
   (select count(*) from public.categories where direction = 'income') as income_categories,
   (select count(*) from pg_tables where schemaname = 'public' and rowsecurity
-    and tablename in ('accounts','user_settings','categories','transactions')) as protected_tables,
+    and tablename in ('accounts','user_settings','categories','transactions','savings_goals','debts')) as protected_tables,
+  has_column_privilege('authenticated','public.savings_goals','saved_minor','UPDATE') as direct_goal_edit,
+  has_column_privilege('authenticated','public.debts','paid_minor','UPDATE') as direct_debt_edit,
   has_column_privilege('authenticated','public.accounts','balance_minor','UPDATE') as direct_balance_edit,
   has_table_privilege('anon','public.transactions','SELECT') as anonymous_history,
   (select count(*) from cron.job where jobname = 'finmanage-purge-voided-transactions'

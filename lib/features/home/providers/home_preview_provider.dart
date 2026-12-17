@@ -53,22 +53,11 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       return;
     }
     final fresh = snapshot.toHome(user);
-    // Debt and savings transfers are local until their APIs are available.
-    final local = state.transactions.where(
-      (item) => item.id == null && item.sourceId != null,
-    );
-    final items = local.isEmpty
-        ? fresh.transactions
-        : ([...fresh.transactions, ...local]..sort(_newestFirst));
     _revision++;
     _cursor = snapshot.history.cursor;
     state = fresh.copyWith(
-      dailyLimit: state.dailyLimit,
       unreadNotificationCount: state.unreadNotificationCount,
       monthlySubscriptions: state.monthlySubscriptions,
-      savingsGoals: state.savingsGoals,
-      debts: state.debts,
-      transactions: items,
     );
     profile.applyLatest(user);
     await ref
@@ -126,34 +115,55 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     state = state.copyWith(unreadNotificationCount: count < 0 ? 0 : count);
   }
 
-  void updateDailyLimit(double dailyLimit) {
-    state = state.copyWith(dailyLimit: dailyLimit);
+  Future<void> updateDailyLimit(double dailyLimit) async {
+    final saved = _repository == null
+        ? dailyLimit
+        : await _repository.setDailyLimit((dailyLimit * 100).round());
+    if (!ref.mounted) return;
+    _revision++;
+    state = state.copyWith(dailyLimit: saved);
   }
 
-  void addSavingsGoal(SavingsGoalPreview goal) {
-    final goals = [goal, ...state.savingsGoals];
-    state = state.copyWith(savingsGoals: goals);
+  Future<void> addSavingsGoal(SavingsGoalPreview goal) =>
+      _saveGoal(goal, create: true);
+
+  Future<void> updateSavingsGoal(SavingsGoalPreview goal) =>
+      _saveGoal(goal, create: false);
+
+  Future<void> _saveGoal(
+    SavingsGoalPreview goal, {
+    required bool create,
+  }) async {
+    final saved = _repository == null
+        ? goal
+        : await _repository.saveGoal(goal, create: create);
+    if (!ref.mounted) return;
+    _revision++;
+    state = state.copyWith(
+      savingsGoals: [
+        if (create) saved,
+        for (final g in state.savingsGoals)
+          if (g.id != saved.id) g else if (!create) saved,
+      ],
+    );
   }
 
-  void updateSavingsGoal(SavingsGoalPreview updated) {
-    final goals = [
-      for (final goal in state.savingsGoals)
-        if (goal.id == updated.id) updated else goal,
-    ];
-    state = state.copyWith(savingsGoals: goals);
+  Future<void> removeSavingsGoal(String id) async {
+    if (_repository != null) await _repository.removeGoal(id);
+    if (!ref.mounted) return;
+    _revision++;
+    state = state.copyWith(
+      savingsGoals: state.savingsGoals.where((g) => g.id != id).toList(),
+    );
   }
 
-  void removeSavingsGoal(String id) {
-    final goals = state.savingsGoals.where((goal) => goal.id != id).toList();
-    state = state.copyWith(savingsGoals: goals);
-  }
-
-  bool moveSavings({
+  Future<bool> moveSavings({
     required String id,
     required double amount,
     required String title,
     required bool withdraw,
-  }) {
+    String? requestId,
+  }) async {
     final goal = state.savingsGoals.where((g) => g.id == id).firstOrNull;
     if (goal == null ||
         !amount.isFinite ||
@@ -163,27 +173,47 @@ class HomePreviewController extends Notifier<HomePreviewData> {
             : goal.completed || amount > state.monthlyBalance)) {
       return false;
     }
-    final updated = goal.copyWith(
-      saved: moneyValue(goal.saved + (withdraw ? -amount : amount)),
+    final tx = _transfer(
+      id,
+      title,
+      amount,
+      TransactionCategory.savings,
+      withdraw,
+      state.referenceDate,
     );
-    state = state.copyWith(
-      savingsGoals: [
-        for (final g in state.savingsGoals)
-          if (g.id == id) updated else g,
-      ],
-      transactions: [
-        _transfer(
-          id,
-          title,
-          amount,
-          TransactionCategory.savings,
-          withdraw,
-          state.referenceDate,
-        ),
-        ...state.transactions,
-      ],
-    );
+    return _postTransfer(tx, requestId);
+  }
+
+  Future<bool> _postTransfer(TransactionPreview tx, String? requestId) async {
+    final saved = _repository == null
+        ? tx
+        : await _repository.create(requestId ?? const Uuid().v4(), tx);
+    if (!ref.mounted) return false;
+    _replace(null, saved);
     return true;
+  }
+
+  Future<List<TransactionPreview>> transferHistory(
+    String id,
+    TransactionCategory category,
+  ) async {
+    if (_repository == null || !hasMore) {
+      return state.transactions
+          .where((t) => t.sourceId == id && t.category == category)
+          .toList();
+    }
+    final result = <TransactionPreview>[];
+    String? cursor;
+    do {
+      final page = await _repository.pageAfter(
+        cursor,
+        goalId: category == TransactionCategory.savings ? id : null,
+        debtId: category == TransactionCategory.debt ? id : null,
+      );
+      result.addAll(page.items);
+      cursor = page.cursor;
+    } while (cursor != null && ref.mounted);
+    return result;
   }
 
   TransactionPreview _transfer(
@@ -208,20 +238,34 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     );
   }
 
-  void saveDebt(Debt debt) {
+  Future<void> saveDebt(Debt debt) async {
     if (debt.total <= 0 || debt.paid < 0 || debt.paid > debt.total) return;
+    final create = !state.debts.any((d) => d.id == debt.id);
+    final saved = _repository == null
+        ? debt
+        : await _repository.saveDebt(debt, create: create);
+    if (!ref.mounted) return;
+    _revision++;
     state = state.copyWith(
-      debts: [debt, ...state.debts.where((d) => d.id != debt.id)],
+      debts: [saved, ...state.debts.where((d) => d.id != debt.id)],
     );
   }
 
-  void removeDebt(String id) {
+  Future<void> removeDebt(String id) async {
+    if (_repository != null) await _repository.removeDebt(id);
+    if (!ref.mounted) return;
+    _revision++;
     state = state.copyWith(
       debts: state.debts.where((d) => d.id != id).toList(),
     );
   }
 
-  bool payDebt(String id, double amount, DateTime date) {
+  Future<bool> payDebt(
+    String id,
+    double amount,
+    DateTime date, {
+    String? requestId,
+  }) async {
     final debt = state.debts.where((d) => d.id == id).firstOrNull;
     if (debt == null ||
         !amount.isFinite ||
@@ -230,24 +274,17 @@ class HomePreviewController extends Notifier<HomePreviewData> {
         DateUtils.dateOnly(date).isAfter(state.referenceDate)) {
       return false;
     }
-    state = state.copyWith(
-      debts: [
-        for (final d in state.debts)
-          if (d.id == id) d.record(amount) else d,
-      ],
-      transactions: [
-        _transfer(
-          id,
-          debt.title,
-          amount,
-          TransactionCategory.debt,
-          debt.receivable,
-          date,
-        ),
-        ...state.transactions,
-      ],
+    return _postTransfer(
+      _transfer(
+        id,
+        debt.title,
+        amount,
+        TransactionCategory.debt,
+        debt.receivable,
+        date,
+      ),
+      requestId,
     );
-    return true;
   }
 
   Future<void> updateTransaction({
@@ -303,6 +340,21 @@ class HomePreviewController extends Notifier<HomePreviewData> {
         (removed == null ? 0 : value(removed));
     state = state.copyWith(
       transactions: items,
+      savingsGoals: next?.category == TransactionCategory.savings
+          ? [
+              for (final g in state.savingsGoals)
+                if (g.id == next!.sourceId)
+                  g.copyWith(saved: moneyValue(g.saved - next.signedAmount))
+                else
+                  g,
+            ]
+          : null,
+      debts: next?.category == TransactionCategory.debt
+          ? [
+              for (final d in state.debts)
+                if (d.id == next!.sourceId) d.record(next.amount) else d,
+            ]
+          : null,
       accountBalance:
           targetBalance ??
           (balance == null

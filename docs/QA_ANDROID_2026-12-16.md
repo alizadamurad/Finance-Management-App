@@ -86,7 +86,19 @@ Android sınağında ana səhifədən ayrılmadan eyni siyahını böyütdüm. S
 
 Siyahı 11 və daha çox olanda ilk Android sınağında interfeysin sakitləşməsini gözləyən `pumpAndSettle` 10 saniyədə tamamlanmadı. Növbəti sınaqda 200 əməliyyat arasında axtarış işlədi. Nəticəni filtrləyib siyahını qısaldanda göstərici yox oldu. Bu, tətbiqin 10 saniyə donması demək deyil. Boşda əlavə iş görülür. Batareya sərfi ölçülməyib.
 
-**İstinad** · `transactions_screen.dart` 160–169 və `finmanage_shell.dart` 62. Göstərici həqiqi sorğudan asılı olmadan, göstərilməmiş sətirlər qalanda qurulur.
+**Düzəldildi və Android-də yenidən yoxlanıldı.** Eyni emulyatorda sınaq API-si ilə həm əvvəlki, həm də yeni kodu işlətdim. Aşağıdakı nəticələrdə ekran boş dayanarkən Flutter-ın növbəti kadrı planlayıb-planlamadığını ölçdüm.
+
+| Ssenari | Əvvəl | Sonra |
+|---|---|---|
+| Ana səhifə, 10 qeyd | Xeyr | Xeyr |
+| Ana səhifə, 11 qeyd | Bəli | Xeyr |
+| Ana səhifə, 200 qeyd | Bəli | Xeyr |
+| Əməliyyatlar səhifəsi, 200 qeyd | Bəli | Xeyr |
+| Əməliyyatlardan ana səhifəyə qayıdış | Bəli | Xeyr |
+
+İlk açılışda Əməliyyatlar səhifəsi qurulmadı. 200 qeyddə axtarış işləyirdi. Aktiv mətn girişi boşdayanma ölçüsünə daxil deyil. Flutter testlərində 11-ci qeyd əlavə sorğusuz göründü. Köhnə qeydlərin sorğusunu gecikdirəndə göstərici göründü, başqa səhifəyə keçəndə animasiya dayandı. Səhifəyə qayıdanda nəticə əlavə sorğusuz göründü. İlkin tarixçə sorğuları ayrıca F12-də təsvir olunur.
+
+**İstinad** · `lib/app/finmanage_shell.dart`, `lib/features/transactions/presentation/transactions_screen.dart` və `test/home_loading_test.dart`.
 
 ### F12 · Orta · Əməliyyat sayı artdıqca ilkin açılış uzanır
 

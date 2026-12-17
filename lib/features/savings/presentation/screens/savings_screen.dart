@@ -1,3 +1,5 @@
+import 'package:finmanage/features/savings/data/goal_icon.dart';
+import 'package:uuid/uuid.dart';
 import 'package:finmanage/features/finance/presentation/finance_components.dart';
 
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
@@ -186,7 +188,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                       withdraw: true,
                     ),
                     onHistory: () =>
-                        showSavingsHistory(context, data, goal, currencySymbol),
+                        showSavingsHistory(context, ref, goal, currencySymbol),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -608,22 +610,6 @@ class _IconButton extends StatelessWidget {
   }
 }
 
-const _goalOptions = <_GoalOption>[
-  _GoalOption('car', LucideIcons.car, Color(0xFF2563EB)),
-  _GoalOption('phone', LucideIcons.smartphone, Color(0xFF6366F1)),
-  _GoalOption('home', LucideIcons.house, Color(0xFF059669)),
-  _GoalOption('land', LucideIcons.mapPin, Color(0xFFD97706)),
-  _GoalOption('trip', LucideIcons.plane, Color(0xFFE11D48)),
-  _GoalOption('emergency', LucideIcons.shield, Color(0xFF7C3AED)),
-];
-
-class _GoalOption {
-  const _GoalOption(this.key, this.icon, this.color);
-  final String key;
-  final IconData icon;
-  final Color color;
-}
-
 Future<void> showSavingsGoalEditor(
   BuildContext context,
   WidgetRef ref, {
@@ -642,7 +628,6 @@ Future<void> showSavingsGoalEditor(
   );
   if (saved == null || !context.mounted) return;
   if (goal == null) {
-    ref.read(homePreviewProvider.notifier).addSavingsGoal(saved);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -653,7 +638,6 @@ Future<void> showSavingsGoalEditor(
         ),
       );
   } else {
-    ref.read(homePreviewProvider.notifier).updateSavingsGoal(saved);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -682,7 +666,9 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _targetController;
   late final TextEditingController _savedController;
-  late String _iconKey;
+  late GoalIcon _option;
+  late final String _id = widget.goal?.id ?? const Uuid().v4();
+  bool _busy = false;
   String? _error;
 
   @override
@@ -696,7 +682,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
     _savedController = TextEditingController(
       text: goal?.saved.toString() ?? '0',
     );
-    _iconKey = _iconKeyForGoal(goal);
+    _option = GoalIcon.forGoal(goal);
   }
 
   @override
@@ -763,8 +749,8 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: _goalOptions.map((option) {
-                      final presetName = _optionLabel(l10n, option.key);
+                    children: GoalIcon.values.map((option) {
+                      final presetName = _optionLabel(l10n, option.name);
                       final selected = _nameController.text == presetName;
                       return Padding(
                         padding: const EdgeInsets.only(right: 7),
@@ -791,13 +777,13 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
                 ),
                 const SizedBox(height: 10),
                 Row(
-                  children: _goalOptions.map((option) {
-                    final selected = _iconKey == option.key;
+                  children: GoalIcon.values.map((option) {
+                    final selected = _option == option;
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: InkWell(
-                          onTap: () => setState(() => _iconKey = option.key),
+                          onTap: () => setState(() => _option = option),
                           borderRadius: FinoRadius.all(12),
                           child: Container(
                             padding: const EdgeInsets.all(10),
@@ -877,7 +863,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
               ],
               const SizedBox(height: 15),
               FilledButton(
-                onPressed: _save,
+                onPressed: _busy ? null : _save,
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.safe,
                   foregroundColor: Colors.white,
@@ -893,20 +879,21 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
               if (isEditing && !widget.goal!.completed) ...[
                 const SizedBox(height: 8),
                 TextButton.icon(
-                  onPressed: () async {
-                    if (await confirmFinance(
-                          context,
-                          l10n.goalMark,
-                          l10n.goalConfirm,
-                          l10n.goalComplete,
-                        ) &&
-                        context.mounted) {
-                      Navigator.pop(
-                        context,
-                        widget.goal!.copyWith(completed: true),
-                      );
-                    }
-                  },
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          if (await confirmFinance(
+                                context,
+                                l10n.goalMark,
+                                l10n.goalConfirm,
+                                l10n.goalComplete,
+                              ) &&
+                              context.mounted) {
+                            await _persist(
+                              widget.goal!.copyWith(completed: true),
+                            );
+                          }
+                        },
                   icon: const Icon(LucideIcons.check, size: 16),
                   label: Text(l10n.goalMark),
                   style: TextButton.styleFrom(
@@ -918,7 +905,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
               if (isEditing) ...[
                 const SizedBox(height: 8),
                 TextButton.icon(
-                  onPressed: _confirmDelete,
+                  onPressed: _busy ? null : _confirmDelete,
                   icon: const Icon(LucideIcons.trash2, size: 16),
                   label: Text(l10n.savingsDeleteAccount),
                   style: TextButton.styleFrom(
@@ -949,12 +936,11 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
       return;
     }
     final old = widget.goal;
-    final option = _goalOptions.firstWhere((item) => item.key == _iconKey);
     final created = SavingsGoalPreview(
-      id: old?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      kind: old?.kind ?? _kindForIcon(_iconKey),
-      icon: old?.icon ?? option.icon,
-      color: old?.color ?? option.color,
+      id: _id,
+      kind: old?.kind ?? _option.kind,
+      icon: old?.icon ?? _option.icon,
+      color: old?.color ?? _option.color,
       saved: saved,
       completed: old?.completed ?? false,
       target: target,
@@ -962,7 +948,39 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
       monthlyPace:
           old?.monthlyPace ?? (target / 24).clamp(3000, double.infinity),
     );
-    Navigator.pop(context, created);
+    _persist(created);
+  }
+
+  Future<void> _persist(SavingsGoalPreview? goal) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final controller = ref.read(homePreviewProvider.notifier);
+    try {
+      if (goal == null) {
+        await controller.removeSavingsGoal(_id);
+      } else if (widget.goal == null) {
+        await controller.addSavingsGoal(goal);
+      } else {
+        await controller.updateSavingsGoal(goal);
+      }
+      if (!mounted) return;
+      if (goal == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).savingsDeleted),
+            ),
+          );
+      }
+      Navigator.pop(context, goal);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = AppLocalizations.of(context).financeWriteFailed;
+      });
+    }
   }
 
   Future<void> _confirmDelete() async {
@@ -1024,11 +1042,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    ref.read(homePreviewProvider.notifier).removeSavingsGoal(goal.id);
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.savingsDeleted)));
+    await _persist(null);
   }
 
   void _clearError(String _) {
@@ -1095,21 +1109,6 @@ class _SheetHandle extends StatelessWidget {
 }
 
 double? _parseAmount(String value) => parseCash(value);
-
-String _iconKeyForGoal(SavingsGoalPreview? goal) {
-  if (goal == null) return 'car';
-  for (final option in _goalOptions) {
-    if (option.icon == goal.icon) return option.key;
-  }
-  return 'car';
-}
-
-SavingsGoalKind _kindForIcon(String key) => switch (key) {
-  'car' => SavingsGoalKind.car,
-  'phone' => SavingsGoalKind.phone,
-  'land' => SavingsGoalKind.land,
-  _ => SavingsGoalKind.homeDownPayment,
-};
 
 String _optionLabel(AppLocalizations l10n, String key) => switch (key) {
   'car' => l10n.homeGoalCar,

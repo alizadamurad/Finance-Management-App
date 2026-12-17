@@ -62,40 +62,43 @@ void main() {
     expect(nextPayday(DateTime(2028, 2, 2), 31), DateTime(2028, 2, 29));
     expect(nextPayday(DateTime(2026, 4, 30), 31), DateTime(2026, 5, 31));
   });
-  test('Completing and deleting a goal do not create money or spending', () {
-    final api = controller();
-    api.addSavingsGoal(goal);
-    bool move(double amount, {bool out = false}) =>
-        api.moveSavings(id: 's', amount: amount, title: 'Car', withdraw: out);
-    expect(home().monthlyIncome, 0);
-    expect(move(101), isFalse);
-    expect(move(2.5), isTrue);
-    expect(home().activeGoals, isEmpty);
-    expect(home().savingsGoals.single.completed, isTrue);
-    expect(home().monthlyBalance, 97.75);
-    expect(home().deposited, 2.5);
-    expect(home().todaySpent, 0);
-    expect(home().monthlyExpenses, 0);
-    expect(move(10.01, out: true), isFalse);
-    expect(move(1.5, out: true), isTrue);
-    expect(home().monthlyBalance, 99.25);
-    expect(home().monthlyIncome, 0);
-    expect(home().savingsGoals.single.completed, isTrue);
-    expect(move(1), isFalse);
-    final count = home().transactions.length;
-    api.removeSavingsGoal('s');
-    expect(home().monthlyBalance, 99.25);
-    expect(home().transactions.length, count);
-    api.addSavingsGoal(goal.copyWith(target: 7.5));
-    expect(home().activeGoals, isEmpty);
-  });
+  test(
+    'Completing and deleting a goal do not create money or spending',
+    () async {
+      final api = controller();
+      await api.addSavingsGoal(goal);
+      Future<bool> move(double amount, {bool out = false}) =>
+          api.moveSavings(id: 's', amount: amount, title: 'Car', withdraw: out);
+      expect(home().monthlyIncome, 0);
+      expect(await move(101), isFalse);
+      expect(await move(2.5), isTrue);
+      expect(home().activeGoals, isEmpty);
+      expect(home().savingsGoals.single.completed, isTrue);
+      expect(home().monthlyBalance, 97.75);
+      expect(home().deposited, 2.5);
+      expect(home().todaySpent, 0);
+      expect(home().monthlyExpenses, 0);
+      expect(await move(10.01, out: true), isFalse);
+      expect(await move(1.5, out: true), isTrue);
+      expect(home().monthlyBalance, 99.25);
+      expect(home().monthlyIncome, 0);
+      expect(home().savingsGoals.single.completed, isTrue);
+      expect(await move(1), isFalse);
+      final count = home().transactions.length;
+      await api.removeSavingsGoal('s');
+      expect(home().monthlyBalance, 99.25);
+      expect(home().transactions.length, count);
+      await api.addSavingsGoal(goal.copyWith(target: 7.5));
+      expect(home().activeGoals, isEmpty);
+    },
+  );
   test(
     'Receivables and debt payments affect balance once and respect dates',
-    () {
+    () async {
       final api = controller();
       final today = home().referenceDate;
       for (final id in ['loan', 'credit']) {
-        api.saveDebt(
+        await api.saveDebt(
           Debt(
             id: id,
             title: id,
@@ -107,20 +110,20 @@ void main() {
         );
       }
       expect(home().monthlyBalance, 100.25);
-      expect(api.payDebt('loan', 5.25, today), isTrue);
-      expect(api.payDebt('loan', 5, today), isFalse);
+      expect(await api.payDebt('loan', 5.25, today), isTrue);
+      expect(await api.payDebt('loan', 5, today), isFalse);
       expect(
-        api.payDebt('loan', 1, today.add(const Duration(days: 1))),
+        await api.payDebt('loan', 1, today.add(const Duration(days: 1))),
         isFalse,
       );
-      expect(api.payDebt('credit', 10, today), isTrue);
+      expect(await api.payDebt('credit', 10, today), isTrue);
       expect(home().monthlyBalance, 105);
       expect(home().monthlyExpenseTotal, 5.25);
       expect(home().repayments, 5.25);
       expect(home().collections, 10);
       expect(home().monthlyIncome, 0);
       expect(home().todaySpent, 0);
-      api.removeDebt('credit');
+      await api.removeDebt('credit');
       api.updateSalary(amount: 1500, salaryDay: 31, repeatsMonthly: false);
       expect(home().monthlyBalance, 105);
     },
@@ -316,7 +319,7 @@ void main() {
   testWidgets(
     'Depositing the exact remainder selects Completed and keeps the daily limit',
     (tester) async {
-      controller().addSavingsGoal(goal);
+      await controller().addSavingsGoal(goal);
       await pump(tester, SavingsScreen(onBack: () {}, currencySymbol: '₺'));
       await tap(tester, find.text('Add funds'));
       await tester.enterText(find.byType(TextField).first, '2,50');
@@ -330,7 +333,7 @@ void main() {
   testWidgets(
     'Early completion keeps real progress, allows withdrawal and simple delete',
     (tester) async {
-      controller().addSavingsGoal(goal);
+      await controller().addSavingsGoal(goal);
       await pump(tester, SavingsScreen(onBack: () {}, currencySymbol: '₺'));
       await tap(tester, find.byIcon(LucideIcons.pencil));
       await tap(tester, find.text('Mark as completed'));

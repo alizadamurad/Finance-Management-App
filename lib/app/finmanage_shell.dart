@@ -44,7 +44,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
       TransactionsScreen(
         subscriptionsNavigationRequest: _subscriptionsNavigationRequest,
       ),
-      StatisticsScreen(),
+      const StatisticsScreen(),
       ProfileScreen(
         onOpenSavingsTap: _openSavings,
         onManageSubscriptionsTap: _openSubscriptions,
@@ -59,7 +59,13 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
         symbol: currency.symbol,
         child:
             widget.loadingHome ??
-            IndexedStack(index: _selectedIndex, children: pages),
+            IndexedStack(
+              index: _selectedIndex,
+              children: [
+                for (final (index, page) in pages.indexed)
+                  _TabSlot(active: index == _selectedIndex, page: page),
+              ],
+            ),
       ),
       bottomNavigationBar: IgnorePointer(
         ignoring: loading,
@@ -77,6 +83,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   }
 
   void _selectTab(int index) {
+    if (_selectedIndex == index) return;
     setState(() => _selectedIndex = index);
   }
 
@@ -97,4 +104,30 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
       ),
     );
   }
+}
+
+/// Mount a tab on first use and keep its state without rebuilding it on
+/// unrelated tab switches. TickerMode also pauses Riverpod's watch listeners.
+class _TabSlot extends StatefulWidget {
+  const _TabSlot({required this.active, required this.page});
+
+  final bool active;
+  final Widget page;
+
+  @override
+  State<_TabSlot> createState() => _TabSlotState();
+}
+
+class _TabSlotState extends State<_TabSlot> {
+  late Widget _page = widget.active ? widget.page : const SizedBox.shrink();
+
+  @override
+  void didUpdateWidget(_TabSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active) _page = widget.page;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      TickerMode(enabled: widget.active, child: _page);
 }

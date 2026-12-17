@@ -378,7 +378,14 @@ class HomePreviewData {
               _flow(TransactionCategory.salary, TransactionKind.income),
         );
   double get carryover => accountBalance != null
-      ? moneyValue(accountBalance! - monthlyIncome + monthlyExpenses)
+      ? moneyValue(
+          accountBalance! -
+              monthlyIncome +
+              monthlyExpenseTotal -
+              collections -
+              withdrawn +
+              deposited,
+        )
       : moneyValue(
           openingBalance +
               transactions
@@ -408,14 +415,17 @@ class HomePreviewData {
         (accountBalance == null ? monthlySubscriptions : 0) +
         repayments,
   );
-  double get monthlyBalance => moneyValue(
-    carryover +
-        monthlyIncome -
-        monthlyExpenseTotal +
-        collections +
-        withdrawn -
-        deposited,
-  );
+  // Persisted accounts already include every transfer, regardless of its month.
+  double get monthlyBalance =>
+      accountBalance ??
+      moneyValue(
+        carryover +
+            monthlyIncome -
+            monthlyExpenseTotal +
+            collections +
+            withdrawn -
+            deposited,
+      );
   double get dailyLimitRatio => dailyLimit <= 0 ? 0 : todaySpent / dailyLimit;
   double get remainingDailyAmount => dailyLimit - todaySpent;
 

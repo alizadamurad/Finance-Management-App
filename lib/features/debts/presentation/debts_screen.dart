@@ -22,7 +22,7 @@ class DebtShortcut extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final list = ref.watch(homePreviewProvider).debtList();
-    final next = list.where((d) => d.remaining > 0).firstOrNull;
+    final next = list.where((d) => !d.isSettled).firstOrNull;
     final symbol = ref.watch(finoCurrencyProvider).symbol;
     return FinancePanel(
       onTap: () => openDebts(context),
@@ -56,7 +56,8 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     final l = AppLocalizations.of(context);
     final home = ref.watch(homePreviewProvider);
     final list = home.debtList(receivable: credit);
-    final open = list.where((d) => d.remaining > 0);
+    final open = list.where((d) => !d.isSettled).toList();
+    final settled = list.where((d) => d.isSettled).toList();
     final next = open.firstOrNull;
     final symbol = ref.watch(finoCurrencyProvider).symbol;
     final today = DateUtils.dateOnly(home.referenceDate);
@@ -108,7 +109,12 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
               onChange: (value) => setState(() => credit = value),
             ),
             const SizedBox(height: 12),
-            _DebtHero(list: list, symbol: symbol, credit: credit),
+            _DebtHero(
+              list: list,
+              openCount: open.length,
+              symbol: symbol,
+              credit: credit,
+            ),
             if (next != null) ...[
               const SizedBox(height: 12),
               FinancePanel(
@@ -167,7 +173,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                 ],
               ),
             ],
-            for (final d in list) ...[
+            for (final d in open) ...[
               const SizedBox(height: 12),
               _DebtCard(
                 debt: d,
@@ -175,6 +181,34 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                 symbol: symbol,
                 onTap: () => detail(d),
               ),
+            ],
+            if (settled.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              Semantics(
+                header: true,
+                child: Text(
+                  credit ? l.collectedReceivables : l.paidOffDebts,
+                  style: context.finoText.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              for (final d in settled) ...[
+                const SizedBox(height: 10),
+                FinancePanel(
+                  onTap: () => detail(d),
+                  children: [
+                    FinanceRow(
+                      d.title,
+                      cashLabel(context, d.total, symbol),
+                      icon: LucideIcons.check,
+                      color: c.safe,
+                      subtitle: l.debtClosed,
+                      action: true,
+                    ),
+                  ],
+                ),
+              ],
             ],
           ],
         ),
@@ -186,10 +220,12 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
 class _DebtHero extends StatelessWidget {
   const _DebtHero({
     required this.list,
+    required this.openCount,
     required this.symbol,
     required this.credit,
   });
   final List<Debt> list;
+  final int openCount;
   final String symbol;
   final bool credit;
   @override
@@ -256,10 +292,7 @@ class _DebtHero extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        l.debtOpen(list.where((d) => d.remaining > 0).length),
-                        style: hint,
-                      ),
+                      Text(l.debtOpen(openCount), style: hint),
                     ],
                   ),
                 ),
@@ -336,13 +369,8 @@ class _DebtCard extends StatelessWidget {
     final c = context.finoColors;
     final l = AppLocalizations.of(context);
     final credit = d.receivable;
-    final closed = d.remaining == 0;
     final late = d.due.isBefore(today);
-    final tint = closed
-        ? c.safe
-        : late
-        ? c.danger
-        : c.warn;
+    final tint = late ? c.danger : c.warn;
     String money(double n) => cashLabel(context, n, symbol);
     return FinancePanel(
       onTap: onTap,
@@ -366,11 +394,7 @@ class _DebtCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                closed
-                    ? l.debtClosed
-                    : late
-                    ? l.debtOverdue
-                    : percentLabel(context, d.progress),
+                late ? l.debtOverdue : percentLabel(context, d.progress),
                 style: context.finoText.labelSmall?.copyWith(
                   color: tint,
                   fontWeight: FontWeight.w800,
@@ -423,19 +447,18 @@ class _DebtCard extends StatelessWidget {
               ),
           ],
         ),
-        if (!closed)
-          TextButton.icon(
-            onPressed: () => payDebt(context, d, symbol),
-            style: TextButton.styleFrom(
-              backgroundColor: c.safeBg,
-              foregroundColor: c.safe,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+        TextButton.icon(
+          onPressed: () => payDebt(context, d, symbol),
+          style: TextButton.styleFrom(
+            backgroundColor: c.safeBg,
+            foregroundColor: c.safe,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            label: Text(credit ? l.creditPay : l.debtPay),
-            icon: const Icon(LucideIcons.plus, size: 15),
           ),
+          label: Text(credit ? l.creditPay : l.debtPay),
+          icon: const Icon(LucideIcons.plus, size: 15),
+        ),
       ],
     );
   }

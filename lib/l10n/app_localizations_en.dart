@@ -1968,6 +1968,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtClosed => 'Settled';
 
   @override
+  String get paidOffDebts => 'Paid-off debts';
+
+  @override
+  String get collectedReceivables => 'Fully collected receivables';
+
+  @override
   String get debtOverdue => 'Overdue';
 
   @override

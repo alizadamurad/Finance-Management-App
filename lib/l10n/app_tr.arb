@@ -1042,6 +1042,8 @@
   "debtTrack": "Borç ve alacaklarını takip et",
   "debtLate": "Geciken ödeme",
   "debtClosed": "Kapandı",
+  "paidOffDebts": "Ödenmiş borçlar",
+  "collectedReceivables": "Tahsil edilmiş alacaklar",
   "debtOverdue": "Gecikti",
   "debtRemaining": "Kalan",
   "debtProgress": "Ödenen / Toplam",

@@ -3644,6 +3644,18 @@ abstract class AppLocalizations {
   /// **'Settled'**
   String get debtClosed;
 
+  /// No description provided for @paidOffDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid-off debts'**
+  String get paidOffDebts;
+
+  /// No description provided for @collectedReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully collected receivables'**
+  String get collectedReceivables;
+
   /// No description provided for @debtOverdue.
   ///
   /// In en, this message translates to:

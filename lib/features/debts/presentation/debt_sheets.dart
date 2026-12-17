@@ -82,7 +82,7 @@ Future<void> showDebt(
           FinanceRow(shortDate(ctx, t.date), money(t.amount)),
         if (initial > .005) FinanceRow(l.debtBefore, money(initial)),
         if (debt.paid == 0) Text(l.debtNoPayment),
-        if (debt.remaining > 0)
+        if (!debt.isSettled)
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);

@@ -352,6 +352,93 @@ void main() {
       expect(find.text('Completed (0)'), findsOneWidget);
     },
   );
+  for (final credit in [false, true]) {
+    testWidgets(
+      'Final payment moves a record to the bottom (credit: $credit)',
+      (tester) async {
+        final today = home().referenceDate;
+        final debts = [
+          Debt(
+            id: 'first',
+            title: 'First',
+            total: 12.35,
+            paid: 12.34,
+            due: today,
+            receivable: credit,
+          ),
+          Debt(
+            id: 'second',
+            title: 'Second',
+            total: 30,
+            paid: 0,
+            due: today.add(const Duration(days: 1)),
+            receivable: credit,
+          ),
+        ];
+        await pump(
+          tester,
+          const DebtsScreen(),
+          data: home().copyWith(debts: debts),
+          lang: credit ? 'tr' : 'en',
+        );
+        final l = AppLocalizations.of(tester.element(find.byType(DebtsScreen)));
+        final section = find.text(
+          credit ? l.collectedReceivables : l.paidOffDebts,
+        );
+        final pay = find.text(credit ? l.creditPay : l.debtPay);
+        if (credit) await tap(tester, find.text(l.creditTab));
+        expect(section, findsNothing);
+        await tap(tester, pay.first);
+        await tap(tester, find.text(l.debtAll));
+        await tap(tester, find.text(l.debtSave));
+        expect(find.text(l.debtOpen(1)), findsOneWidget);
+        expect(pay, findsOneWidget);
+        final settled = find.widgetWithText(FinanceRow, 'First');
+        final active = find.widgetWithText(FinanceRow, 'Second');
+        expect(
+          tester.getTopLeft(active).dy,
+          lessThan(tester.getTopLeft(section).dy),
+        );
+        expect(
+          tester.getTopLeft(section).dy,
+          lessThan(tester.getTopLeft(settled).dy),
+        );
+        await tap(tester, settled);
+        expect(find.text(l.debtHistory), findsOneWidget);
+        expect(
+          find.widgetWithText(FilledButton, credit ? l.creditPay : l.debtPay),
+          findsNothing,
+        );
+        await tap(tester, find.byType(CloseButton));
+        await tap(tester, find.text(credit ? l.debtTab : l.creditTab));
+        expect(section, findsNothing);
+        expect(find.text(l.debtEmpty), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'Previously settled records stay visible without an active debt',
+    (tester) async {
+      final today = home().referenceDate;
+      await pump(
+        tester,
+        const DebtsScreen(),
+        data: home().copyWith(
+          debts: [
+            Debt(id: 'done', title: 'Done', total: 30, paid: 30, due: today),
+          ],
+        ),
+      );
+      final l = AppLocalizations.of(tester.element(find.byType(DebtsScreen)));
+      expect(find.text(l.paidOffDebts), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text(l.debtOpen(0)), findsOneWidget);
+      expect(find.text(l.debtEmpty), findsNothing);
+      expect(find.text(l.debtPay), findsNothing);
+    },
+  );
+
   testWidgets('Debt tabs, payment and history open in dark mode', (
     tester,
   ) async {

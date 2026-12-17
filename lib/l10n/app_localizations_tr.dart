@@ -1962,6 +1962,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get debtClosed => 'Kapandı';
 
   @override
+  String get paidOffDebts => 'Ödenmiş borçlar';
+
+  @override
+  String get collectedReceivables => 'Tahsil edilmiş alacaklar';
+
+  @override
   String get debtOverdue => 'Gecikti';
 
   @override

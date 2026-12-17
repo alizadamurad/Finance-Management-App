@@ -658,6 +658,8 @@
   "debtTrack": "Track what you owe and are owed",
   "debtLate": "Past due",
   "debtClosed": "Settled",
+  "paidOffDebts": "Paid-off debts",
+  "collectedReceivables": "Fully collected receivables",
   "debtOverdue": "Overdue",
   "debtRemaining": "Remaining",
   "debtProgress": "Paid / Total",

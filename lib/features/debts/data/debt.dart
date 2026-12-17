@@ -16,6 +16,7 @@ class Debt {
   final DateTime due;
   final bool receivable;
   double get remaining => moneyValue(total - paid);
+  bool get isSettled => remaining == 0;
   double get progress => total > 0 ? paid / total : 0;
 
   Debt record(double amount) => Debt(

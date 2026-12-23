@@ -39,34 +39,57 @@ SubscriptionEntry _subscription(Map<String, dynamic> row) => SubscriptionEntry(
 );
 
 extension FinanceItems on FinanceRepository {
+  // A server error can arrive after a commit. Reconcile by id and the exact
+  // fields sent, without repeating a write or overwriting concurrent changes.
+  Future<SubscriptionEntry?> _writeSubscription(
+    String method,
+    String id, [
+    Map<String, Object?>? fields,
+  ]) async {
+    final path = method == 'POST' ? 'subscriptions' : 'subscriptions/$id';
+    try {
+      final row = await _send(method, path, fields);
+      return method == 'DELETE' ? null : _subscription(row);
+    } on AuthFailure catch (error) {
+      final status = error.statusCode;
+      if (status != null && status < 500 && status != 408) rethrow;
+      final account = await _send('GET', 'account');
+      final plans = account['subscriptions'];
+      if (plans is! List) rethrow;
+      final row = plans
+          .whereType<Map<String, dynamic>>()
+          .where((item) => item['id'] == id)
+          .firstOrNull;
+      if (method == 'DELETE' && row == null) return null;
+      if (row != null &&
+          fields != null &&
+          fields.entries.every((entry) => row[entry.key] == entry.value)) {
+        return _subscription(row);
+      }
+      rethrow;
+    }
+  }
+
   Future<SubscriptionEntry> saveSubscription(
     SubscriptionEntry plan, {
     required bool create,
-  }) async => _subscription(
-    await _send(
-      create ? 'POST' : 'PATCH',
-      create ? 'subscriptions' : 'subscriptions/${plan.id}',
-      {
-        if (create) 'id': plan.id,
-        'name': plan.name,
-        'amountMinor': (plan.amount * 100).round(),
-        'cycle': plan.cycle.name,
-        'category': plan.category.name,
-        'renewDay': plan.renewDay,
-        'anchorDate': plan.anchorDate?.toIso8601String().split('T').first,
-      },
-    ),
-  );
+  }) async => (await _writeSubscription(create ? 'POST' : 'PATCH', plan.id, {
+    if (create) 'id': plan.id,
+    'name': plan.name,
+    'amountMinor': (plan.amount * 100).round(),
+    'cycle': plan.cycle.name,
+    'category': plan.category.name,
+    'renewDay': plan.renewDay,
+    'anchorDate': plan.anchorDate?.toIso8601String().split('T').first,
+  }))!;
 
   Future<SubscriptionEntry> setSubscriptionActive(
     String id,
     bool active,
-  ) async => _subscription(
-    await _send('PATCH', 'subscriptions/$id', {'active': active}),
-  );
+  ) async => (await _writeSubscription('PATCH', id, {'active': active}))!;
 
   Future<void> removeSubscription(String id) async {
-    await _send('DELETE', 'subscriptions/$id');
+    await _writeSubscription('DELETE', id);
   }
 
   Future<SavingsGoalPreview> saveGoal(

@@ -14,6 +14,7 @@ import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/profile/presentation/profile_screen.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
+import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/transactions/presentation/transactions_screen.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
@@ -49,6 +50,7 @@ class _Api {
   String name = 'Ada';
   final plans = <String, Map<String, dynamic>>{};
   bool failPlan = false;
+  bool losePlanReply = false;
   final planIds = <String>[];
 
   Future<http.Response> send(http.Request request) async {
@@ -66,7 +68,8 @@ class _Api {
       planIds.add(id);
       if (failPlan) return http.Response('{}', 503);
       if (request.method == 'DELETE') {
-        return ok(plans.remove(id));
+        final removed = plans.remove(id);
+        return losePlanReply ? http.Response('{}', 503) : ok(removed);
       }
       if (request.method == 'POST') {
         plans[id] = {...body, 'active': true};
@@ -74,7 +77,7 @@ class _Api {
         expectSync(request.method, 'PATCH');
         plans[id]!.addAll(body);
       }
-      return ok(plans[id]);
+      return losePlanReply ? http.Response('{}', 503) : ok(plans[id]);
     }
     if (request.method == 'DELETE') {
       expectSync(request.url.path, '/api/v1/transactions/expense');
@@ -283,6 +286,38 @@ void main() {
       expect(scope(tester).read(homePreviewProvider).monthlyBalance, 42.5);
     },
   );
+
+  testWidgets('lost subscription replies reconcile only confirmed writes', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    final container = scope(tester);
+    final plans = container.read(subscriptionProvider.notifier);
+    final original = prototypeSubscriptions.first;
+    api.losePlanReply = true;
+    await plans.save(original, create: true);
+    expect(container.read(subscriptionProvider).single.name, original.name);
+    expect(api.planIds, [original.id]);
+    await plans.toggle(original);
+    expect(container.read(subscriptionProvider).single.active, isFalse);
+    final updated = original.copyWith(amount: 8.55);
+    await plans.save(updated, create: false);
+    expect(container.read(subscriptionProvider).single.amount, 8.55);
+    expect(container.read(subscriptionProvider).single.active, isFalse);
+    api.failPlan = true;
+    await expectLater(
+      plans.save(updated.copyWith(amount: 9.99), create: false),
+      throwsA(isA<AuthFailure>()),
+    );
+    await expectLater(plans.remove(original.id), throwsA(isA<AuthFailure>()));
+    expect(container.read(subscriptionProvider).single.amount, 8.55);
+    api.failPlan = false;
+    await plans.remove(original.id);
+    expect(container.read(subscriptionProvider), isEmpty);
+    expect(api.planIds, hasLength(6));
+    expect(container.read(homePreviewProvider).monthlyBalance, 42.50);
+  });
 
   testWidgets(
     'subscription refresh respects pending edits and applies remote changes',

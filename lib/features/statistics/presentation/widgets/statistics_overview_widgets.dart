@@ -4,6 +4,7 @@ import 'package:finmanage/core/theme/fino_design_tokens.dart';
 import 'package:finmanage/core/theme/fino_theme.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
+import 'package:finmanage/features/statistics/data/limit_streak.dart';
 import 'package:finmanage/features/statistics/data/statistics_preview_data.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -439,16 +440,8 @@ class StreakOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final underLimit =
-        home.dailyLimit > 0 && home.todaySpent <= home.dailyLimit;
-    final streak = underLimit ? home.dailyStreakBeforeToday + 1 : 0;
-    final passed = home.dailyLimit <= 0
-        ? 0
-        : List.generate(
-            30,
-            (i) => home.referenceDate.subtract(Duration(days: i)),
-          ).where((date) => home.spendingOn(date) <= home.dailyLimit).length;
-    final percent = (passed / 30 * 100).round();
+    final streak = LimitStreak.fromHome(home);
+    final underLimit = streak.current > 0;
     final days = home.weeklySpending;
     return _StatisticsCard(
       child: Column(
@@ -469,7 +462,7 @@ class StreakOverviewCard extends StatelessWidget {
                       home.dailyLimit <= 0
                           ? l10n.homeLimitNotSet
                           : underLimit
-                          ? l10n.statsDailyStreak(streak)
+                          ? l10n.statsDailyStreak(streak.current)
                           : l10n.statsStreakBroken,
                       style: context.finoText.titleSmall?.copyWith(
                         fontSize: 14,
@@ -487,9 +480,7 @@ class StreakOverviewCard extends StatelessWidget {
                 ),
               ),
               _StatusBadge(
-                label: l10n.statsBestStreak(
-                  home.bestDailyStreak > streak ? home.bestDailyStreak : streak,
-                ),
+                label: l10n.statsBestStreak(streak.best),
                 color: colors.safe,
                 background: colors.safeBg,
               ),
@@ -630,9 +621,10 @@ class StreakOverviewCard extends StatelessWidget {
               home.dailyLimit <= 0
                   ? l10n.homeLimitNotSet
                   : l10n.statsStreakCompliance(
-                      passed,
+                      streak.days,
+                      streak.passed,
                       _moneyCompact(home.dailyLimit, context),
-                      percent,
+                      streak.percent,
                     ),
               style: context.finoText.labelSmall?.copyWith(
                 color: colors.textSecondary,

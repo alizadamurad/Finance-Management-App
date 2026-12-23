@@ -27,7 +27,7 @@ class DailyLimitCard extends StatelessWidget {
     final currencySymbol = CurrencySymbolScope.of(context);
     final hasLimit = data.dailyLimit > 0;
     final ratio = hasLimit ? data.dailyLimitRatio : 0.0;
-    final isOverLimit = hasLimit && ratio >= 1;
+    final isOverLimit = hasLimit && ratio > 1;
     final statusColor = hasLimit
         ? colors.limitStatusColor(ratio)
         : colors.textSecondary;
@@ -39,6 +39,8 @@ class DailyLimitCard extends StatelessWidget {
         ? l10n.homeLimitNotSet
         : isOverLimit
         ? l10n.homeOverLimit
+        : ratio == 1
+        ? l10n.homeLimitReached
         : ratio >= 0.75
         ? l10n.homeNearLimit
         : l10n.homeSafeZone;
@@ -133,75 +135,68 @@ class DailyLimitCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            !hasLimit
-                                ? l10n.homeLimitNotSet
-                                : isOverLimit
-                                ? l10n.homeDailyLimitExceeded
-                                : l10n.homeRemainingSafeAmount,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.finoText.labelSmall?.copyWith(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            amountLabel,
-                            maxLines: 1,
-                            style: context.finoText.headlineMedium?.copyWith(
-                              fontSize: 28,
-                              height: 1.15,
-                              letterSpacing: -0.6,
-                              color: isOverLimit ? statusColor : null,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
+                HomeCardRow(
+                  alignBottom: true,
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        !hasLimit
+                            ? l10n.homeLimitNotSet
+                            : isOverLimit
+                            ? l10n.homeDailyLimitExceeded
+                            : l10n.homeRemainingSafeAmount,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.finoText.labelSmall?.copyWith(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          hasLimit
-                              ? CurrencyFormatter.formatPercent(
-                                  ratio * 100,
-                                  locale: locale,
-                                )
-                              : '—',
-                          style: context.finoText.titleSmall?.copyWith(
-                            color: statusColor,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                      const SizedBox(height: 1),
+                      Text(
+                        amountLabel,
+                        maxLines: 1,
+                        style: context.finoText.headlineMedium?.copyWith(
+                          fontSize: 28,
+                          height: 1.15,
+                          letterSpacing: -0.6,
+                          color: isOverLimit ? statusColor : null,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          spentAndLimitLabel,
-                          style: context.finoText.labelSmall?.copyWith(
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                      ),
+                    ],
+                  ),
+                  trailing: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        hasLimit
+                            ? CurrencyFormatter.formatPercent(
+                                ratio * 100,
+                                locale: locale,
+                              )
+                            : '—',
+                        style: context.finoText.titleSmall?.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        spentAndLimitLabel,
+                        style: context.finoText.labelSmall?.copyWith(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(

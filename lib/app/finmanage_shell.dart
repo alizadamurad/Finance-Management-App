@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/core/currency/currency_symbol_scope.dart';
 import 'package:finmanage/features/home/presentation/screens/home_screen.dart';
@@ -31,6 +34,37 @@ class FinmanageShell extends ConsumerStatefulWidget {
 class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   int _selectedIndex = 0;
   int _subscriptionsNavigationRequest = 0;
+  Timer? _midnight;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _checkDay);
+    _scheduleMidnight(DateTime.now());
+  }
+
+  void _checkDay() {
+    if (!mounted) return;
+    final now = DateTime.now();
+    if (widget.loadingHome == null) {
+      ref.read(homePreviewProvider.notifier).syncDay(now);
+    }
+    _scheduleMidnight(now);
+  }
+
+  void _scheduleMidnight(DateTime now) {
+    _midnight?.cancel();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(next.difference(now), _checkDay);
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

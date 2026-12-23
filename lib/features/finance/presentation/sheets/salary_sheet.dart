@@ -20,8 +20,7 @@ Future<void> showSalarySheet(
   SalarySettings? savedSalary,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final currencySymbol =
-      savedSalary?.currency.symbol ?? CurrencySymbolScope.of(context);
+  final currencySymbol = CurrencySymbolScope.of(context);
   final saved = await showFinoBottomSheet<bool>(
     context: context,
     isScrollControlled: true,

@@ -25,7 +25,50 @@ Debt _debt(Map<String, dynamic> row) => Debt(
   due: DateTime.parse(row['dueDate'] as String),
 );
 
+SubscriptionEntry _subscription(Map<String, dynamic> row) => SubscriptionEntry(
+  id: row['id'] as String,
+  name: row['name'] as String,
+  amount: (row['amountMinor'] as int) / 100,
+  cycle: SubscriptionBillingCycle.values.byName(row['cycle'] as String),
+  category: SubscriptionCategory.values.byName(row['category'] as String),
+  renewDay: row['renewDay'] as int,
+  active: row['active'] as bool,
+  anchorDate: row['anchorDate'] == null
+      ? null
+      : DateTime.parse(row['anchorDate'] as String),
+);
+
 extension FinanceItems on FinanceRepository {
+  Future<SubscriptionEntry> saveSubscription(
+    SubscriptionEntry plan, {
+    required bool create,
+  }) async => _subscription(
+    await _send(
+      create ? 'POST' : 'PATCH',
+      create ? 'subscriptions' : 'subscriptions/${plan.id}',
+      {
+        if (create) 'id': plan.id,
+        'name': plan.name,
+        'amountMinor': (plan.amount * 100).round(),
+        'cycle': plan.cycle.name,
+        'category': plan.category.name,
+        'renewDay': plan.renewDay,
+        'anchorDate': plan.anchorDate?.toIso8601String().split('T').first,
+      },
+    ),
+  );
+
+  Future<SubscriptionEntry> setSubscriptionActive(
+    String id,
+    bool active,
+  ) async => _subscription(
+    await _send('PATCH', 'subscriptions/$id', {'active': active}),
+  );
+
+  Future<void> removeSubscription(String id) async {
+    await _send('DELETE', 'subscriptions/$id');
+  }
+
   Future<SavingsGoalPreview> saveGoal(
     SavingsGoalPreview goal, {
     required bool create,

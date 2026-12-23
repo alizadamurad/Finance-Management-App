@@ -115,6 +115,7 @@ class _TransactionDetailSheetState
   late final TextEditingController _amountController;
   bool _busy = false;
   String? _error;
+  double? _confirmedBalance;
   late TransactionCategory _category;
   late DateTime _date;
 
@@ -381,6 +382,20 @@ class _TransactionDetailSheetState
       setState(
         () => _error = AppLocalizations.of(context).quickAddInvalidAmount,
       );
+      return;
+    }
+    final original = widget.transaction;
+    final remaining =
+        ref.read(homePreviewProvider).monthlyBalance + original.amount - amount;
+    if (original.isExpense &&
+        amount > original.amount &&
+        remaining < 0 &&
+        remaining != _confirmedBalance) {
+      setState(() {
+        _confirmedBalance = remaining;
+        _error = AppLocalizations.of(context)
+            .debtNegative(cashLabel(context, remaining, widget.currencySymbol));
+      });
       return;
     }
     final note = _noteController.text.trim();

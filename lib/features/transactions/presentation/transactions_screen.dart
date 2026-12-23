@@ -36,7 +36,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ? _TransactionsTab.subscriptions
       : _TransactionsTab.expenses;
   TransactionCategory? _category;
-  String _search = '';
+  final _search = TextEditingController();
   var _visibleCount = _pageSize;
   int _filteredCount = 0;
   bool _loading = false;
@@ -83,6 +83,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   void dispose() {
+    _search.dispose();
     _scrollController
       ..removeListener(_loadNextPageWhenNearEnd)
       ..dispose();
@@ -134,8 +135,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   if (data != null) ...[
                     _TransactionSearchField(
                       hint: l10n.transactionsSearchHint,
-                      onChanged: (value) => setState(() {
-                        _search = value;
+                      controller: _search,
+                      onChanged: (_) => setState(() {
                         _visibleCount = _pageSize;
                       }),
                     ),
@@ -194,6 +195,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             currencySymbol: currencySymbol,
                             onEdit: _editSubscription,
                             onToggle: _toggleSubscription,
+                            toggling: _toggling,
                           ),
                 ],
               ),
@@ -208,7 +210,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     List<TransactionPreview> source,
     AppLocalizations l10n,
   ) {
-    final query = _search.trim().toLowerCase();
+    final query = _search.text.trim().toLowerCase();
     final filtered = source.where((transaction) {
       if (_category != null && transaction.category != _category) return false;
       if (query.isEmpty) return true;
@@ -263,38 +265,36 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     if (!mounted || result == null) return;
 
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final controller = ref.read(subscriptionProvider.notifier);
-    switch (result.action) {
-      case SubscriptionEditorAction.saved:
-        if (subscription == null) {
-          controller.add(result.subscription);
-        } else {
-          controller.update(result.subscription);
-        }
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                subscription == null
-                    ? l10n.subscriptionAddedToast
-                    : l10n.subscriptionUpdatedToast,
-              ),
-            ),
-          );
-      case SubscriptionEditorAction.deleted:
-        controller.remove(result.subscription.id);
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(l10n.subscriptionDeletedToast)),
-          );
-    }
+    final message = switch (result) {
+      SubscriptionEditorAction.saved =>
+        subscription == null
+            ? l10n.subscriptionAddedToast
+            : l10n.subscriptionUpdatedToast,
+      SubscriptionEditorAction.deleted => l10n.subscriptionDeletedToast,
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _toggleSubscription(SubscriptionEntry subscription) {
-    ref.read(subscriptionProvider.notifier).toggle(subscription.id);
+  final _toggling = <String>{};
+
+  Future<void> _toggleSubscription(SubscriptionEntry subscription) async {
+    if (_toggling.contains(subscription.id)) return;
+    setState(() => _toggling.add(subscription.id));
+    try {
+      await ref.read(subscriptionProvider.notifier).toggle(subscription);
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).financeWriteFailed),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _toggling.remove(subscription.id));
+    }
   }
 }
 
@@ -432,7 +432,12 @@ class _TabOption extends StatelessWidget {
 }
 
 class _TransactionSearchField extends StatelessWidget {
-  const _TransactionSearchField({required this.hint, required this.onChanged});
+  const _TransactionSearchField({
+    required this.hint,
+    required this.controller,
+    required this.onChanged,
+  });
+  final TextEditingController controller;
 
   final String hint;
   final ValueChanged<String> onChanged;
@@ -443,6 +448,7 @@ class _TransactionSearchField extends StatelessWidget {
     return SizedBox(
       height: 44,
       child: TextField(
+        controller: controller,
         onChanged: onChanged,
         style: context.finoText.bodyMedium,
         decoration: InputDecoration(
@@ -836,8 +842,10 @@ class _SubscriptionsPreview extends StatelessWidget {
     required this.currencySymbol,
     required this.onEdit,
     required this.onToggle,
+    required this.toggling,
   });
 
+  final Set<String> toggling;
   final List<SubscriptionEntry> subscriptions;
   final String currencySymbol;
   final ValueChanged<SubscriptionEntry> onEdit;
@@ -923,33 +931,40 @@ class _SubscriptionsPreview extends StatelessWidget {
               const SizedBox(height: 12),
               Divider(height: 1, color: colors.cardBorder),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Text(
-                    '${l10n.transactionsYearlyTotal}: ',
-                    style: context.finoText.labelSmall?.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      yearlyLabel,
-                      style: context.finoText.labelSmall?.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w700,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: '${l10n.transactionsYearlyTotal}: ',
+                        style: context.finoText.labelSmall?.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: yearlyLabel,
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    '$pausedCount ${l10n.transactionsPaused}',
-                    style: context.finoText.labelSmall?.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                    Text(
+                      '$pausedCount ${l10n.transactionsPaused}',
+                      style: context.finoText.labelSmall?.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -965,12 +980,16 @@ class _SubscriptionsPreview extends StatelessWidget {
           child: Column(
             children: [
               for (var index = 0; index < subscriptions.length; index++) ...[
-                _SubscriptionRow(
-                  subscription: subscriptions[index],
-                  locale: locale,
-                  currencySymbol: currencySymbol,
-                  onEdit: () => onEdit(subscriptions[index]),
-                  onToggle: () => onToggle(subscriptions[index]),
+                AbsorbPointer(
+                  absorbing: toggling.contains(subscriptions[index].id),
+                  child: _SubscriptionRow(
+                    busy: toggling.contains(subscriptions[index].id),
+                    subscription: subscriptions[index],
+                    locale: locale,
+                    currencySymbol: currencySymbol,
+                    onEdit: () => onEdit(subscriptions[index]),
+                    onToggle: () => onToggle(subscriptions[index]),
+                  ),
                 ),
                 if (index < subscriptions.length - 1)
                   Divider(height: 1, color: colors.cardBorder),
@@ -986,12 +1005,14 @@ class _SubscriptionsPreview extends StatelessWidget {
 class _SubscriptionRow extends StatelessWidget {
   const _SubscriptionRow({
     required this.subscription,
+    required this.busy,
     required this.locale,
     required this.currencySymbol,
     required this.onEdit,
     required this.onToggle,
   });
 
+  final bool busy;
   final SubscriptionEntry subscription;
   final Locale locale;
   final String currencySymbol;
@@ -1014,107 +1035,144 @@ class _SubscriptionRow extends StatelessWidget {
       SubscriptionBillingCycle.quarterly => l10n.subscriptionCycleQuarterly,
       SubscriptionBillingCycle.yearly => l10n.subscriptionCycleYearly,
     };
-    final renewal = l10n.subscriptionRenewalDay(subscription.renewDay);
+    final renewal = subscription.cycle == SubscriptionBillingCycle.monthly
+        ? l10n.subscriptionRenewalDay(subscription.renewDay)
+        : MaterialLocalizations.of(context)
+              .formatCompactDate(subscription.nextRenewal(DateTime.now()));
 
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(12) > 16 || amount.length > 12;
+    final details = InkWell(
+      onTap: onEdit,
+      borderRadius: BorderRadius.circular(FinoRadius.subtle),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: categoryColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                _subscriptionCategoryIcon(subscription.category),
+                size: 18,
+                color: categoryColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    subscription.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.finoText.bodyMedium?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '$renewal · $cycle · ${subscription.active ? l10n.transactionsActive : l10n.transactionsPaused}',
+                    maxLines: stacked ? 3 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.finoText.labelSmall?.copyWith(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                amount,
+                style: context.finoText.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                switch (subscription.cycle) {
+                  SubscriptionBillingCycle.weekly =>
+                    l10n.subscriptionCycleUnitWeekly,
+                  SubscriptionBillingCycle.monthly =>
+                    l10n.subscriptionCycleUnitMonthly,
+                  SubscriptionBillingCycle.quarterly =>
+                    l10n.subscriptionCycleUnitQuarterly,
+                  SubscriptionBillingCycle.yearly =>
+                    l10n.subscriptionCycleUnitYearly,
+                },
+                style: context.finoText.labelSmall?.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        if (busy)
+          const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else
+          _SubscriptionToggle(
+            key: ValueKey('subscription-toggle-${subscription.id}'),
+            active: subscription.active,
+            onTap: onToggle,
+          ),
+      ],
+    );
     return Opacity(
       opacity: subscription.active ? 1 : 0.55,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                onTap: onEdit,
-                borderRadius: BorderRadius.circular(FinoRadius.subtle),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: categoryColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          _subscriptionCategoryIcon(subscription.category),
-                          size: 18,
-                          color: categoryColor,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              subscription.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.finoText.bodyMedium?.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '$renewal · $cycle · ${subscription.active ? l10n.transactionsActive : l10n.transactionsPaused}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.finoText.labelSmall?.copyWith(
-                                color: colors.textSecondary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 8,
+                children: [details, actions],
+              )
+            : Row(
+                children: [
+                  Expanded(child: details),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * .42,
+                    ),
+                    child: actions,
                   ),
-                ),
+                ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  amount,
-                  style: context.finoText.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Text(
-                  switch (subscription.cycle) {
-                    SubscriptionBillingCycle.weekly =>
-                      l10n.subscriptionCycleUnitWeekly,
-                    SubscriptionBillingCycle.monthly =>
-                      l10n.subscriptionCycleUnitMonthly,
-                    SubscriptionBillingCycle.quarterly =>
-                      l10n.subscriptionCycleUnitQuarterly,
-                    SubscriptionBillingCycle.yearly =>
-                      l10n.subscriptionCycleUnitYearly,
-                  },
-                  style: context.finoText.labelSmall?.copyWith(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 10),
-            _SubscriptionToggle(active: subscription.active, onTap: onToggle),
-          ],
-        ),
       ),
     );
   }
 }
 
 class _SubscriptionToggle extends StatelessWidget {
-  const _SubscriptionToggle({required this.active, required this.onTap});
+  const _SubscriptionToggle({
+    super.key,
+    required this.active,
+    required this.onTap,
+  });
 
   final bool active;
   final VoidCallback onTap;

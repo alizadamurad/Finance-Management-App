@@ -1,3 +1,6 @@
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/decimal_amount_input_formatter.dart';
 import 'package:finmanage/core/theme/fino_design_tokens.dart';
@@ -10,18 +13,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum SubscriptionEditorAction { saved, deleted }
 
-class SubscriptionEditorResult {
-  const SubscriptionEditorResult(this.action, this.subscription);
-
-  final SubscriptionEditorAction action;
-  final SubscriptionEntry subscription;
-}
-
-Future<SubscriptionEditorResult?> showSubscriptionEditorSheet(
+Future<SubscriptionEditorAction?> showSubscriptionEditorSheet(
   BuildContext context, {
   required String currencySymbol,
   SubscriptionEntry? subscription,
-}) => showFinoBottomSheet<SubscriptionEditorResult>(
+}) => showFinoBottomSheet<SubscriptionEditorAction>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -32,7 +28,7 @@ Future<SubscriptionEditorResult?> showSubscriptionEditorSheet(
   ),
 );
 
-class SubscriptionEditorSheet extends StatefulWidget {
+class SubscriptionEditorSheet extends ConsumerStatefulWidget {
   const SubscriptionEditorSheet({
     super.key,
     required this.currencySymbol,
@@ -43,16 +39,20 @@ class SubscriptionEditorSheet extends StatefulWidget {
   final SubscriptionEntry? subscription;
 
   @override
-  State<SubscriptionEditorSheet> createState() =>
+  ConsumerState<SubscriptionEditorSheet> createState() =>
       _SubscriptionEditorSheetState();
 }
 
-class _SubscriptionEditorSheetState extends State<SubscriptionEditorSheet> {
+class _SubscriptionEditorSheetState
+    extends ConsumerState<SubscriptionEditorSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _amountController;
   late final TextEditingController _renewDayController;
   late SubscriptionBillingCycle _cycle;
   late SubscriptionCategory _category;
+  late final String _id = widget.subscription?.id ?? const Uuid().v4();
+  DateTime? _anchor;
+  bool _saving = false;
   String? _error;
 
   bool get _isEditing => widget.subscription != null;
@@ -68,6 +68,7 @@ class _SubscriptionEditorSheetState extends State<SubscriptionEditorSheet> {
     _renewDayController = TextEditingController(
       text: (subscription?.renewDay ?? 15).toString(),
     );
+    _anchor = subscription?.anchorDate;
     _cycle = subscription?.cycle ?? SubscriptionBillingCycle.monthly;
     _category = subscription?.category ?? SubscriptionCategory.digital;
   }
@@ -86,203 +87,258 @@ class _SubscriptionEditorSheetState extends State<SubscriptionEditorSheet> {
     final colors = context.finoColors;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.cardBg,
-            borderRadius: FinoRadius.top(FinoRadius.sheet),
-            border: Border.all(color: colors.cardBorder),
+    return PopScope(
+      canPop: !_saving,
+      child: AbsorbPointer(
+        absorbing: _saving,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.cardBg,
+                borderRadius: FinoRadius.top(FinoRadius.sheet),
+                border: Border.all(color: colors.cardBorder),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _isEditing
-                            ? widget.subscription!.name
-                            : l10n.subscriptionSheetAddTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.finoText.titleMedium?.copyWith(
-                          fontSize: 16,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _isEditing
+                                ? widget.subscription!.name
+                                : l10n.subscriptionSheetAddTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.finoText.titleMedium?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        IconButton.filledTonal(
+                          onPressed: () => Navigator.of(context).pop(),
+                          style: IconButton.styleFrom(
+                            backgroundColor: colors.subtleBg,
+                            foregroundColor: colors.textSecondary,
+                            fixedSize: const Size(34, 34),
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: const Icon(LucideIcons.x, size: 15),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _TextFieldGroup(
+                      label: l10n.subscriptionSheetName,
+                      child: TextField(
+                        controller: _nameController,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(120),
+                        ],
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          hintText: l10n.subscriptionSheetNameHint,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _TextFieldGroup(
+                            label:
+                                '${l10n.subscriptionSheetAmount} (${widget.currencySymbol})',
+                            child: TextField(
+                              controller: _amountController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              inputFormatters: [DecimalAmountInputFormatter()],
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                hintText: '129',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _TextFieldGroup(
+                            label: _cycle == SubscriptionBillingCycle.monthly
+                                ? l10n.subscriptionSheetRenewDay
+                                : l10n.subscriptionRenewalDate,
+                            child: _cycle != SubscriptionBillingCycle.monthly
+                                ? InkWell(
+                                    onTap: _chooseDate,
+                                    child: InputDecorator(
+                                      decoration: const InputDecoration(),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              MaterialLocalizations.of(
+                                                context,
+                                              ).formatCompactDate(_displayDate),
+                                              style: context.finoText.bodySmall,
+                                            ),
+                                          ),
+                                          const Icon(
+                                            LucideIcons.calendar,
+                                            size: 16,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                : TextField(
+                                    controller: _renewDayController,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    textInputAction: TextInputAction.next,
+                                    decoration: const InputDecoration(
+                                      hintText: '15',
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _TextFieldGroup(
+                            label: l10n.subscriptionSheetCycle,
+                            child:
+                                DropdownButtonFormField<
+                                  SubscriptionBillingCycle
+                                >(
+                                  initialValue: _cycle,
+                                  isExpanded: true,
+                                  items: SubscriptionBillingCycle.values
+                                      .map(
+                                        (cycle) => DropdownMenuItem(
+                                          value: cycle,
+                                          child: Text(_cycleLabel(l10n, cycle)),
+                                        ),
+                                      )
+                                      .toList(growable: false),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _cycle = value);
+                                    }
+                                  },
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _TextFieldGroup(
+                            label: l10n.subscriptionSheetCategory,
+                            child:
+                                DropdownButtonFormField<SubscriptionCategory>(
+                                  initialValue: _category,
+                                  isExpanded: true,
+                                  items: SubscriptionCategory.values
+                                      .map(
+                                        (category) => DropdownMenuItem(
+                                          value: category,
+                                          child: Text(
+                                            _categoryLabel(l10n, category),
+                                          ),
+                                        ),
+                                      )
+                                      .toList(growable: false),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _category = value);
+                                    }
+                                  },
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _error!,
+                        style: context.finoText.labelSmall?.copyWith(
+                          color: colors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _save,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.safe,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: FinoRadius.all(
+                            FinoRadius.buttonPrimary,
+                          ),
+                        ),
+                        textStyle: context.finoText.titleSmall?.copyWith(
+                          color: Colors.white,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                    IconButton.filledTonal(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: IconButton.styleFrom(
-                        backgroundColor: colors.subtleBg,
-                        foregroundColor: colors.textSecondary,
-                        fixedSize: const Size(34, 34),
-                        padding: EdgeInsets.zero,
-                      ),
-                      icon: const Icon(LucideIcons.x, size: 15),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _TextFieldGroup(
-                  label: l10n.subscriptionSheetName,
-                  child: TextField(
-                    controller: _nameController,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      hintText: l10n.subscriptionSheetNameHint,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _TextFieldGroup(
-                        label:
-                            '${l10n.subscriptionSheetAmount} (${widget.currencySymbol})',
-                        child: TextField(
-                          controller: _amountController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [DecimalAmountInputFormatter()],
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(hintText: '129'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _TextFieldGroup(
-                        label: l10n.subscriptionSheetRenewDay,
-                        child: TextField(
-                          controller: _renewDayController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(hintText: '15'),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _TextFieldGroup(
-                        label: l10n.subscriptionSheetCycle,
-                        child:
-                            DropdownButtonFormField<SubscriptionBillingCycle>(
-                              initialValue: _cycle,
-                              isExpanded: true,
-                              items: SubscriptionBillingCycle.values
-                                  .map(
-                                    (cycle) => DropdownMenuItem(
-                                      value: cycle,
-                                      child: Text(_cycleLabel(l10n, cycle)),
-                                    ),
-                                  )
-                                  .toList(growable: false),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() => _cycle = value);
-                                }
-                              },
+                      child: _saving
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              _isEditing
+                                  ? l10n.subscriptionSheetUpdate
+                                  : l10n.subscriptionSheetSave,
                             ),
-                      ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _TextFieldGroup(
-                        label: l10n.subscriptionSheetCategory,
-                        child: DropdownButtonFormField<SubscriptionCategory>(
-                          initialValue: _category,
-                          isExpanded: true,
-                          items: SubscriptionCategory.values
-                              .map(
-                                (category) => DropdownMenuItem(
-                                  value: category,
-                                  child: Text(_categoryLabel(l10n, category)),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() => _category = value);
-                            }
-                          },
+                    if (_isEditing) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: _delete,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.danger,
+                          backgroundColor: colors.dangerBg,
+                          side: BorderSide(color: colors.dangerBg),
+                          minimumSize: const Size.fromHeight(46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: FinoRadius.all(
+                              FinoRadius.buttonPrimary,
+                            ),
+                          ),
+                          textStyle: context.finoText.titleSmall?.copyWith(
+                            color: colors.danger,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
+                        child: Text(l10n.subscriptionSheetDelete),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                if (_error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: context.finoText.labelSmall?.copyWith(
-                      color: colors.danger,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _save,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.safe,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: FinoRadius.all(FinoRadius.buttonPrimary),
-                    ),
-                    textStyle: context.finoText.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  child: Text(
-                    _isEditing
-                        ? l10n.subscriptionSheetUpdate
-                        : l10n.subscriptionSheetSave,
-                  ),
-                ),
-                if (_isEditing) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: _delete,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: colors.danger,
-                      backgroundColor: colors.dangerBg,
-                      side: BorderSide(color: colors.dangerBg),
-                      minimumSize: const Size.fromHeight(46),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: FinoRadius.all(FinoRadius.buttonPrimary),
-                      ),
-                      textStyle: context.finoText.titleSmall?.copyWith(
-                        color: colors.danger,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    child: Text(l10n.subscriptionSheetDelete),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -290,18 +346,52 @@ class _SubscriptionEditorSheetState extends State<SubscriptionEditorSheet> {
     );
   }
 
-  void _save() {
+  Future<void> _chooseDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final initial = _displayDate;
+    final next = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: today,
+      lastDate: DateTime(initial.year + 10, 12, 31),
+    );
+    if (mounted && next != null) setState(() => _anchor = next);
+  }
+
+  DateTime get _displayDate {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final anchor = _anchor;
+    if (anchor == null) return today;
+    if (anchor.isBefore(today)) {
+      return SubscriptionEntry.renewalOnOrAfter(
+        today,
+        cycle: _cycle,
+        renewDay: anchor.day,
+        start: anchor,
+      );
+    }
+    return anchor;
+  }
+
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
     final amountText = _amountController.text.trim().replaceAll(',', '.');
     final amount = double.tryParse(amountText);
-    final renewDay = int.tryParse(_renewDayController.text.trim());
+    final anchor = _cycle == SubscriptionBillingCycle.monthly
+        ? null
+        : _anchor ?? _displayDate;
+    final renewDay =
+        anchor?.day ?? int.tryParse(_renewDayController.text.trim());
 
     if (name.isEmpty) {
       setState(() => _error = l10n.subscriptionSheetInvalidName);
       return;
     }
-    if (amount == null || amount <= 0) {
+    if (amount == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > 999999999.99) {
       setState(() => _error = l10n.subscriptionSheetInvalidAmount);
       return;
     }
@@ -310,29 +400,69 @@ class _SubscriptionEditorSheetState extends State<SubscriptionEditorSheet> {
       return;
     }
 
-    Navigator.of(context).pop(
-      SubscriptionEditorResult(
-        SubscriptionEditorAction.saved,
-        SubscriptionEntry(
-          id: widget.subscription?.id ?? '',
-          name: name,
-          amount: amount,
-          renewDay: renewDay,
-          cycle: _cycle,
-          category: _category,
-          active: widget.subscription?.active ?? true,
-        ),
-      ),
+    final entry = SubscriptionEntry(
+      id: _id,
+      name: name,
+      amount: amount,
+      renewDay: renewDay,
+      cycle: _cycle,
+      category: _category,
+      active: widget.subscription?.active ?? true,
+      anchorDate: anchor,
     );
+    await _submit(SubscriptionEditorAction.saved, entry);
   }
 
-  void _delete() {
-    Navigator.of(context).pop(
-      SubscriptionEditorResult(
-        SubscriptionEditorAction.deleted,
-        widget.subscription!,
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      useRootNavigator: false,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.subscriptionSheetDelete),
+        content: Text(l10n.subscriptionDeleteHint),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l10n.subscriptionConfirmDelete),
+          ),
+        ],
       ),
     );
+    if (mounted && confirmed == true) {
+      await _submit(SubscriptionEditorAction.deleted, widget.subscription!);
+    }
+  }
+
+  Future<void> _submit(
+    SubscriptionEditorAction action,
+    SubscriptionEntry entry,
+  ) async {
+    if (_saving) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final controller = ref.read(subscriptionProvider.notifier);
+      if (action == SubscriptionEditorAction.deleted) {
+        await controller.remove(entry.id);
+      } else {
+        await controller.save(entry, create: !_isEditing);
+      }
+      if (mounted) Navigator.of(context).pop(action);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _error = AppLocalizations.of(context).financeWriteFailed;
+        _saving = false;
+      });
+    }
   }
 
   String _amountText(double amount) {

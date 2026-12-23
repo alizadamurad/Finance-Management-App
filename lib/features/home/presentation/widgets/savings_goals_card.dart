@@ -35,56 +35,57 @@ class SavingsGoalsCard extends StatelessWidget {
     return HomeCard(
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.homeSavingsGoals,
-                      style: context.finoText.titleSmall?.copyWith(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.homeGoalsTotal(
-                        CurrencyFormatter.format(
-                          data.totalSavings,
-                          locale: locale,
-                          symbol: currencySymbol,
-                        ),
-                        data.savingsGoals.length,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.finoText.labelSmall?.copyWith(
-                        fontSize: 12,
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+          HomeCardRow(
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeSavingsGoals,
+                  style: context.finoText.titleSmall?.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              HomeTextAction(
-                label: l10n.homeNew,
-                color: colors.safe,
-                backgroundColor: colors.safeBg,
-                onTap: onCreateTap,
-              ),
-              const SizedBox(width: 6),
-              HomeTextAction(
-                label: l10n.homeSeeAll,
-                color: colors.textSecondary,
-                icon: LucideIcons.chevronRight,
-                onTap: onSeeAllTap,
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  l10n.homeGoalsTotal(
+                    CurrencyFormatter.format(
+                      data.totalSavings,
+                      locale: locale,
+                      symbol: currencySymbol,
+                    ),
+                    data.savingsGoals.length,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.finoText.labelSmall?.copyWith(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            trailing: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              alignment: WrapAlignment.end,
+              children: [
+                HomeTextAction(
+                  label: l10n.homeNew,
+                  color: colors.safe,
+                  backgroundColor: colors.safeBg,
+                  onTap: onCreateTap,
+                ),
+                HomeTextAction(
+                  label: l10n.homeSeeAll,
+                  color: colors.textSecondary,
+                  icon: LucideIcons.chevronRight,
+                  onTap: onSeeAllTap,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           for (var index = 0; index < goals.length; index++) ...[

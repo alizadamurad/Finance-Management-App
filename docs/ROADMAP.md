@@ -1,42 +1,48 @@
-# Aşamalar ve Tamamlanma Ölçütleri
+# Finmanage yol haritası
 
-## Aşama 0 — Proje temeli
+Son değerlendirme 23 Aralık 2026. Flutter uygulaması Node.js API üzerinden Supabase'e bağlanıyor. Şu anki öncelik, gerçek hesaplarda finansal işlemlerin tutarlılığı. Sonraki özellik grubu tekrarlayan işlemler.
 
-- [x] Ayrı `finmanage` Flutter projesi oluşturuldu.
-- [x] Başlangıç dokümanları eklendi.
-- [ ] Analyzer, test ve Android debug çalıştırması doğrulanacak.
-- [ ] Kaynak kontrol deposu ve branch politikası kurulacak.
+## Mevcut uygulama
 
-## Aşama 1 — Tasarım sistemi ve prototip UI
+- [x] Tema sistemi, Riverpod, İngilizce ve Türkçe ARB kaynakları, onboarding ve demo modu.
+- [x] E-posta ve Google girişi, e-posta doğrulama, şifre sıfırlama, profil adı, ilk maaş ve açılış bakiyesi.
+- [x] Gelir ve giderler, bakiye düzeltmesi, silme ve aynı kaydı geri alma, günlük limit.
+- [x] Abonelik planları (F04) Supabase'de hesaba bağlı. Flutter'da ekleme, düzenleme, duraklatma, sürdürme, silme ve yeniden açılış yerel testlerden geçti. Canlı API'de oturumla uçtan uca cihaz testi bekliyor.
+- [x] Birikim hedefleri, para ekleme ve çekme, tamamlanan hedefler, borç ve alacak ödemeleri.
+- [x] Ana ekran yükleme iskeleti, çekerek yenileme, ihtiyaç duyulduğunda açılan sekmeler ve güncel istatistik görünümü.
 
-- [x] Eski projedeki tema paletleri ve tasarım token'ları yeni projeye taşındı.
-- [x] Başlangıç ThemeData'sı ve prototipteki zümrüt teması ana sayfaya bağlandı.
-- [x] Ana sayfanın kart sırası, demo verisi ve alt gezinme iskeleti oluşturuldu.
-- [x] V3 prototipindeki günlük seri şeridi ana sayfa günlük limit kartına eklendi.
-- [x] İstatistikler Genel Bakış ekranı prototip verileriyle uygulandı; AI Analiz sekmesi şimdilik boş.
-- [x] Riverpod state management ve İngilizce/Türkçe ARB yerelleştirme temeli eklendi.
-- [ ] Üç tema aynı referans görüntüyle karşılaştırılır.
-- [x] Prototipteki 11 ekranın envanteri çıkarıldı; her ekranın görsel eşleştirmesi sırayla yapılacak.
-- [ ] Ana sayfa 390×844 referansta görsel karşılaştırmayla eşleştirilir; sonra diğer ekranlar sırayla uygulanır.
-- [ ] UI akışları sahte/prototip verisiyle çalışır; gerçek backend bağlantısı kurulmaz.
-- [ ] Rusça/Azerice kaynaklar ve dil seçimi tamamlanır; erişilebilirlik görsel çalışma boyunca korunur.
+## Son testlerin takibi
 
-## Aşama 2 — Supabase backend
+İlk bulgular [yerel test raporunda](QA_HOST_2026-12-17.md) ve [Android raporunda](QA_ANDROID_2026-12-18.md) yer alıyor. Aşağıdaki Flutter düzeltmeleri yerelde sınandı. Güncel sürümün cihaz testi henüz yapılmadı.
 
-- [ ] Tasarım aşaması ve UI kapsamı kullanıcı tarafından kabul edilir.
-- [ ] Supabase development/staging/production ortamları ve auth yaklaşımı tasarlanır.
-- [ ] Finansal veri şeması, migration, Row Level Security ve yedekleme planı hazırlanır.
-- [ ] UI, repository arayüzleri üzerinden Supabase veri kaynağına bağlanır.
-- [ ] Senkronizasyon, offline davranışı, hata/yeniden deneme ve veri dışa aktarma ele alınır.
+| Bulgu | Değişiklik | Kalan doğrulama |
+| --- | --- | --- |
+| F15 | Yazmayla çakışan eski yenileme sonuçları yok sayılıyor. | Android'de gecikmeli yanıtla bakiyeyi, birikimi ve borcu doğrula. |
+| F16 | Hızlı eklemede belirsiz yanıt sonrası aynı işlem kimliğiyle tekrar deneniyor. Form kapansa da bekleyen işlem oturumda kalıyor. | Uygulama süreci kapanırsa bekleyen istek kayboluyor. Yeniden açılış için kullanıcıya özel güvenli saklama ve sunucuyla karşılaştırma ekle. |
+| F17 | Gün değişiminde, uygulamaya dönüşte ve hızlı girişte tarih ve dönem toplamları güncelleniyor. | Gerçek gece yarısı, ay geçişi ve saat dilimi değişimini cihazda dene. |
+| F05–F08 | Negatif bakiye için düzenlemede de onay isteniyor. Limite ulaşma ile aşma ayrıldı. Seri, mevcut geçmişten en fazla 30 gün üzerinden hesaplanıyor. | Eski limitler saklanmadığından karşılaştırma bugünkü limitle yapılıyor. Tarihsel kurallar için limit değişim tarihlerini sakla. |
+| F09–F10 | Gerçek hesaptaki örnek bildirimler kaldırıldı. Arşiv örnek olarak etiketlendi. | Gerçek bildirimleri ve geçmiş raporları bağla. |
+| F13–F14, F18–F20 | Büyük yazı ve klavye yerleşimi, eşit zamanlı işlemlerin sırası, arama ve para birimi gösterimi düzeltildi. | Dar ekran, sistem klavyesi ve %200 yazıyı Android ve iOS üzerinde doğrula. |
+| F21–F22 | Çalışmayan biyometrik kilit devre dışı. Bildirim tercihleri cihazda hesap bazında tutuluyor. | Gerçek kilit ve bildirim gönderimini uygula. |
 
-## Aşama 3 — İleri deneyimler ve production hazırlığı
+### 23 Aralık 2026 test sonuçları
 
-- [ ] İstatistikler, AI Wrapped ve AI Koç için kapsam/veri kaynakları kararlaştırılır.
-- [ ] Bildirim izinleri ve içerikleri değerlendirilir.
-- [ ] Tehdit modeli, güvenlik ve gizlilik incelemesi tamamlanır.
-- [ ] Kritik birim/widget/integration testleri ve hata izleme hazırlanır.
-- [ ] Cihaz/OS matrisi ve performans hedefleri ölçülür.
-- [ ] Store materyalleri, signing ve release/rollback akışı hazırlanır.
-- [ ] Gizlilik metinleri ve finansal/AI içerikleri doğrulanır.
+- 66 Flutter testi ve 21 Node.js testi geçti. `dart analyze lib test` sorun bildirmedi.
+- Yerel deneme sunucusuyla ve ekran testleriyle 61 ek senaryo geçti. Bunlar arasında 28 ekran, yazı boyutu ve klavye kombinasyonu vardı. Ek senaryolar geçici test dosyalarında çalıştırıldı.
+- 100 ₼ ile başlayan ayrı denemelerde 15 ₼ gider sonrası 85 ₼, 5 ₼ borç ödemesi sonrası 95 ₼ görüldü. Yanıtı kaybolan 12,35 ₼ gider tekrar denendiğinde tek kayıt kaldı ve bakiye 87,65 ₼ oldu.
+- Bu turda canlı Supabase'e yazılmadı ve Android emülatör testi tekrarlanmadı.
 
-Bir aşama yalnızca kod yazıldığı için tamamlanmış sayılmaz; kabul ölçütü ve kanıt (test, ekran karşılaştırması, karar kaydı veya release çıktısı) gerekir.
+## Sıradaki geliştirme
+
+1. **Maaş ve abonelikleri otomatik işle.** Uygulama kapalıyken sunucuda çalıştır. Açılış bakiyesine geçmiş maaşı tekrar ekleme. Devre dışı planları atla. Kısa aylardaki ödeme gününü ve hesap saat dilimini tanımla. Aynı dönem için görevi iki kez çalıştırınca tek kayıt oluştuğunu test et.
+2. **Bildirimleri bağla.** Gerçek olayları, okunma durumunu, kullanıcı tercihlerini ve cihaz izinlerini birlikte ele al. Tekrarlanan görevler ikinci bildirim üretmemeli.
+3. **Açılışı ve istatistikleri iyileştir (F12).** Özetleri işlem listesinden ayır. İlk ekran için 1.000 kaydın 20 sayfasını bekleme. Sayfalama, arama ve dönem toplamlarını aynı veriyle karşılaştır. Ücretsiz geçmiş ay ile Premium arşivinin erişimini sunucuda doğrula. AI analizini ve satın alma haklarını ayrı uygula.
+
+## Yayın öncesi
+
+- [ ] Profildeki dışa aktarma, yardım ve yasal metin önizlemelerini tamamla (F23). Hesap silme ve ilişkili verilerin saklama kurallarını doğrula.
+- [ ] Azerice ve Rusça çeviriler, üç tema, erişilebilirlik ve ekran karşılaştırmalarını tamamla.
+- [ ] Ortam ayrımı, değişikliklerin gözden geçirilmesi, RLS, gizlilik, yedekleme ve geri yüklemeyi doğrula.
+- [ ] Android ve iOS sürüm paketlerinde giriş, bağlantılar, çevrimdışı davranış, hata izleme, performans, imzalama ve geri dönüş planını test et. Mağaza içeriklerini hazırla.
+
+Bir aşamayı kapatırken test sonuçlarını, cihazı ve sınanmayan koşulları kaydet.

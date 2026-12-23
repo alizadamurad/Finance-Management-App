@@ -119,26 +119,10 @@ class SubscriptionsCard extends StatelessWidget {
 ) {
   ({SubscriptionEntry subscription, int daysUntil})? closest;
   for (final subscription in subscriptions) {
-    var year = referenceDate.year;
-    var month = referenceDate.month;
-    var renewal = _renewalDate(year, month, subscription.renewDay);
-    if (renewal.isBefore(referenceDate)) {
-      month++;
-      if (month > 12) {
-        month = 1;
-        year++;
-      }
-      renewal = _renewalDate(year, month, subscription.renewDay);
-    }
-    final daysUntil = renewal.difference(referenceDate).inDays;
+    final daysUntil = subscription.daysUntilRenewal(referenceDate);
     if (closest == null || daysUntil < closest.daysUntil) {
       closest = (subscription: subscription, daysUntil: daysUntil);
     }
   }
   return closest;
-}
-
-DateTime _renewalDate(int year, int month, int day) {
-  final lastDay = DateUtils.getDaysInMonth(year, month);
-  return DateTime(year, month, day.clamp(1, lastDay).toInt());
 }

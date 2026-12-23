@@ -15,6 +15,7 @@ import 'package:finmanage/features/profile/presentation/profile_screen.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
 import 'package:finmanage/features/transactions/presentation/transactions_screen.dart';
+import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,9 @@ class _Api {
   Completer<void>? profileGate;
   Completer<void>? accountGate;
   Completer<void>? historyGate;
+  Completer<void>? writeGate;
+  bool loseResponse = false;
+  final writes = <String>[];
   bool failHistory = false;
   int historyCount = 1;
   bool hasOlder = false;
@@ -43,8 +47,35 @@ class _Api {
   Map<String, dynamic>? goal;
   Map<String, dynamic>? transfer;
   String name = 'Ada';
+  final plans = <String, Map<String, dynamic>>{};
+  bool failPlan = false;
+  final planIds = <String>[];
 
   Future<http.Response> send(http.Request request) async {
+    http.Response ok(Object? data) => http.Response.bytes(
+      utf8.encode(jsonEncode(data)),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+    if (request.url.pathSegments.contains('subscriptions')) {
+      expectSync(request.headers['authorization'], 'Bearer access');
+      final body = request.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(request.body) as Map<String, dynamic>;
+      final id = body['id'] as String? ?? request.url.pathSegments.last;
+      planIds.add(id);
+      if (failPlan) return http.Response('{}', 503);
+      if (request.method == 'DELETE') {
+        return ok(plans.remove(id));
+      }
+      if (request.method == 'POST') {
+        plans[id] = {...body, 'active': true};
+      } else {
+        expectSync(request.method, 'PATCH');
+        plans[id]!.addAll(body);
+      }
+      return ok(plans[id]);
+    }
     if (request.method == 'DELETE') {
       expectSync(request.url.path, '/api/v1/transactions/expense');
       return http.Response('{}', 200);
@@ -59,10 +90,16 @@ class _Api {
           goal = body..['completed'] = false;
           break;
         case 'transactions':
+          writes.add(request.body);
+          if (transfer?['id'] == body['id']) break;
           transfer = body;
           final value = body['amountMinor'] as int;
           balance += value;
-          goal!['savedMinor'] = (goal!['savedMinor'] as int) - value;
+          if (body['kind'] == 'savings') {
+            goal!['savedMinor'] = (goal!['savedMinor'] as int) - value;
+          }
+          await writeGate?.future;
+          if (loseResponse) return http.Response('{}', 503);
           break;
         default:
           fail('Unexpected write');
@@ -73,7 +110,6 @@ class _Api {
     expectSync(request.headers['authorization'], 'Bearer access');
     final path = request.url.pathSegments.last;
     reads[path] = (reads[path] ?? 0) + 1;
-    http.Response ok(Object data) => http.Response(jsonEncode(data), 200);
     switch (path) {
       case 'me':
         await profileGate?.future;
@@ -96,6 +132,7 @@ class _Api {
           'currencyCode': 'AZN',
           'dailyLimitMinor': limit,
           'savingsGoals': [?goal],
+          'subscriptions': plans.values.toList(),
           'debts': [],
         });
       case 'categories':
@@ -161,7 +198,7 @@ void main() {
   }
 
   ProviderContainer scope(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.byType(HomeScreen)),
+    tester.element(find.byType(HomeScreen, skipOffstage: false)),
     listen: false,
   );
 
@@ -181,6 +218,154 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'subscription save, retry, pause, restart, edit, resume and delete',
+    (tester) async {
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> start() async {
+        await tester.pumpWidget(const SizedBox());
+        await open(tester);
+        await tester.pumpAndSettle();
+        await selectTab(tester, l.navTransactions);
+        await tap(find.text(l.transactionsSubscriptions));
+      }
+
+      await start();
+      await tap(find.text(l.transactionsAdd));
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Musiqi');
+      await tester.enterText(fields.at(1), '12,99');
+      await tester.enterText(fields.at(2), '32');
+      await tap(find.text(l.subscriptionSheetSave));
+      expect(find.text(l.subscriptionSheetInvalidRenewDay), findsOneWidget);
+      expect(api.planIds, isEmpty);
+      await tester.enterText(fields.at(2), '31');
+      api.failPlan = true;
+      await tap(find.text(l.subscriptionSheetSave));
+      expect(find.text(l.financeWriteFailed), findsOneWidget);
+      expect(api.plans, isEmpty);
+      api.failPlan = false;
+      await tap(find.text(l.subscriptionSheetSave));
+      final id = api.plans.keys.single;
+      expect(api.planIds, [id, id]);
+      expect(api.plans[id]!['amountMinor'], 1299);
+      final container = scope(tester);
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 12.99);
+      expect(container.read(homePreviewProvider).monthlyBalance, 42.5);
+      final toggle = find.byKey(ValueKey('subscription-toggle-$id'));
+      await tap(toggle);
+      expect(api.plans[id]!['active'], false);
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 0);
+      await start();
+      final current = scope(tester);
+      expect(current.read(subscriptionProvider).single.active, isFalse);
+      await tap(find.text('Musiqi'));
+      await tester.enterText(fields.at(1), '9.75');
+      await tap(find.text(l.subscriptionSheetUpdate));
+      expect(api.plans[id]!['amountMinor'], 975);
+      expect(api.plans[id]!['active'], false);
+      await tap(toggle);
+      expect(current.read(homePreviewProvider).monthlySubscriptions, 9.75);
+      await tap(find.text('Musiqi'));
+      await tap(find.text(l.subscriptionSheetDelete));
+      await tap(find.text(l.subscriptionConfirmDelete));
+      expect(api.plans, isEmpty);
+      await start();
+      expect(scope(tester).read(subscriptionProvider), isEmpty);
+      expect(find.text(l.subscriptionsEmpty), findsOneWidget);
+      expect(scope(tester).read(homePreviewProvider).monthlyBalance, 42.5);
+    },
+  );
+
+  testWidgets(
+    'subscription refresh respects pending edits and applies remote changes',
+    (tester) async {
+      api.plans['a'] = {
+        'id': 'a',
+        'name': 'Music',
+        'amountMinor': 1200,
+        'cycle': 'yearly',
+        'category': 'digital',
+        'renewDay': 29,
+        'anchorDate': '2028-02-29',
+        'active': true,
+      };
+      await open(tester);
+      await tester.pumpAndSettle();
+      final container = scope(tester);
+      final home = container.read(homePreviewProvider.notifier);
+      final plans = container.read(subscriptionProvider.notifier);
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 1);
+      api.historyGate = Completer();
+      final refresh = home.refresh();
+      await tester.pump();
+      await plans.toggle(container.read(subscriptionProvider).single);
+      api.historyGate!.complete();
+      await refresh;
+      expect(container.read(subscriptionProvider).single.active, isFalse);
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 0);
+      api.plans['a']!.addAll({'active': true, 'amountMinor': 2400});
+      await home.refresh();
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 2);
+      expect(
+        container.read(subscriptionProvider).single.anchorDate,
+        DateTime(2028, 2, 29),
+      );
+      api.plans.clear();
+      await home.refresh();
+      expect(container.read(subscriptionProvider), isEmpty);
+      expect(container.read(homePreviewProvider).monthlySubscriptions, 0);
+    },
+  );
+
+  testWidgets('subscription date selection and narrow screen', (tester) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    await selectTab(tester, l.navTransactions);
+    await tester.tap(find.text(l.transactionsSubscriptions));
+    await tester.pumpAndSettle();
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.transactionsAdd));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, 'Həftəlik');
+    await tester.enterText(fields.at(1), '12.00');
+    await tester.tap(find.text(l.subscriptionCycleMonthly).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.subscriptionCycleWeekly).last);
+    await tester.pumpAndSettle();
+    expect(find.text(l.subscriptionRenewalDate), findsOneWidget);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final label = MaterialLocalizations.of(tester.element(fields.first))
+        .formatCompactDate(today);
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l.subscriptionSheetSave));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.subscriptionSheetSave));
+    await tester.pumpAndSettle();
+    expect(api.plans.values.single['cycle'], 'weekly');
+    expect(
+      api.plans.values.single['anchorDate'],
+      today.toIso8601String().split('T').first,
+    );
+    expect(scope(tester).read(homePreviewProvider).monthlySubscriptions, 52);
+    expect(find.text('Həftəlik'), findsOneWidget);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+  });
 
   testWidgets(
     'tabs mount on demand and local rows need no spinner or API call',
@@ -391,6 +576,265 @@ void main() {
       expect(home.savingsGoals.single.saved, goal.saved + 2);
       expect(scope(tester).read(currentUserProvider).value?.name, 'Anne');
       expect(api.reads.values, everyElement(2));
+    },
+  );
+
+  testWidgets('transactions at the same instant follow descending server ids', (
+    tester,
+  ) async {
+    api.historyCount = 0;
+    await open(tester);
+    await tester.pumpAndSettle();
+    final container = scope(tester);
+    final controller = container.read(homePreviewProvider.notifier);
+    for (final id in ['b', 'a', 'c']) {
+      await controller.addTransaction(
+        id: id,
+        amount: 1,
+        category: TransactionCategory.market,
+        kind: TransactionKind.expense,
+        date: DateTime.now(),
+        time: '00:00',
+      );
+    }
+    final home = container.read(homePreviewProvider);
+    expect(home.transactions.map((tx) => tx.id), ['c', 'b', 'a']);
+    expect(home.monthlyBalance, 39.5);
+  });
+
+  for (final writeFirst in [false, true]) {
+    testWidgets(
+      'refresh cannot mix a stale balance with new history, write first: $writeFirst',
+      (tester) async {
+        await open(tester);
+        await tester.pumpAndSettle();
+        final container = scope(tester);
+        final controller = container.read(homePreviewProvider.notifier);
+        api.historyGate = Completer();
+        api.writeGate = Completer();
+        final refresh = controller.refresh();
+        await tester.pump();
+        final write = controller.addTransaction(
+          amount: 15,
+          category: TransactionCategory.market,
+          kind: TransactionKind.expense,
+          date: DateTime.now(),
+          time: '00:00',
+        );
+        await tester.pump();
+        expect(api.balance, 2750);
+        if (writeFirst) {
+          api.writeGate!.complete();
+          await write;
+        }
+        api.historyGate!.complete();
+        await refresh;
+        if (!writeFirst) {
+          api.writeGate!.complete();
+          await write;
+        }
+        final home = container.read(homePreviewProvider);
+        expect(home.monthlyBalance, 27.50);
+        expect(home.todaySpent, 16.25);
+        expect(home.transactions, hasLength(2));
+        await controller.refresh();
+        expect(container.read(homePreviewProvider).monthlyBalance, 27.50);
+      },
+    );
+  }
+
+  testWidgets(
+    'reopening quick add after a lost response sends the exact same request',
+    (tester) async {
+      await open(tester);
+      await tester.pumpAndSettle();
+      api.loseResponse = true;
+      final plus = find.byTooltip(l.homeQuickAddTooltip);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '12,35');
+      final save = find.text(l.quickAddSaveExpense);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text(l.quickAddUnconfirmed), findsOneWidget);
+      await tester.tapAt(const Offset(10, 60));
+      await tester.pumpAndSettle();
+      expect(find.text(l.quickAddUnconfirmed), findsNothing);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(find.text(l.quickAddUnconfirmed), findsOneWidget);
+      api.loseResponse = false;
+      await tester.tap(find.text(l.entryProfileRetry));
+      await tester.pumpAndSettle();
+      expect(api.writes, hasLength(2));
+      expect(api.writes.first, api.writes.last);
+      expect(api.balance, 3015);
+      final home = scope(tester).read(homePreviewProvider);
+      expect(home.monthlyBalance, 30.15);
+      expect(home.transactions, hasLength(2));
+    },
+  );
+
+  testWidgets(
+    'new month retains balance and starts new daily and monthly totals',
+    (tester) async {
+      await open(tester);
+      await tester.pumpAndSettle();
+      final container = scope(tester);
+      final controller = container.read(homePreviewProvider.notifier);
+      final today = container.read(homePreviewProvider).referenceDate;
+      final next = DateTime(today.year, today.month + 1);
+      controller.syncDay(next);
+      final home = container.read(homePreviewProvider);
+      expect(home.referenceDate, next);
+      expect(home.monthlyBalance, 42.50);
+      expect(home.todaySpent, 0);
+      expect(home.monthlyExpenses, 0);
+      expect(home.transactions, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'search text stays visible after switching to subscriptions and back',
+    (tester) async {
+      await open(tester);
+      await tester.pumpAndSettle();
+      await selectTab(tester, l.navTransactions);
+      await tester.enterText(find.byType(TextField), 'missing');
+      await tester.tap(find.text(l.transactionsSubscriptions));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.transactionsExpenses));
+      await tester.pumpAndSettle();
+      expect(find.text('missing'), findsOneWidget);
+      expect(find.text(l.transactionsNoResults), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+      expect(find.text('Item 0'), findsOneWidget);
+    },
+  );
+
+  testWidgets('savings transfer and refresh apply one consistent payment', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    final container = scope(tester);
+    final controller = container.read(homePreviewProvider.notifier);
+    final goal = HomePreviewData.prototype.savingsGoals.first.copyWith(
+      customName: 'Trip',
+    );
+    await controller.addSavingsGoal(goal);
+    api.historyGate = Completer();
+    api.writeGate = Completer();
+    final refresh = controller.refresh();
+    await tester.pump();
+    final write = controller.moveSavings(
+      id: goal.id,
+      title: 'Trip',
+      amount: 2,
+      withdraw: false,
+    );
+    await tester.pump();
+    api.historyGate!.complete();
+    await refresh;
+    api.writeGate!.complete();
+    expect(await write, isTrue);
+    final home = container.read(homePreviewProvider);
+    expect(home.savingsGoals.single.saved, goal.saved + 2);
+    expect(home.transactions, hasLength(2));
+    expect(home.monthlyBalance, 40.50);
+    expect(home.todaySpent, 1.25);
+  });
+
+  testWidgets('resuming a stale workspace dates new expenses today', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    final container = scope(tester);
+    container
+        .read(homePreviewProvider.notifier)
+        .syncDay(DateTime.now().subtract(const Duration(days: 1)));
+    for (final event in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(event);
+    }
+    await tester.pumpAndSettle();
+    expect(
+      DateUtils.isSameDay(
+        container.read(homePreviewProvider).referenceDate,
+        DateTime.now(),
+      ),
+      isTrue,
+    );
+    expect(container.read(homePreviewProvider).todaySpent, 1.25);
+  });
+
+  testWidgets('exact budget and large text keep navigation within bounds', (
+    tester,
+  ) async {
+    api.limit = 125;
+    await open(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(l.homeOverLimit), findsNothing);
+    expect(find.text(l.homeLimitReached), findsOneWidget);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.binding.setSurfaceSize(const Size(390, 720));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(l.navTransactions), findsOneWidget);
+  });
+
+  testWidgets('daily limit form scrolls above a tall keyboard', (tester) async {
+    await open(tester);
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.homeAdjust));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.enterText(find.byType(TextField), '20,45');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l.dailyLimitSave));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.dailyLimitSave));
+    await tester.pumpAndSettle();
+    expect(api.limit, 2045);
+  });
+
+  testWidgets(
+    'notification preferences persist per account and biometrics stays unavailable',
+    (tester) async {
+      await open(tester);
+      await tester.pumpAndSettle();
+      final prefs = scope(tester).read(sharedPreferencesProvider);
+      await selectTab(tester, l.navProfile);
+      final list = find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byType(ListView),
+      );
+      await tester.drag(list.first, const Offset(0, -620));
+      await tester.pumpAndSettle();
+      final switches = find.byType(Switch);
+      expect(switches, findsNWidgets(4));
+      expect(tester.widget<Switch>(switches.last).onChanged, isNull);
+      expect(tester.widget<Switch>(switches.last).value, isFalse);
+      await tester.ensureVisible(switches.first);
+      await tester.pumpAndSettle();
+      await tester.tap(switches.first);
+      await tester.pumpAndSettle();
+      expect(prefs.getBool('notifications.ada.limitAlerts'), isFalse);
+      expect(prefs.getBool('notifications.other.limitAlerts'), isNull);
     },
   );
 

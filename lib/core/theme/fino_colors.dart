@@ -75,14 +75,14 @@ class FinoColors extends ThemeExtension<FinoColors> {
 
   /// Günlük harcama oranına göre (0.0 - 1.0+) otomatik durum rengi döndürür.
   Color limitStatusColor(double ratio) {
-    if (ratio >= 1.0) return danger;
+    if (ratio > 1.0) return danger;
     if (ratio >= 0.75) return warn;
     return safe;
   }
 
   /// Günlük harcama oranına göre yumuşak arka plan rengi döndürür.
   Color limitStatusBg(double ratio) {
-    if (ratio >= 1.0) return dangerBg;
+    if (ratio > 1.0) return dangerBg;
     if (ratio >= 0.75) return warnBg;
     return safeBg;
   }

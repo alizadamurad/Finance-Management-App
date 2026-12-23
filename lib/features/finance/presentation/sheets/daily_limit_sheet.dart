@@ -73,7 +73,7 @@ class _DailyLimitSheetState extends ConsumerState<DailyLimitSheet> {
           borderRadius: FinoRadius.top(FinoRadius.sheet),
           border: Border.all(color: colors.cardBorder),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,

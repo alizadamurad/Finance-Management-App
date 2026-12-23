@@ -1,3 +1,4 @@
+import 'package:finmanage/core/settings/shared_preferences_provider.dart';
 import 'package:finmanage/features/debts/presentation/debts_screen.dart';
 import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
@@ -46,10 +47,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late String _name = widget.initialName;
   late String _email = widget.initialEmail;
   String _coachTone = 'analytical';
-  bool _limitAlerts = true;
-  bool _subscriptionReminders = true;
-  bool _weeklySummary = true;
-  bool _faceId = true;
+  final _demoPreferences = <String, bool>{};
+
+  bool _preference(String? userId, String key) {
+    if (userId == null) return _demoPreferences[key] ?? true;
+    return ref
+            .read(sharedPreferencesProvider)
+            .getBool('notifications.$userId.$key') ??
+        true;
+  }
+
+  Future<void> _setPreference(String? userId, String key, bool value) async {
+    if (userId == null) {
+      setState(() => _demoPreferences[key] = value);
+      return;
+    }
+    final preferences = ref.read(sharedPreferencesProvider);
+    try {
+      final saved = preferences.setBool('notifications.$userId.$key', value);
+      setState(() {});
+      if (!await saved) throw StateError('Preference write failed');
+    } catch (_) {
+      // The preferences cache is updated before the platform write succeeds.
+      try {
+        await preferences.reload();
+      } on Exception {
+        // Report the original write error even if storage is still unavailable.
+      }
+      if (!mounted) return;
+      setState(() {});
+      _showMessage(AppLocalizations.of(context).financeWriteFailed);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +98,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     final user = signedIn ? ref.watch(currentUserProvider).value : null;
     final savedSalary = user?.salary;
+    final userId = data.isDemo ? null : user?.id;
     final name = user?.name ?? _name;
     final email = user?.email ?? _email;
     final initials = name
@@ -81,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final salary = CurrencyFormatter.format(
       savedSalary?.amount ?? data.monthlySalary,
       locale: locale,
-      symbol: savedSalary?.currency.symbol ?? symbol,
+      symbol: symbol,
     );
     final dailyLimit = CurrencyFormatter.format(
       data.dailyLimit,
@@ -215,27 +245,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _ProfileToggleItem(
                   title: l10n.profileLimitAlerts,
                   subtitle: l10n.profileLimitAlertsSubtitle,
-                  value: _limitAlerts,
-                  onChanged: (value) => setState(() => _limitAlerts = value),
+                  value: _preference(userId, 'limitAlerts'),
+                  onChanged: (value) =>
+                      _setPreference(userId, 'limitAlerts', value),
                 ),
                 _ProfileToggleItem(
                   title: l10n.profileSubscriptionReminders,
                   subtitle: l10n.profileSubscriptionRemindersSubtitle,
-                  value: _subscriptionReminders,
+                  value: _preference(userId, 'subscriptionReminders'),
                   onChanged: (value) =>
-                      setState(() => _subscriptionReminders = value),
+                      _setPreference(userId, 'subscriptionReminders', value),
                 ),
                 _ProfileToggleItem(
                   title: l10n.profileWeeklyAi,
                   subtitle: l10n.profileWeeklyAiSubtitle,
-                  value: _weeklySummary,
-                  onChanged: (value) => setState(() => _weeklySummary = value),
+                  value: _preference(userId, 'weeklySummary'),
+                  onChanged: (value) =>
+                      _setPreference(userId, 'weeklySummary', value),
                 ),
                 _ProfileToggleItem(
                   title: l10n.profileFaceId,
                   subtitle: l10n.profileFaceIdSubtitle,
-                  value: _faceId,
-                  onChanged: (value) => setState(() => _faceId = value),
+                  value: false,
+                  onChanged: null,
                 ),
               ],
             ),
@@ -721,7 +753,7 @@ class _ProfileToggleItem extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

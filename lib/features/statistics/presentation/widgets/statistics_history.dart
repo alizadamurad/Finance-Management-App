@@ -106,7 +106,7 @@ class StatisticsHistory extends StatelessWidget {
       spacing: 10,
       children: [
         Text(
-          l10n.statsHistoryTitle,
+          '${l10n.statsHistoryTitle} · ${l10n.statsHistorySample}',
           style: context.finoText.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
           ),
@@ -233,7 +233,7 @@ class StatisticsArchiveBanner extends StatelessWidget {
               spacing: 2,
               children: [
                 Text(
-                  l10n.statsHistoryViewing,
+                  '${l10n.statsHistoryViewing} · ${l10n.statsHistorySample}',
                   style: context.finoText.labelSmall?.copyWith(
                     color: colors.textSecondary,
                   ),

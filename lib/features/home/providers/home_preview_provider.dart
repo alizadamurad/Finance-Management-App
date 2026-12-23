@@ -1,3 +1,4 @@
+import 'package:finmanage/core/network/api_client.dart';
 import 'package:finmanage/features/finance/data/finance_repository.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
@@ -25,6 +26,20 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   bool _loadingMore = false;
   int _revision = 0;
   Future<void>? _refresh;
+  int _pendingWrites = 0;
+
+  // Balance and history are separate reads. A refresh that overlaps a ledger
+  // change can see only half of it, so keep the last consistent local state.
+  Future<T> _writeLedger<T>(Future<T> Function() write) async {
+    _pendingWrites++;
+    _revision++;
+    try {
+      return await write();
+    } finally {
+      _pendingWrites--;
+      _revision++;
+    }
+  }
 
   Future<void> refresh() =>
       _refresh ??= _reload().whenComplete(() => _refresh = null);
@@ -33,6 +48,8 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     final repository = _repository;
     if (repository == null) return;
     final revision = _revision;
+    final plans = ref.read(subscriptionProvider.notifier);
+    final planRevision = plans.revision;
     final previous = ref.read(currentUserProvider).requireValue;
     final profile = ref.read(currentUserProvider.notifier);
     final currency = ref.read(finoCurrencyProvider);
@@ -42,6 +59,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     ).wait;
     // A slow response must not roll back an edit made during the refresh.
     if (!ref.mounted ||
+        _pendingWrites != 0 ||
         revision != _revision ||
         !identical(previous, ref.read(currentUserProvider).value) ||
         currency != ref.read(finoCurrencyProvider)) {
@@ -52,6 +70,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       profile.applyLatest(user);
       return;
     }
+    plans.applyRefresh(snapshot.subscriptions, planRevision);
     final fresh = snapshot.toHome(user);
     _revision++;
     _cursor = snapshot.history.cursor;
@@ -71,7 +90,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     _loadingMore = true;
     try {
       final page = await _repository!.pageAfter(_cursor);
-      if (!ref.mounted || revision != _revision) return;
+      if (!ref.mounted || _pendingWrites != 0 || revision != _revision) return;
       _cursor = page.cursor;
       final ids = state.transactions.map((tx) => tx.id).toSet();
       state = state.copyWith(
@@ -86,7 +105,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   }
 
   Future<void> adjustBalance(String id, int targetMinor) async {
-    final item = await _repository!.adjust(id, targetMinor);
+    final item = await _writeLedger(() => _repository!.adjust(id, targetMinor));
     if (ref.mounted) {
       _replace(null, item, targetBalance: targetMinor / 100);
     }
@@ -108,6 +127,22 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     );
     return (_initialData ?? HomePreviewData.prototype).copyWith(
       monthlySubscriptions: monthlyCost(),
+    );
+  }
+
+  void syncDay(DateTime now) {
+    if (state.isDemo || DateUtils.isSameDay(state.referenceDate, now)) return;
+    final day = state.copyWith(referenceDate: now);
+    final month = day.transactions.where(day.inMonth).where((tx) => !tx.linked);
+    double total(TransactionKind kind) => moneyValue(
+      month
+          .where((tx) => tx.kind == kind)
+          .fold<double>(0, (sum, tx) => sum + tx.amount),
+    );
+    state = day.copyWith(
+      todaySpent: day.spendingOn(now),
+      monthlyExpenses: total(TransactionKind.expense),
+      monthlyIncome: total(TransactionKind.income),
     );
   }
 
@@ -187,7 +222,9 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   Future<bool> _postTransfer(TransactionPreview tx, String? requestId) async {
     final saved = _repository == null
         ? tx
-        : await _repository.create(requestId ?? const Uuid().v4(), tx);
+        : await _writeLedger(
+            () => _repository.create(requestId ?? const Uuid().v4(), tx),
+          );
     if (!ref.mounted) return false;
     _replace(null, saved);
     return true;
@@ -294,13 +331,15 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     if (original.linked || updated.linked) return;
     final saved = _repository == null
         ? updated
-        : await _repository.update(updated);
+        : await _writeLedger(() => _repository.update(updated));
     if (ref.mounted) _replace(original, saved);
   }
 
   Future<void> removeTransaction(TransactionPreview transaction) async {
     if (transaction.linked) return;
-    if (_repository != null) await _repository.remove(transaction.id!);
+    if (_repository != null) {
+      await _writeLedger(() => _repository.remove(transaction.id!));
+    }
     if (ref.mounted) _replace(transaction, null);
   }
 
@@ -308,7 +347,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     if (transaction.linked) return;
     final saved = _repository == null
         ? transaction
-        : await _repository.restore(transaction.id!);
+        : await _writeLedger(() => _repository.restore(transaction.id!));
     if (ref.mounted) _replace(null, saved);
   }
 
@@ -330,10 +369,20 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     }
     if (next != null) {
       if (next.id != null && items.any((t) => t.id == next.id)) return;
-      items.insert(0, next);
+      // Existing pages are in server order. Only the changed row needs a position.
+      var low = 0;
+      var high = items.length;
+      while (low < high) {
+        final mid = (low + high) ~/ 2;
+        if (_newestFirst(items[mid], next) < 0) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
+      items.insert(low, next);
     }
     _revision++;
-    items.sort(_newestFirst);
     final balance = state.accountBalance;
     double change(double Function(TransactionPreview) value) =>
         (next == null ? 0 : value(next)) -
@@ -369,9 +418,15 @@ class HomePreviewController extends Notifier<HomePreviewData> {
   }
 
   static int _newestFirst(TransactionPreview a, TransactionPreview b) {
+    // Persisted rows carry the full server timestamp, including seconds.
+    if (a.id != null && b.id != null) {
+      final occurred = b.date.compareTo(a.date);
+      return occurred != 0 ? occurred : b.id!.compareTo(a.id!);
+    }
     final day = DateUtils.dateOnly(b.date)
         .compareTo(DateUtils.dateOnly(a.date));
-    return day != 0 ? day : b.time.compareTo(a.time);
+    if (day != 0) return day;
+    return b.time.compareTo(a.time);
   }
 
   void updateSalary({
@@ -403,6 +458,7 @@ class HomePreviewController extends Notifier<HomePreviewData> {
     }
     final customTitle = note?.trim();
     final transaction = TransactionPreview(
+      id: _repository == null ? null : id ?? const Uuid().v4(),
       title: TransactionPreviewTitle.custom,
       customTitle: customTitle == null || customTitle.isEmpty
           ? null
@@ -414,10 +470,44 @@ class HomePreviewController extends Notifier<HomePreviewData> {
       time: time,
     );
     if (transaction.linked) return;
-    final saved = _repository == null
-        ? transaction
-        : await _repository.create(id ?? const Uuid().v4(), transaction);
-    if (ref.mounted) _replace(null, saved);
+    if (_repository == null) {
+      _replace(null, transaction);
+    } else {
+      await _submitTransaction(transaction);
+    }
+  }
+
+  // Retain the original id, time and payload across sheet dismissals. The
+  // controller is scoped to this user's workspace, including on sign-out.
+  TransactionPreview? _unconfirmed;
+  TransactionPreview? get unconfirmed => _unconfirmed;
+  void discardUnconfirmed() => _unconfirmed = null;
+
+  Future<void> retryUnconfirmed() async {
+    final pending = _unconfirmed;
+    if (pending == null) return;
+    if (state.transactions.any((item) => item.id == pending.id)) {
+      _unconfirmed = null;
+      return;
+    }
+    await _submitTransaction(pending);
+  }
+
+  Future<void> _submitTransaction(TransactionPreview transaction) async {
+    try {
+      final saved = await _writeLedger(
+        () => _repository!.create(transaction.id!, transaction),
+      );
+      if (!ref.mounted) return;
+      _unconfirmed = null;
+      _replace(null, saved);
+    } on Exception catch (error) {
+      final status = error is AuthFailure ? error.statusCode : null;
+      if (status == null || status >= 500 || status == 408) {
+        _unconfirmed = transaction;
+      }
+      rethrow;
+    }
   }
 
   double _monthlyExpense(TransactionPreview transaction) =>

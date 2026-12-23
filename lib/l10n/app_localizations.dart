@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Near Limit'**
   String get homeNearLimit;
 
+  /// No description provided for @homeLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit Reached'**
+  String get homeLimitReached;
+
   /// No description provided for @homeOverLimit.
   ///
   /// In en, this message translates to:
@@ -569,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsZeroSpendDays.
   ///
   /// In en, this message translates to:
-  /// **'Days without spending automatically count toward your streak'**
+  /// **'Includes days with no expenses. Up to 30 days of recorded history.'**
   String get statsZeroSpendDays;
 
   /// No description provided for @statsBestStreak.
@@ -605,8 +611,8 @@ abstract class AppLocalizations {
   /// No description provided for @statsStreakCompliance.
   ///
   /// In en, this message translates to:
-  /// **'You stayed under your daily {limit} limit on {days} days in the last 30 ({percent}% compliance).'**
-  String statsStreakCompliance(int days, String limit, int percent);
+  /// **'At your current daily limit of {limit}, {days} of {total} days were within budget ({percent}%).'**
+  String statsStreakCompliance(int total, int days, String limit, int percent);
 
   /// No description provided for @statsSavingsBalance.
   ///
@@ -1295,13 +1301,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileFaceId.
   ///
   /// In en, this message translates to:
-  /// **'Face ID Lock'**
+  /// **'Biometric lock'**
   String get profileFaceId;
 
   /// No description provided for @profileFaceIdSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Require biometric verification on app launch'**
+  /// **'Unavailable in this version'**
   String get profileFaceIdSubtitle;
 
   /// No description provided for @profileDataLegal.
@@ -2323,6 +2329,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Renewal Day'**
   String get subscriptionSheetRenewDay;
+
+  /// No description provided for @subscriptionRenewalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal date'**
+  String get subscriptionRenewalDate;
+
+  /// No description provided for @subscriptionConfirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion'**
+  String get subscriptionConfirmDelete;
+
+  /// No description provided for @subscriptionDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this subscription? Past payments will stay in your history.'**
+  String get subscriptionDeleteHint;
 
   /// No description provided for @subscriptionSheetCycle.
   ///
@@ -3355,6 +3379,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t refresh. Your previous data is still shown.'**
   String get homeRefreshFailed;
+
+  /// No description provided for @quickAddUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving not confirmed'**
+  String get quickAddUnconfirmed;
+
+  /// No description provided for @quickAddRetryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to confirm this transaction without adding it twice. Check your history before starting a new one.'**
+  String get quickAddRetryHint;
+
+  /// No description provided for @quickAddStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a separate transaction'**
+  String get quickAddStartNew;
 
   /// No description provided for @financeWriteFailed.
   ///

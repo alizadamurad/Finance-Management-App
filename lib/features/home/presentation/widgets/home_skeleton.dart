@@ -196,7 +196,7 @@ class _HomeSkeletonState extends State<HomeSkeleton>
                     amount: salary.amount,
                     day: salary.payday,
                     date: today,
-                    symbol: salary.currency.symbol,
+                    symbol: (account?.currency ?? salary.currency).symbol,
                   ),
               ],
               for (var i = 0; i < 4; i++) ...[

@@ -1,4 +1,3 @@
-import 'package:uuid/uuid.dart';
 import 'package:finmanage/features/home/presentation/home_preview_localizations.dart';
 import 'package:finmanage/core/presentation/fino_bottom_sheet.dart';
 import 'package:finmanage/core/formatting/currency_formatter.dart';
@@ -18,6 +17,7 @@ Future<void> showQuickAddSheet(
   WidgetRef ref, {
   required String currencySymbol,
 }) async {
+  ref.read(homePreviewProvider.notifier).syncDay(DateTime.now());
   final l10n = AppLocalizations.of(context);
   final savedKind = await showFinoBottomSheet<TransactionKind>(
     context: context,
@@ -57,10 +57,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   TransactionKind _kind = TransactionKind.expense;
   TransactionCategory _category = TransactionCategory.coffee;
   DateTime? _selectedDate;
-  final _requestId = const Uuid().v4();
   bool _saving = false;
-  DateTime? _submittedAt;
   String? _amountError;
+  bool _retryFailed = false;
   double? _confirmedBalance;
   String? _captureFeedback;
 
@@ -73,9 +72,80 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final data = ref.watch(homePreviewProvider);
+    final controller = ref.read(homePreviewProvider.notifier);
+    final pending = controller.unconfirmed;
+    return PopScope(
+      canPop: !_saving,
+      child: pending == null
+          ? _form(context, data)
+          : _pendingForm(context, pending, controller),
+    );
+  }
+
+  Widget _pendingForm(
+    BuildContext context,
+    TransactionPreview pending,
+    HomePreviewController controller,
+  ) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final data = ref.watch(homePreviewProvider);
+    final locale = Localizations.localeOf(context);
+    final symbol = widget.currencySymbol;
+    return Material(
+      color: colors.cardBg,
+      borderRadius: FinoRadius.top(FinoRadius.sheet),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Text(
+                l10n.quickAddUnconfirmed,
+                style: context.finoText.titleMedium,
+              ),
+              Text(
+                '${pending.customTitle ?? transactionCategoryLabel(l10n, pending.category)} · ${CurrencyFormatter.format(pending.signedAmount, locale: locale, symbol: symbol)}',
+              ),
+              Text(l10n.quickAddRetryHint),
+              if (_retryFailed)
+                Text(
+                  l10n.financeWriteFailed,
+                  style: TextStyle(color: colors.danger),
+                ),
+              FilledButton(
+                onPressed: _saving ? null : () => _save(pending),
+                child: Text(l10n.entryProfileRetry),
+              ),
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () {
+                        controller.discardUnconfirmed();
+                        setState(() {
+                          _amountController.clear();
+                          _noteController.clear();
+                          _selectedDate = null;
+                          _amountError = null;
+                          _retryFailed = false;
+                          _confirmedBalance = null;
+                        });
+                      },
+                child: Text(l10n.quickAddStartNew),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(BuildContext context, HomePreviewData data) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.finoColors;
     final locale = Localizations.localeOf(context);
     final symbol = widget.currencySymbol;
     final date = _selectedDate ?? data.referenceDate;
@@ -381,9 +451,27 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     if (selected != null && mounted) setState(() => _selectedDate = selected);
   }
 
-  Future<void> _save() async {
+  Future<void> _save([TransactionPreview? pending]) async {
     if (_saving) return;
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(homePreviewProvider.notifier);
+    if (pending != null) {
+      setState(() => _saving = true);
+      try {
+        await controller.retryUnconfirmed();
+        if (mounted) Navigator.of(context).pop(pending.kind);
+      } on Exception {
+        if (mounted) {
+          setState(() {
+            _saving = false;
+            _retryFailed = true;
+          });
+        }
+      }
+      return;
+    }
+    final now = DateTime.now();
+    controller.syncDay(now);
     final amount = _parseAmount(_amountController.text);
     if (!amount.isFinite || amount <= 0 || amount > 999999999.99) {
       setState(() => _amountError = l10n.quickAddInvalidAmount);
@@ -407,26 +495,21 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       return;
     }
     final date = _selectedDate ?? data.referenceDate;
-    final time = DateFormat(
-      'HH:mm',
-      'en',
-    ).format(_submittedAt ??= DateTime.now());
+    final time = DateFormat('HH:mm', 'en').format(now);
     setState(() => _saving = true);
     try {
-      await ref
-          .read(homePreviewProvider.notifier)
-          .addTransaction(
-            id: _requestId,
-            amount: amount,
-            category: _category,
-            kind: _kind,
-            date: date,
-            time: time,
-            note: _noteController.text,
-          );
+      await controller.addTransaction(
+        amount: amount,
+        category: _category,
+        kind: _kind,
+        date: date,
+        time: time,
+        note: _noteController.text,
+      );
       if (mounted) Navigator.of(context).pop(_kind);
     } on Exception {
       if (mounted) {
+        FocusScope.of(context).unfocus();
         setState(() {
           _saving = false;
           _amountError = l10n.financeWriteFailed;

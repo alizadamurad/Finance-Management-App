@@ -1,3 +1,4 @@
+import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:finmanage/features/savings/data/goal_icon.dart';
 import 'package:finmanage/core/currency/fino_currency.dart';
@@ -24,6 +25,7 @@ typedef FinanceAccount = ({
   int dailyLimitMinor,
   List<SavingsGoalPreview> savingsGoals,
   List<Debt> debts,
+  List<SubscriptionEntry> subscriptions,
 });
 
 final financeAccountProvider = FutureProvider.autoDispose
@@ -59,10 +61,12 @@ class FinanceSnapshot {
     this.dailyLimitMinor = 0,
     this.savingsGoals = const [],
     this.debts = const [],
+    this.subscriptions = const [],
   });
   final int dailyLimitMinor;
   final List<SavingsGoalPreview> savingsGoals;
   final List<Debt> debts;
+  final List<SubscriptionEntry> subscriptions;
   final int balanceMinor;
   final FinoCurrency currency;
   final List<TransactionCategory> catalog;
@@ -159,6 +163,10 @@ class FinanceRepository {
       savingsGoals: [
         for (final row in data['savingsGoals'] as List? ?? const []) _goal(row),
       ],
+      subscriptions: [
+        for (final row in data['subscriptions'] as List? ?? const [])
+          _subscription(row),
+      ],
       debts: [for (final row in data['debts'] as List? ?? const []) _debt(row)],
       currency: FinoCurrency.fromCode(data['currencyCode'] as String),
     );
@@ -178,6 +186,7 @@ class FinanceRepository {
       dailyLimitMinor: balance.dailyLimitMinor,
       savingsGoals: balance.savingsGoals,
       debts: balance.debts,
+      subscriptions: balance.subscriptions,
     );
   }
 

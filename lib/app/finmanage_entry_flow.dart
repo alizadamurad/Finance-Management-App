@@ -21,6 +21,7 @@ import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/profile/data/current_user.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
 import 'package:finmanage/features/statistics/providers/statistics_access_provider.dart';
+import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -401,6 +402,7 @@ class _AuthenticatedEntryState extends ConsumerState<_AuthenticatedEntry> {
         home: home,
         repository: ref.watch(financeRepositoryProvider),
         cursor: snapshot.history.cursor,
+        subscriptions: snapshot.subscriptions,
         navigatorKey: _navigatorKey,
         onExit: _signOut,
       ),
@@ -418,6 +420,7 @@ class _EntryWorkspace extends StatelessWidget {
     this.onCreateAccount,
     this.repository,
     this.cursor,
+    this.subscriptions = prototypeSubscriptions,
   });
 
   final String profileName;
@@ -425,6 +428,7 @@ class _EntryWorkspace extends StatelessWidget {
   final HomePreviewData home;
   final FinanceRepository? repository;
   final String? cursor;
+  final List<SubscriptionEntry> subscriptions;
   final GlobalKey<NavigatorState> navigatorKey;
   final VoidCallback onExit;
   final VoidCallback? onCreateAccount;
@@ -449,9 +453,7 @@ class _EntryWorkspace extends StatelessWidget {
           () => HomePreviewController(home, repository, cursor),
         ),
         subscriptionProvider.overrideWith(
-          () => createAccount == null
-              ? SubscriptionController(const [])
-              : SubscriptionController(),
+          () => SubscriptionController(subscriptions, repository),
         ),
         statisticsPremiumDemoProvider.overrideWith(StatisticsPremiumDemo.new),
       ],

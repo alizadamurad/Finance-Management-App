@@ -29,3 +29,41 @@ class HomeCard extends StatelessWidget {
     );
   }
 }
+
+/// Keep actions legible when accessibility text needs a separate line.
+class HomeCardRow extends StatelessWidget {
+  const HomeCardRow({
+    super.key,
+    required this.content,
+    required this.trailing,
+    this.alignBottom = false,
+  });
+
+  final Widget content;
+  final Widget trailing;
+  final bool alignBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(12) > 16) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          content,
+          Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: alignBottom
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.center,
+      children: [
+        Expanded(child: content),
+        SizedBox(width: alignBottom ? 8 : 4),
+        trailing,
+      ],
+    );
+  }
+}

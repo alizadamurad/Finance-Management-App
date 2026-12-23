@@ -28,7 +28,12 @@ class HomeBottomNavigation extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Container(
-      height: 76,
+      height:
+          76 +
+          (MediaQuery.textScalerOf(context).scale(12) - 12).clamp(
+            0.0,
+            double.infinity,
+          ),
       decoration: BoxDecoration(
         color: colors.cardBg,
         border: Border(top: BorderSide(color: colors.cardBorder)),

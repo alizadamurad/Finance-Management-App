@@ -403,7 +403,7 @@ void main() {
           tester.getTopLeft(section).dy,
           lessThan(tester.getTopLeft(settled).dy),
         );
-        await tap(tester, settled);
+        await tap(tester, find.text('First'));
         expect(find.text(l.debtHistory), findsOneWidget);
         expect(
           find.widgetWithText(FilledButton, credit ? l.creditPay : l.debtPay),

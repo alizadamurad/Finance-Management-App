@@ -56,7 +56,20 @@ Eski sütunu kullanan bir API sürümüne dönmek gerekirse önce ayrı bir migr
 
 `categories` tablosunu `direction` ile filtreleyip `sort_order` ile sırala. 19 gider seçeneğine abonelik, 8 gelir seçeneğine maaş dahildir. İşlemde `(kind, category_code)` birlikte doğrulanır. Çeviriler Flutter ARB dosyalarında, ikonlar uygulamada tutulur. Kullanıcılar katalog üzerinde değişiklik yapamaz.
 
-Birikim ve borç türleri şemada ayrılmıştır. İlgili hesaplarla ilişki kurulana kadar kullanıcılar bu türlerde kayıt açamaz. Otomatik maaş ve abonelik zamanlaması henüz kurulmadı.
+## Abonelik planları
+
+`subscriptions` kayıtları hesap sahibine aittir. Plan eklenmesi, düzenlenmesi, duraklatılması ve silinmesi bakiyeyi veya gerçekleşmiş giderleri değiştirmez. Silme yalnızca planı kalıcı olarak kaldırır. Önceki sürümlerde bellekte tutulan planlar için sunucuda aktarılabilecek kayıt yoktur.
+
+| İstek | Sonuç |
+| --- | --- |
+| `GET /api/v1/account` | Aktif ve duraklatılmış planlar `subscriptions` dizisinde gelir. |
+| `POST /api/v1/subscriptions` | İstemci aynı gönderimi yeniden denerken aynı UUID'yi kullanır. Aynı kimlikle farklı veri 409 döndürür. |
+| `PATCH /api/v1/subscriptions/{id}` | Plan alanlarının tümünü günceller. Duraklatma ve sürdürme için yalnızca `active` gönderilir. |
+| `DELETE /api/v1/subscriptions/{id}` | Planı siler ve kaldırılan kaydı döndürür. |
+
+Tutar `amountMinor` alanında kuruş cinsinden taşınır. Aylık planda `renewDay` 1–31 arasındadır ve `anchorDate` boştur. Diğer dönemlerde kullanıcı ilk yenileme tarihini seçer. Tarih takvim günü olarak saklanır ve `renewDay` bu tarihin gününe eşittir. Kısa aylarda ayın son günü kullanılır, sonraki aylarda özgün gün korunur. Haftalık tahmin yılda 52 ödemeye dayanır. Duraklatılmış planlar tahminlere katılmaz. Maaş ve aboneliklerin otomatik işlenmesi sonraki aşamadır.
+
+Geçici veritabanında `supabase/tests/subscriptions.sql` hesaplar arası erişimi, plan değişikliklerini ve bakiyenin sabit kaldığını denetler.
 
 ## Test
 

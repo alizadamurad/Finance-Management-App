@@ -95,6 +95,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNearLimit => 'Near Limit';
 
   @override
+  String get homeLimitReached => 'Limit Reached';
+
+  @override
   String get homeOverLimit => 'Limit Exceeded';
 
   @override
@@ -270,7 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsZeroSpendDays =>
-      'Days without spending automatically count toward your streak';
+      'Includes days with no expenses. Up to 30 days of recorded history.';
 
   @override
   String statsBestStreak(int count) {
@@ -290,8 +293,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsWaiting => 'Pending';
 
   @override
-  String statsStreakCompliance(int days, String limit, int percent) {
-    return 'You stayed under your daily $limit limit on $days days in the last 30 ($percent% compliance).';
+  String statsStreakCompliance(int total, int days, String limit, int percent) {
+    return 'At your current daily limit of $limit, $days of $total days were within budget ($percent%).';
   }
 
   @override
@@ -671,11 +674,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileWeeklyAiSubtitle => 'A short finance recap every Sunday';
 
   @override
-  String get profileFaceId => 'Face ID Lock';
+  String get profileFaceId => 'Biometric lock';
 
   @override
-  String get profileFaceIdSubtitle =>
-      'Require biometric verification on app launch';
+  String get profileFaceIdSubtitle => 'Unavailable in this version';
 
   @override
   String get profileDataLegal => 'Data & Legal';
@@ -1236,6 +1238,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionSheetRenewDay => 'Renewal Day';
+
+  @override
+  String get subscriptionRenewalDate => 'Renewal date';
+
+  @override
+  String get subscriptionConfirmDelete => 'Confirm deletion';
+
+  @override
+  String get subscriptionDeleteHint =>
+      'Delete this subscription? Past payments will stay in your history.';
 
   @override
   String get subscriptionSheetCycle => 'Billing Period';
@@ -1814,6 +1826,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeRefreshFailed =>
       'Couldn’t refresh. Your previous data is still shown.';
+
+  @override
+  String get quickAddUnconfirmed => 'Saving not confirmed';
+
+  @override
+  String get quickAddRetryHint =>
+      'Try again to confirm this transaction without adding it twice. Check your history before starting a new one.';
+
+  @override
+  String get quickAddStartNew => 'Start a separate transaction';
 
   @override
   String get financeWriteFailed =>

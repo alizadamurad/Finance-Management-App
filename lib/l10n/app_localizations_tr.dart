@@ -94,6 +94,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeNearLimit => 'Limite Yaklaştın';
 
   @override
+  String get homeLimitReached => 'Limite Ulaşıldı';
+
+  @override
   String get homeOverLimit => 'Limit Aşıldı';
 
   @override
@@ -269,7 +272,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statsZeroSpendDays =>
-      '0 ₺ harcanan günler otomatik Harcamasız sayılır';
+      'Harcamasız günler dahil, en fazla son 30 günlük kayıtlar değerlendirilir.';
 
   @override
   String statsBestStreak(int count) {
@@ -289,8 +292,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsWaiting => 'Bekliyor';
 
   @override
-  String statsStreakCompliance(int days, String limit, int percent) {
-    return 'Son 30 günün $days gününde günlük $limit limitinin altında kaldın (%$percent uyum).';
+  String statsStreakCompliance(int total, int days, String limit, int percent) {
+    return 'Bugünkü $limit limitine göre $total günün $days gününde bütçeyi aşmadın (%$percent).';
   }
 
   @override
@@ -673,11 +676,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileWeeklyAiSubtitle => 'Her Pazar akşamı kısa finans özeti';
 
   @override
-  String get profileFaceId => 'Face ID Kilidi';
+  String get profileFaceId => 'Biyometrik kilit';
 
   @override
-  String get profileFaceIdSubtitle =>
-      'Uygulama açılışında biyometrik doğrulama';
+  String get profileFaceIdSubtitle => 'Bu sürümde kullanılamıyor';
 
   @override
   String get profileDataLegal => 'Veri & Yasal';
@@ -1235,6 +1237,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get subscriptionSheetRenewDay => 'Yenileme Günü';
+
+  @override
+  String get subscriptionRenewalDate => 'Yenileme tarihi';
+
+  @override
+  String get subscriptionConfirmDelete => 'Silmeyi onayla';
+
+  @override
+  String get subscriptionDeleteHint =>
+      'Bu abonelik silinsin mi? Geçmiş ödemeler işlem geçmişinde kalacak.';
 
   @override
   String get subscriptionSheetCycle => 'Dönem';
@@ -1810,6 +1822,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get homeRefreshFailed =>
       'Bilgiler yenilenemedi. Önceki verilerin gösteriliyor.';
+
+  @override
+  String get quickAddUnconfirmed => 'Kayıt doğrulanamadı';
+
+  @override
+  String get quickAddRetryHint =>
+      'Aynı işlemi iki kez eklemeden doğrulamak için tekrar dene. Yeni bir işlem başlatmadan önce geçmişini kontrol et.';
+
+  @override
+  String get quickAddStartNew => 'Ayrı bir işlem başlat';
 
   @override
   String get financeWriteFailed =>

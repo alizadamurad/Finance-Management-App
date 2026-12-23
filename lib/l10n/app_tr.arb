@@ -34,6 +34,7 @@
   "homeLimitNotSet": "Limit ayarlanmamış",
   "homeSafeZone": "Güvenli Bölge",
   "homeNearLimit": "Limite Yaklaştın",
+  "homeLimitReached": "Limite Ulaşıldı",
   "homeOverLimit": "Limit Aşıldı",
   "homeRemainingSafeAmount": "Bugün Kalan Güvenli Tutar",
   "homeDailyLimitExceeded": "Günlük Limit Aşımı",
@@ -161,7 +162,7 @@
     }
   },
   "statsStreakBroken": "Limit Serisi Kesildi",
-  "statsZeroSpendDays": "0 ₺ harcanan günler otomatik Harcamasız sayılır",
+  "statsZeroSpendDays": "Harcamasız günler dahil, en fazla son 30 günlük kayıtlar değerlendirilir.",
   "statsBestStreak": "En İyi: {count} Gün",
   "@statsBestStreak": {
     "placeholders": {
@@ -174,10 +175,10 @@
   "statsWithinLimit": "Limit İçi",
   "statsOverLimitShort": "Aşım",
   "statsWaiting": "Bekliyor",
-  "statsStreakCompliance": "Son 30 günün {days} gününde günlük {limit} limitinin altında kaldın (%{percent} uyum).",
+  "statsStreakCompliance": "Bugünkü {limit} limitine göre {total} günün {days} gününde bütçeyi aşmadın (%{percent}).",
   "@statsStreakCompliance": {
     "placeholders": {
-      "days": {
+      "total": { "type": "int" }, "days": {
         "type": "int"
       },
       "limit": {
@@ -431,8 +432,8 @@
   "profileSubscriptionRemindersSubtitle": "Yenilemeden 2 gün önce haber ver",
   "profileWeeklyAi": "Haftalık AI Özeti",
   "profileWeeklyAiSubtitle": "Her Pazar akşamı kısa finans özeti",
-  "profileFaceId": "Face ID Kilidi",
-  "profileFaceIdSubtitle": "Uygulama açılışında biyometrik doğrulama",
+  "profileFaceId": "Biyometrik kilit",
+  "profileFaceIdSubtitle": "Bu sürümde kullanılamıyor",
   "profileDataLegal": "Veri & Yasal",
   "profileExportData": "Verileri Dışa Aktar",
   "profileTerms": "Kullanım Şartları",
@@ -699,6 +700,9 @@
   "subscriptionSheetNameHint": "Örn: YouTube Premium, Amazon Prime",
   "subscriptionSheetAmount": "Tutar",
   "subscriptionSheetRenewDay": "Yenileme Günü",
+  "subscriptionRenewalDate": "Yenileme tarihi",
+  "subscriptionConfirmDelete": "Silmeyi onayla",
+  "subscriptionDeleteHint": "Bu abonelik silinsin mi? Geçmiş ödemeler işlem geçmişinde kalacak.",
   "subscriptionSheetCycle": "Dönem",
   "subscriptionSheetCategory": "Kategori",
   "subscriptionSheetSave": "Aboneliği Kaydet",
@@ -987,6 +991,9 @@
   "financeLoadFailed": "Hesap bilgileri yüklenemedi. Lütfen tekrar dene.",
   "homeLoading": "Hesap bilgilerin yükleniyor",
   "homeRefreshFailed": "Bilgiler yenilenemedi. Önceki verilerin gösteriliyor.",
+  "quickAddUnconfirmed": "Kayıt doğrulanamadı",
+  "quickAddRetryHint": "Aynı işlemi iki kez eklemeden doğrulamak için tekrar dene. Yeni bir işlem başlatmadan önce geçmişini kontrol et.",
+  "quickAddStartNew": "Ayrı bir işlem başlat",
   "financeWriteFailed": "Değişiklik doğrulanamadı. Bağlantını kontrol edip tekrar dene.",
   "financeAdjust": "Bakiyeyi düzelt",
   "financeTarget": "Güncel bakiye",

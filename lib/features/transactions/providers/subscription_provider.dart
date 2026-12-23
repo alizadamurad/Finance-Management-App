@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/data/finance_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/subscription_entry.dart';
@@ -8,46 +9,68 @@ final subscriptionProvider =
     );
 
 class SubscriptionController extends Notifier<List<SubscriptionEntry>> {
-  SubscriptionController([this._initialSubscriptions = prototypeSubscriptions]);
+  SubscriptionController([
+    this._initial = prototypeSubscriptions,
+    this._repository,
+  ]);
 
-  final List<SubscriptionEntry> _initialSubscriptions;
+  final List<SubscriptionEntry> _initial;
+  final FinanceRepository? _repository;
+  final _pending = <String>{};
+  int _revision = 0;
+  int get revision => _revision;
 
   @override
-  List<SubscriptionEntry> build() => _initialSubscriptions;
+  List<SubscriptionEntry> build() => List.unmodifiable(_initial);
 
-  void add(SubscriptionEntry subscription) {
-    final saved = SubscriptionEntry(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      name: subscription.name,
-      amount: subscription.amount,
-      renewDay: subscription.renewDay,
-      cycle: subscription.cycle,
-      category: subscription.category,
-      active: subscription.active,
-    );
-    state = List.unmodifiable([saved, ...state]);
+  void applyRefresh(List<SubscriptionEntry> plans, int revision) {
+    if (_pending.isNotEmpty || revision != _revision) return;
+    state = List.unmodifiable(plans);
   }
 
-  void update(SubscriptionEntry updated) {
-    state = List.unmodifiable([
-      for (final subscription in state)
-        if (subscription.id == updated.id) updated else subscription,
-    ]);
+  Future<void> _write(
+    String id,
+    Future<SubscriptionEntry?> Function() request,
+  ) async {
+    if (!_pending.add(id)) {
+      throw const FormatException('Subscription write pending');
+    }
+    _revision++;
+    try {
+      final saved = await request();
+      if (!ref.mounted) return;
+      final items = state.toList();
+      final index = items.indexWhere((item) => item.id == id);
+      if (saved == null) {
+        if (index >= 0) items.removeAt(index);
+      } else if (index < 0) {
+        items.insert(0, saved);
+      } else {
+        items[index] = saved;
+      }
+      state = List.unmodifiable(items);
+    } finally {
+      _pending.remove(id);
+      _revision++;
+    }
   }
 
-  void remove(String id) {
-    state = List.unmodifiable(
-      state.where((subscription) => subscription.id != id),
-    );
-  }
+  Future<void> save(SubscriptionEntry plan, {required bool create}) => _write(
+    plan.id,
+    () async => _repository == null
+        ? plan
+        : await _repository.saveSubscription(plan, create: create),
+  );
 
-  void toggle(String id) {
-    state = List.unmodifiable([
-      for (final subscription in state)
-        if (subscription.id == id)
-          subscription.copyWith(active: !subscription.active)
-        else
-          subscription,
-    ]);
-  }
+  Future<void> remove(String id) => _write(id, () async {
+    await _repository?.removeSubscription(id);
+    return null;
+  });
+
+  Future<void> toggle(SubscriptionEntry plan) => _write(
+    plan.id,
+    () async => _repository == null
+        ? plan.copyWith(active: !plan.active)
+        : await _repository.setSubscriptionActive(plan.id, !plan.active),
+  );
 }

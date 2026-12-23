@@ -1,6 +1,6 @@
 # Finmanage yol haritası
 
-Son değerlendirme 23 Aralık 2026. Flutter uygulaması Node.js API üzerinden Supabase'e bağlanıyor. Şu anki öncelik, gerçek hesaplarda finansal işlemlerin tutarlılığı. Sonraki özellik grubu tekrarlayan işlemler.
+Son değerlendirme 23 Aralık 2026. Flutter uygulaması Node.js API üzerinden Supabase'e bağlanıyor. Şu anki öncelik, gerçek hesaplarda finansal işlemlerin tutarlılığı. Sonraki özellik grubu bildirimler.
 
 ## Mevcut uygulama
 
@@ -8,6 +8,7 @@ Son değerlendirme 23 Aralık 2026. Flutter uygulaması Node.js API üzerinden S
 - [x] E-posta ve Google girişi, e-posta doğrulama, şifre sıfırlama, profil adı, ilk maaş ve açılış bakiyesi.
 - [x] Gelir ve giderler, bakiye düzeltmesi, silme ve aynı kaydı geri alma, günlük limit.
 - [x] Abonelik planları (F04) Supabase'de hesaba bağlı. Flutter'da ekleme, düzenleme, duraklatma, sürdürme, silme ve yeniden açılış yerel testlerden geçti. Canlı API'de oturumla uçtan uca cihaz testi bekliyor.
+- [x] Otomatik maaş ve abonelik işlemleri, sunucudan gelen ödeme tarihleri ve gerçekleşen giderlerin istatistiklere yansıması.
 - [x] Birikim hedefleri, para ekleme ve çekme, tamamlanan hedefler, borç ve alacak ödemeleri.
 - [x] Ana ekran yükleme iskeleti, çekerek yenileme, ihtiyaç duyulduğunda açılan sekmeler ve güncel istatistik görünümü.
 
@@ -32,11 +33,14 @@ Son değerlendirme 23 Aralık 2026. Flutter uygulaması Node.js API üzerinden S
 - 100 ₼ ile başlayan ayrı denemelerde 15 ₼ gider sonrası 85 ₼, 5 ₼ borç ödemesi sonrası 95 ₼ görüldü. Yanıtı kaybolan 12,35 ₼ gider tekrar denendiğinde tek kayıt kaldı ve bakiye 87,65 ₼ oldu.
 - Bu turda canlı Supabase'e yazılmadı ve Android emülatör testi tekrarlanmadı.
 
+### Otomatik maaş ve abonelikler
+
+Supabase'de zamanlama ve Render'da ödeme tarihleri etkinleştirildi. [Sınamalar ve canlı kontroller](QA_RECURRING_2026-12-23.md) ayrı kaydedildi. İlk gerçek ödeme gününde kayıt, bakiye ve cihazdaki tarihi birlikte doğrula.
+
 ## Sıradaki geliştirme
 
-1. **Maaş ve abonelikleri otomatik işle.** Uygulama kapalıyken sunucuda çalıştır. Açılış bakiyesine geçmiş maaşı tekrar ekleme. Devre dışı planları atla. Kısa aylardaki ödeme gününü ve hesap saat dilimini tanımla. Aynı dönem için görevi iki kez çalıştırınca tek kayıt oluştuğunu test et.
-2. **Bildirimleri bağla.** Gerçek olayları, okunma durumunu, kullanıcı tercihlerini ve cihaz izinlerini birlikte ele al. Tekrarlanan görevler ikinci bildirim üretmemeli.
-3. **Açılışı ve istatistikleri iyileştir (F12).** Özetleri işlem listesinden ayır. İlk ekran için 1.000 kaydın 20 sayfasını bekleme. Sayfalama, arama ve dönem toplamlarını aynı veriyle karşılaştır. Ücretsiz geçmiş ay ile Premium arşivinin erişimini sunucuda doğrula. AI analizini ve satın alma haklarını ayrı uygula.
+1. **Bildirimleri bağla.** Gerçek olayları, okunma durumunu, kullanıcı tercihlerini ve cihaz izinlerini birlikte ele al. Tekrarlanan görevler ikinci bildirim üretmemeli.
+2. **Açılışı ve istatistikleri iyileştir (F12).** Özetleri işlem listesinden ayır. İlk ekran için 1.000 kaydın 20 sayfasını bekleme. Sayfalama, arama ve dönem toplamlarını aynı veriyle karşılaştır. Ücretsiz geçmiş ay ile Premium arşivinin erişimini sunucuda doğrula. AI analizini ve satın alma haklarını ayrı uygula.
 
 ## Yayın öncesi
 

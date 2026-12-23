@@ -1,5 +1,5 @@
 import 'package:finmanage/features/finance/presentation/finance_components.dart';
-import 'package:finmanage/features/finance/presentation/payday_preview.dart';
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -11,11 +11,13 @@ class NextSalaryCard extends StatelessWidget {
     required this.date,
     required this.symbol,
     this.onTap,
+    this.nextDueOn,
   });
 
   final double amount;
   final int day;
   final DateTime date;
+  final DateTime? nextDueOn;
   final String symbol;
   final VoidCallback? onTap;
 
@@ -27,7 +29,7 @@ class NextSalaryCard extends StatelessWidget {
         AppLocalizations.of(context).nextPay,
         cashLabel(context, amount, symbol),
         icon: Icons.calendar_today_outlined,
-        subtitle: shortDate(context, nextPayday(date, day)),
+        subtitle: shortDate(context, nextDueOn ?? nextPayday(date, day)),
         action: true,
       ),
     ],

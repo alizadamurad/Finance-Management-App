@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/core/network/api_client.dart';
 import 'package:finmanage/features/finance/data/finance_repository.dart';
 import 'package:finmanage/core/currency/currency_provider.dart';
@@ -43,6 +44,27 @@ class HomePreviewController extends Notifier<HomePreviewData> {
 
   Future<void> refresh() =>
       _refresh ??= _reload().whenComplete(() => _refresh = null);
+
+  // The server owns posting. A foreground client only refreshes when a known
+  // due date has arrived, including a return from the background overnight.
+  Future<void> refreshIfDue(DateTime now) async {
+    if (_repository == null || !ref.mounted) return;
+    final today = billingDay(now);
+    bool due(DateTime? date) => date != null && !date.isAfter(today);
+    final salary = ref.read(currentUserProvider).value?.salary;
+    if (!due(salary?.nextDueOn) &&
+        !ref
+            .read(subscriptionProvider)
+            .any((item) => item.active && due(item.nextDueOn))) {
+      return;
+    }
+    try {
+      await refresh();
+    } catch (_) {
+      // Parallel requests can also fail with ParallelWaitError.
+      // Keep the last consistent snapshot. A subsequent resume or pull retries.
+    }
+  }
 
   Future<void> _reload() async {
     final repository = _repository;

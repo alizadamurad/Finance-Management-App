@@ -35,6 +35,7 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
   int _selectedIndex = 0;
   int _subscriptionsNavigationRequest = 0;
   Timer? _midnight;
+  Timer? _postings;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -48,7 +49,9 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
     if (!mounted) return;
     final now = DateTime.now();
     if (widget.loadingHome == null) {
-      ref.read(homePreviewProvider.notifier).syncDay(now);
+      final controller = ref.read(homePreviewProvider.notifier);
+      controller.syncDay(now);
+      unawaited(controller.refreshIfDue(now));
     }
     _scheduleMidnight(now);
   }
@@ -57,11 +60,25 @@ class _FinmanageShellState extends ConsumerState<FinmanageShell> {
     _midnight?.cancel();
     final next = DateTime(now.year, now.month, now.day + 1);
     _midnight = Timer(next.difference(now), _checkDay);
+    _postings?.cancel();
+    // Let the midnight job commit before fetching any newly posted amounts.
+    final utc = now.toUtc();
+    var check = DateTime.utc(utc.year, utc.month, utc.day, 20, 0, 30);
+    if (!check.isAfter(utc)) check = check.add(const Duration(days: 1));
+    _postings = Timer(check.difference(utc), () {
+      if (!mounted) return;
+      final current = DateTime.now();
+      if (widget.loadingHome == null) {
+        unawaited(ref.read(homePreviewProvider.notifier).refreshIfDue(current));
+      }
+      _scheduleMidnight(current);
+    });
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
+    _postings?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }

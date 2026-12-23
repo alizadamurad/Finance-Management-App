@@ -105,8 +105,7 @@ class SafeToSpendCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
     final income = home.monthlyIncome;
-    final expenses = home.monthlyExpenses;
-    final upcoming = home.monthlySubscriptions;
+    final expenses = preview.otherExpenses;
     final safeToSpend = home.monthlyBalance - preview.plannedSavings;
     final spentPercent = preview.monthlyBudget <= 0
         ? 0
@@ -303,7 +302,7 @@ class SafeToSpendCard extends StatelessWidget {
                         ),
                         _BreakdownLine(
                           label: l10n.transactionsSubscriptions,
-                          amount: '−${money(upcoming)}',
+                          amount: '−${money(preview.subscriptionExpenses)}',
                         ),
                         _BreakdownLine(
                           label: l10n.goalActivity,
@@ -654,9 +653,9 @@ class SavingsRateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.finoColors;
-    final variable = home.monthlyExpenses - preview.fixedBills;
+    final variable = preview.otherExpenses - preview.fixedBills;
     final fixed =
-        home.monthlySubscriptions + preview.fixedBills + home.repayments;
+        preview.subscriptionExpenses + preview.fixedBills + home.repayments;
     final saved = (home.monthlyIncome - fixed - variable)
         .clamp(0, double.infinity)
         .toDouble();

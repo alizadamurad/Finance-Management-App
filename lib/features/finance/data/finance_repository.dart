@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/debts/data/debt.dart';
 import 'package:finmanage/features/savings/data/goal_icon.dart';
@@ -136,13 +137,21 @@ class FinanceRepository {
     String id,
     SalarySettings salary,
     int openingMinor,
-  ) async => SalarySettings.fromJson(
-    await _send('POST', 'account/setup', {
+  ) async {
+    final result = await _send('POST', 'account/setup', {
       ...salary.toJson(),
       'id': id,
       'openingBalanceMinor': openingMinor,
-    }),
-  );
+    });
+    // Setup echoes the input. The next /me refresh supplies the stored date.
+    if (salary.repeatsMonthly) {
+      result['nextDueOn'] ??= nextPayday(
+        billingDay(DateTime.now()),
+        salary.payday,
+      ).toIso8601String();
+    }
+    return SalarySettings.fromJson(result);
+  }
 
   Future<void> changeCurrency(FinoCurrency currency) async {
     await _send('PATCH', 'account/settings', {'currencyCode': currency.code});

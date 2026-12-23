@@ -1,3 +1,4 @@
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -347,24 +348,35 @@ class _SubscriptionEditorSheetState
   }
 
   Future<void> _chooseDate() async {
-    final today = DateUtils.dateOnly(DateTime.now());
-    final initial = _displayDate;
+    final first = _firstRenewal;
+    final initial = _renewalFrom(first);
     final next = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: today,
+      firstDate: first,
       lastDate: DateTime(initial.year + 10, 12, 31),
     );
     if (mounted && next != null) setState(() => _anchor = next);
   }
 
-  DateTime get _displayDate {
-    final today = DateUtils.dateOnly(DateTime.now());
+  DateTime get _firstRenewal => billingDay(DateTime.now(), daysAhead: 1);
+
+  DateTime get _displayDate => _renewalFrom(_firstRenewal);
+
+  DateTime _renewalFrom(DateTime first) {
     final anchor = _anchor;
-    if (anchor == null) return today;
-    if (anchor.isBefore(today)) {
+    if (anchor == null) return first;
+    final plan = widget.subscription;
+    if (plan != null &&
+        plan.cycle == _cycle &&
+        plan.anchorDate == anchor &&
+        plan.nextDueOn != null &&
+        !plan.nextDueOn!.isBefore(first)) {
+      return plan.nextDueOn!;
+    }
+    if (anchor.isBefore(first)) {
       return SubscriptionEntry.renewalOnOrAfter(
-        today,
+        first,
         cycle: _cycle,
         renewDay: anchor.day,
         start: anchor,

@@ -219,7 +219,13 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
               const SizedBox(height: 12),
               if (int.tryParse(_dayController.text) case final int day
                   when day >= 1 && day <= 31)
-                PaydayPreview(day: day, enabled: _repeatsMonthly),
+                PaydayPreview(
+                  day: day,
+                  enabled: _repeatsMonthly,
+                  nextDueOn: day == widget.savedSalary?.payday
+                      ? widget.savedSalary?.nextDueOn
+                      : null,
+                ),
               if (_validationError != null) ...[
                 const SizedBox(height: 6),
                 Text(

@@ -98,6 +98,11 @@ class HomeScreen extends ConsumerWidget {
                 NextSalaryCard(
                   amount: data.monthlySalary,
                   day: data.salaryDay,
+                  nextDueOn: ref.watch(
+                    currentUserProvider.select(
+                      (user) => user.value?.salary?.nextDueOn,
+                    ),
+                  ),
                   date: data.referenceDate,
                   symbol: CurrencySymbolScope.of(context),
                   onTap: () => showSalarySheet(

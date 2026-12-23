@@ -17,6 +17,7 @@ import 'package:finmanage/features/debts/presentation/debts_screen.dart';
 import 'package:finmanage/features/home/data/home_preview_data.dart';
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/transactions/providers/subscription_provider.dart';
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/features/finance/presentation/payday_preview.dart';
 import 'package:finmanage/features/entry/presentation/entry_salary_screen.dart';
 import 'package:finmanage/features/entry/presentation/onboarding_screen.dart';
@@ -58,6 +59,11 @@ void main() {
   });
   tearDown(() => container.dispose());
   test('Pay dates roll over the year and clamp to month end', () {
+    expect(
+      billingDay(DateTime.utc(2026, 12, 31, 19, 59)),
+      DateTime(2026, 12, 31),
+    );
+    expect(billingDay(DateTime.utc(2026, 12, 31, 20)), DateTime(2027));
     expect(nextPayday(DateTime(2026, 12, 30), 1), DateTime(2027, 1, 1));
     expect(nextPayday(DateTime(2028, 2, 2), 31), DateTime(2028, 2, 29));
     expect(nextPayday(DateTime(2026, 4, 30), 31), DateTime(2026, 5, 31));

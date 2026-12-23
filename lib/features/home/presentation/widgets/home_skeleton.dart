@@ -195,6 +195,7 @@ class _HomeSkeletonState extends State<HomeSkeleton>
                   NextSalaryCard(
                     amount: salary.amount,
                     day: salary.payday,
+                    nextDueOn: salary.nextDueOn,
                     date: today,
                     symbol: (account?.currency ?? salary.currency).symbol,
                   ),

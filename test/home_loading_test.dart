@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:finmanage/features/finance/data/billing_calendar.dart';
 import 'package:finmanage/app/finmanage_app.dart';
 import 'package:finmanage/app/finmanage_shell.dart';
 import 'package:finmanage/core/settings/shared_preferences_provider.dart';
@@ -13,6 +14,7 @@ import 'package:finmanage/features/home/presentation/widgets/home_skeleton.dart'
 import 'package:finmanage/features/home/providers/home_preview_provider.dart';
 import 'package:finmanage/features/profile/presentation/profile_screen.dart';
 import 'package:finmanage/features/profile/providers/current_user_provider.dart';
+import 'package:finmanage/features/statistics/data/statistics_preview_data.dart';
 import 'package:finmanage/features/statistics/presentation/statistics_screen.dart';
 import 'package:finmanage/features/transactions/data/subscription_entry.dart';
 import 'package:finmanage/features/transactions/presentation/transactions_screen.dart';
@@ -40,6 +42,8 @@ class _Api {
   bool loseResponse = false;
   final writes = <String>[];
   bool failHistory = false;
+  String? nextPay;
+  final scheduled = <Map<String, dynamic>>[];
   int historyCount = 1;
   bool hasOlder = false;
   int? salary = 120000;
@@ -126,6 +130,7 @@ class _Api {
                   'currencyCode': 'AZN',
                   'payday': 5,
                   'repeatsMonthly': true,
+                  'nextDueOn': nextPay,
                 },
         });
       case 'account':
@@ -148,6 +153,7 @@ class _Api {
         return ok({
           'items': [
             ?transfer,
+            ...scheduled,
             for (var i = 0; i < (older ? 1 : historyCount); i++)
               {
                 'id': older ? 'old' : (i == 0 ? 'expense' : 'expense$i'),
@@ -221,6 +227,98 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'failed scheduled refresh preserves the last balance and retries',
+    (tester) async {
+      api.nextPay = '2025-01-01';
+      await open(tester);
+      await tester.pumpAndSettle();
+      final container = scope(tester);
+      final controller = container.read(homePreviewProvider.notifier);
+      api.failHistory = true;
+      api.balance += 120000;
+      api.nextPay = '2099-01-05';
+      await controller.refreshIfDue(DateTime.utc(2025));
+      expect(container.read(homePreviewProvider).monthlyBalance, 42.50);
+      api.failHistory = false;
+      await controller.refreshIfDue(DateTime.utc(2025));
+      expect(container.read(homePreviewProvider).monthlyBalance, 1242.50);
+    },
+  );
+
+  testWidgets(
+    'scheduled entries refresh on resume without double-counting subscriptions',
+    (tester) async {
+      api.nextPay = '2025-01-01';
+      api.plans['plan'] = {
+        'id': 'plan',
+        'name': 'Music',
+        'category': 'digital',
+        'cycle': 'monthly',
+        'amountMinor': 1299,
+        'renewDay': 31,
+        'active': true,
+        'nextDueOn': '2025-01-01',
+      };
+      await open(tester);
+      await tester.pumpAndSettle();
+      final container = scope(tester);
+      expect(
+        container.read(currentUserProvider).requireValue.salary!.nextDueOn,
+        DateTime(2025),
+      );
+      expect(
+        container.read(subscriptionProvider).single.nextDueOn,
+        DateTime(2025),
+      );
+      expect(
+        StatisticsPreviewData(container.read(homePreviewProvider))
+            .subscriptionExpenses,
+        0,
+      );
+      api.nextPay = '2099-01-05';
+      api.plans['plan']!['nextDueOn'] = '2099-01-31';
+      api.balance += 120000 - 1299;
+      for (final kind in ['subscription', 'salary']) {
+        api.scheduled.add({
+          'id': kind,
+          'categoryCode': kind,
+          'kind': kind,
+          'amountMinor': kind == 'salary' ? 120000 : -1299,
+          'title': kind == 'salary' ? null : 'Music',
+          'occurredAt': DateTime.now().toUtc().toIso8601String(),
+        });
+      }
+      for (final event in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(event);
+      }
+      await tester.pumpAndSettle();
+      final home = container.read(homePreviewProvider);
+      expect(home.monthlyBalance, 1229.51);
+      expect(home.monthlyIncome, 1200);
+      expect(home.extraIncome, 0);
+      expect(home.monthlyExpenseTotal, 14.24);
+      final preview = StatisticsPreviewData(home);
+      expect(preview.subscriptionExpenses, 12.99);
+      expect(preview.otherExpenses, 1.25);
+      expect(
+        container.read(subscriptionProvider).single.nextRenewal(DateTime.now()),
+        DateTime(2099, 1, 31),
+      );
+      await container
+          .read(homePreviewProvider.notifier)
+          .refreshIfDue(DateTime.now());
+      expect(api.reads['account'], 2);
+    },
+  );
 
   testWidgets(
     'subscription save, retry, pause, restart, edit, resume and delete',
@@ -378,9 +476,9 @@ void main() {
     await tester.tap(find.text(l.subscriptionCycleWeekly).last);
     await tester.pumpAndSettle();
     expect(find.text(l.subscriptionRenewalDate), findsOneWidget);
-    final today = DateUtils.dateOnly(DateTime.now());
+    final tomorrow = billingDay(DateTime.now(), daysAhead: 1);
     final label = MaterialLocalizations.of(tester.element(fields.first))
-        .formatCompactDate(today);
+        .formatCompactDate(tomorrow);
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsOneWidget);
@@ -393,7 +491,7 @@ void main() {
     expect(api.plans.values.single['cycle'], 'weekly');
     expect(
       api.plans.values.single['anchorDate'],
-      today.toIso8601String().split('T').first,
+      tomorrow.toIso8601String().split('T').first,
     );
     expect(scope(tester).read(homePreviewProvider).monthlySubscriptions, 52);
     expect(find.text('Həftəlik'), findsOneWidget);

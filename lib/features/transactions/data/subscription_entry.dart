@@ -15,6 +15,7 @@ class SubscriptionEntry {
     required this.category,
     this.active = true,
     this.anchorDate,
+    this.nextDueOn,
   });
 
   final String id;
@@ -25,6 +26,7 @@ class SubscriptionEntry {
   final SubscriptionCategory category;
   final bool active;
   final DateTime? anchorDate;
+  final DateTime? nextDueOn;
 
   double get monthlyEquivalent =>
       amount *
@@ -37,12 +39,14 @@ class SubscriptionEntry {
 
   /// Dates are local calendar days. Always use the original renewal day so
   /// that February's last day never changes a March 31 renewal to March 28.
-  DateTime nextRenewal(DateTime reference) => renewalOnOrAfter(
-    reference,
-    cycle: cycle,
-    renewDay: renewDay,
-    start: anchorDate,
-  );
+  DateTime nextRenewal(DateTime reference) =>
+      nextDueOn ??
+      renewalOnOrAfter(
+        reference,
+        cycle: cycle,
+        renewDay: renewDay,
+        start: anchorDate,
+      );
 
   static DateTime renewalOnOrAfter(
     DateTime reference, {
@@ -77,11 +81,12 @@ class SubscriptionEntry {
 
   int daysUntilRenewal(DateTime reference) {
     final next = nextRenewal(reference);
-    return DateTime.utc(next.year, next.month, next.day)
+    final days = DateTime.utc(next.year, next.month, next.day)
         .difference(
           DateTime.utc(reference.year, reference.month, reference.day),
         )
         .inDays;
+    return days < 0 ? 0 : days;
   }
 
   SubscriptionEntry copyWith({
@@ -100,6 +105,9 @@ class SubscriptionEntry {
     category: category ?? this.category,
     active: active ?? this.active,
     anchorDate: anchorDate,
+    nextDueOn: (active ?? this.active) && cycle == null && renewDay == null
+        ? nextDueOn
+        : null,
   );
 }
 

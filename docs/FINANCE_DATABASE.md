@@ -17,7 +17,7 @@
 
 ## Hesap kurulumu
 
-İlk maaş kaydı aynı veritabanı işlemi içinde bir `accounts` ve bir `user_settings` satırı oluşturur. Mevcut maaşlar da aynı şekilde taşınır. Hesap kullanıcı başına tektir. Maaşı olmayan kullanıcı için mali kurulum bekler. Maaş tutarı bir tercihtir, kendiliğinden gelir kaydı oluşturmaz.
+İlk maaş kaydı aynı veritabanı işlemi içinde bir `accounts` ve bir `user_settings` satırı oluşturur. Mevcut maaşlar da aynı şekilde taşınır. Hesap kullanıcı başına tektir. Maaşı olmayan kullanıcı için mali kurulum bekler. İlk kurulumda yalnızca açılış bakiyesi kaydedilir. Otomatik maaş bir sonraki ödeme gününde başlar.
 
 - Kullanıcının verdiği gerçek başlangıç tutarını ilk işlem olarak `opening_balance` ile kaydet. Sıfır ve negatif değerler geçerlidir. Sonraki düzeltmeler `balance_adjustment` ile yapılır.
 - Para birimi ilk kez maaştan kopyalanır. Sonraki görüntü tercihi `user_settings.currency_code` alanında tutulur. Kur dönüşümü yapılmaz. Boş dil ve tema değerlerinde cihazın mevcut seçimi korunur.
@@ -67,9 +67,19 @@ Eski sütunu kullanan bir API sürümüne dönmek gerekirse önce ayrı bir migr
 | `PATCH /api/v1/subscriptions/{id}` | Plan alanlarının tümünü günceller. Duraklatma ve sürdürme için yalnızca `active` gönderilir. |
 | `DELETE /api/v1/subscriptions/{id}` | Planı siler ve kaldırılan kaydı döndürür. |
 
-Tutar `amountMinor` alanında kuruş cinsinden taşınır. Aylık planda `renewDay` 1–31 arasındadır ve `anchorDate` boştur. Diğer dönemlerde kullanıcı ilk yenileme tarihini seçer. Tarih takvim günü olarak saklanır ve `renewDay` bu tarihin gününe eşittir. Kısa aylarda ayın son günü kullanılır, sonraki aylarda özgün gün korunur. Haftalık tahmin yılda 52 ödemeye dayanır. Duraklatılmış planlar tahminlere katılmaz. Maaş ve aboneliklerin otomatik işlenmesi sonraki aşamadır.
+Tutar `amountMinor` alanında kuruş cinsinden taşınır. Aylık planda `renewDay` 1–31 arasındadır ve `anchorDate` boştur. Diğer dönemlerde kullanıcı ilk yenileme tarihini seçer. Tarih takvim günü olarak saklanır ve `renewDay` bu tarihin gününe eşittir. Kısa aylarda ayın son günü kullanılır, sonraki aylarda özgün gün korunur. Haftalık tahmin yılda 52 ödemeye dayanır. Duraklatılmış planlar tahminlere katılmaz.
 
 Geçici veritabanında `supabase/tests/subscriptions.sql` hesaplar arası erişimi, plan değişikliklerini ve bakiyenin sabit kaldığını denetler.
+
+## Otomatik maaş ve abonelikler
+
+Supabase Cron, `finmanage-post-due-entries` görevini beş dakikada bir çalıştırır. Takvim günü `Asia/Baku` saat diliminde başlar. Uygulama kapalıyken de maaş geliri ve abonelik gideri kayda geçer. Harici ödeme veya banka transferi yapılmaz.
+
+- Kurulumda, otomasyonun etkinleştirildiği gün ve duraklatma sonrasında ilk kayıt ileri bir tarihe planlanır. Önceki dönemler açılış bakiyesine tekrar eklenmez. Etkin bir plan için hizmet kesintisinde kaçırılan dönemler her çalıştırmada birer dönem işlenir.
+- Her çalıştırmada en fazla 500 maaş ve 500 abonelik seçilir. İşlem, bakiye ve yeni tarih birlikte kaydedilir. Maaş için hesap ve ay, abonelik için hesap, plan ve tarih benzersizdir. Aynı ay maaş günü değiştirilse de ikinci otomatik maaş yazılmaz.
+- `GET /api/v1/me` ve `GET /api/v1/account` yanıtlarında etkin planların tarihi `nextDueOn` alanındadır. Tarihleri yalnızca sunucu yazar. İlk kurulum yanıtında tarih yoksa Flutter ilk yenilemeye kadar takvimden hesaplar.
+- İptal edilen işlem kendiliğinden yeniden oluşmaz. Manuel kayıtlar bağımsızdır. Aynı ödemeyi elle girecek kullanıcı ilgili tekrarı kapatmalıdır. Gerçek hesaplarda gider istatistiklerine yalnızca kaydedilen abonelik giderleri girer.
+- `supabase/tests/recurring.sql` yalnızca geçici test veritabanında çalıştırılır. Görev tüm hesapları taradığı için canlı verilerle çalıştırılmamalıdır.
 
 ## Test
 

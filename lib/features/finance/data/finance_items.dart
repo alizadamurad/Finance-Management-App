@@ -33,6 +33,7 @@ SubscriptionEntry _subscription(Map<String, dynamic> row) => SubscriptionEntry(
   category: SubscriptionCategory.values.byName(row['category'] as String),
   renewDay: row['renewDay'] as int,
   active: row['active'] as bool,
+  nextDueOn: DateTime.tryParse(row['nextDueOn'] as String? ?? ''),
   anchorDate: row['anchorDate'] == null
       ? null
       : DateTime.parse(row['anchorDate'] as String),

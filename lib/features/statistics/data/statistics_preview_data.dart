@@ -30,6 +30,14 @@ class StatisticsPreviewData {
         previous[t.category] = (previous[t.category] ?? 0) + t.amount;
       }
     }
+    // A live account includes posted subscriptions in monthlyExpenses.
+    // The demo keeps subscription estimates separate from its sample expenses.
+    subscriptionExpenses = home.isDemo
+        ? home.monthlySubscriptions
+        : moneyValue(current[TransactionCategory.subscription] ?? 0);
+    otherExpenses = home.isDemo
+        ? home.monthlyExpenses
+        : moneyValue(home.monthlyExpenses - subscriptionExpenses);
     fixedBills = current[TransactionCategory.bills] ?? 0;
     const demoCaps = {
       TransactionCategory.market: 7500.0,
@@ -48,6 +56,7 @@ class StatisticsPreviewData {
           ),
     ];
   }
+  late final double subscriptionExpenses, otherExpenses;
   late final double fixedBills, plannedSavings, monthlyBudget;
   late final int calendarElapsedPercent, remainingDays;
   late final List<MonthlyCategoryPreview> categories;

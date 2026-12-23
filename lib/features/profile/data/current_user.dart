@@ -51,6 +51,7 @@ class SalarySettings {
     required this.currency,
     this.payday = 1,
     this.repeatsMonthly = true,
+    this.nextDueOn,
   });
 
   static const maxAmountMinor = 99999999999;
@@ -59,6 +60,7 @@ class SalarySettings {
   final FinoCurrency currency;
   final int payday;
   final bool repeatsMonthly;
+  final DateTime? nextDueOn;
 
   double get amount => amountMinor / 100;
 
@@ -81,6 +83,7 @@ class SalarySettings {
           currency: currency,
           payday: payday,
           repeatsMonthly: repeatsMonthly,
+          nextDueOn: DateTime.tryParse(json['nextDueOn'] as String? ?? ''),
         );
       }
     }

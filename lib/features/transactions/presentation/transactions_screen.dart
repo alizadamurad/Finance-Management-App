@@ -1035,7 +1035,9 @@ class _SubscriptionRow extends StatelessWidget {
       SubscriptionBillingCycle.quarterly => l10n.subscriptionCycleQuarterly,
       SubscriptionBillingCycle.yearly => l10n.subscriptionCycleYearly,
     };
-    final renewal = subscription.cycle == SubscriptionBillingCycle.monthly
+    final renewal =
+        subscription.nextDueOn == null &&
+            subscription.cycle == SubscriptionBillingCycle.monthly
         ? l10n.subscriptionRenewalDay(subscription.renewDay)
         : MaterialLocalizations.of(context)
               .formatCompactDate(subscription.nextRenewal(DateTime.now()));

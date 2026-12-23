@@ -1,5 +1,6 @@
 import { isSalaryInput, supportedCurrencies } from './current-user.js';
 import { accountItems, accountQuery, saveItem } from './savings-debts.js';
+import { saveSubscription, subscription, subscriptionColumns } from './subscriptions.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const timestamp = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/;
@@ -125,7 +126,7 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
     const transaction = /^\/api\/v1\/transactions\/([^/]+)(\/restore)?$/.exec(path);
     const id = transaction?.[1];
     const restore = Boolean(transaction?.[2]);
-    const item = /^\/api\/v1\/(savings-goals|debts)(?:\/([^/]+))?$/.exec(path);
+    const item = /^\/api\/v1\/(savings-goals|debts|subscriptions)(?:\/([^/]+))?$/.exec(path);
     const allowed = restore ? ['POST'] : id || item?.[2] ? ['PATCH', 'DELETE'] : item ? ['POST'] : routes[path];
     if (!allowed) throw new FinanceError(404, 'not_found');
     const method = request.method;
@@ -136,12 +137,13 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
     const accessToken = readBearer(request);
     const data = (table, params, body, verb = body ? 'POST' : 'GET') =>
       callData(table + '?' + new URLSearchParams(params), {
-        accessToken, method: verb, body, prefer: body ? 'return=representation' : undefined,
+        accessToken, method: verb, body, prefer: body || verb === 'DELETE' ? 'return=representation' : undefined,
       });
     const send = (payload, status = 200) => sendJson(response, status, payload);
     const body = ['POST', 'PATCH'].includes(method) ? await readBody(request) : {};
     if (item) {
-      const saved = await saveItem({ data, check, idOf, method, resource: item[1], itemId: item[2], body });
+      const save = item[1] === 'subscriptions' ? saveSubscription : saveItem;
+      const saved = await save({ data, check, idOf, method, resource: item[1], itemId: item[2], body });
       if (!saved) throw new FinanceError(404, 'not_found');
       return send(saved, method === 'POST' ? 201 : 200);
     }
@@ -221,12 +223,16 @@ export function createFinanceHandler({ callData, readBody, readBearer, sendJson 
       check((body.amountMinor > 0) === ['salary', 'income'].includes(body.kind));
       input = { id: idOf(body.id), kind: body.kind, ...fields(body) };
     }
-    const [account] = await data('accounts', path === '/api/v1/account' ? accountQuery : { select: 'id' });
+    const [account] = await data('accounts', path === '/api/v1/account' ? {
+      ...accountQuery, select: accountQuery.select + ',subscriptions(' + subscriptionColumns + ')',
+      'subscriptions.order': 'created_at.desc,id.desc',
+    } : { select: 'id' });
     if (!account) throw new FinanceError(404, 'account_not_found');
     if (path === '/api/v1/account') {
       const [settings] = await data('user_settings', { select: 'currency_code,daily_limit_minor' });
       return send({ id: account.id, balanceMinor: account.balance_minor, currencyCode: settings.currency_code,
-        dailyLimitMinor: settings.daily_limit_minor, ...accountItems(account) });
+        dailyLimitMinor: settings.daily_limit_minor, ...accountItems(account),
+        subscriptions: account.subscriptions.map(subscription) });
     }
     return send(await record(data, { account_id: account.id, ...input }), 201);
   };

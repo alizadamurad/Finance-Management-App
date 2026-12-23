@@ -58,12 +58,12 @@ test('setup posts a single invoker RPC without client-supplied user ID', async t
 
 test('reads account and catalog and updates only display currency', async t => {
   const run = api(t, url => ({
-    accounts: [{ id: account, balance_minor: -300, debts: [], savings_goals: [] }],
+    accounts: [{ id: account, balance_minor: -300, debts: [], savings_goals: [], subscriptions: [planRow] }],
     user_settings: [{ currency_code: 'AZN', daily_limit_minor: 2045 }],
     categories: [{ code: 'market', direction: 'expense', kind: 'expense' }],
   })[url.pathname.split('/').at(-1)]);
   assert.deepEqual((await run('GET','account')).body, { id: account, balanceMinor: -300,
-    currencyCode: 'AZN', dailyLimitMinor: 2045, debts: [], savingsGoals: [] });
+    currencyCode: 'AZN', dailyLimitMinor: 2045, debts: [], savingsGoals: [], subscriptions: [{ ...plan, active: true }] });
   assert.equal((await run('GET','categories')).body.categories[0].code, 'market');
   const saved = await run('PATCH','account/settings',{ currencyCode: 'AZN', user_id: id });
   assert.deepEqual(JSON.parse(saved.calls.at(-1).options.body), { currency_code: 'AZN' });
@@ -173,4 +173,60 @@ test('identical retries return prior result while conflicts and hidden rows stay
   assert.equal((await run('POST', 'transactions', tx)).body.id, id);
   assert.equal((await run('POST', 'transactions', { ...tx, amountMinor: -500 })).status, 409);
   assert.equal((await run('DELETE', 'transactions/' + id)).status, 404);
+});
+
+const plan = { id, name: 'Musiqi', amountMinor: 1299, cycle: 'monthly', renewDay: 31,
+  category: 'digital', anchorDate: null };
+const planRow = { id, name: 'Musiqi', amount_minor: 1299, cycle: 'monthly', renew_day: 31,
+  category: 'digital', anchor_date: null, active: true };
+
+test('subscription constraints, invalid schedules and missing auth are rejected before writes', async t => {
+  const run = api(t, () => []);
+  assert.equal((await run('POST', 'subscriptions', plan, false)).status, 401);
+  for (const invalid of [{ amountMinor: 0 }, { amountMinor: 0.1 }, { amountMinor: 100000000000 },
+    { name: '   ' }, { name: 'a'.repeat(121) }, { renewDay: 0 }, { renewDay: 32 }, { category: 'wrong' },
+    { cycle: 'weekly' }, { cycle: 'yearly', anchorDate: '2027-02-29', renewDay: 29 },
+    { cycle: 'weekly', anchorDate: '2026-12-29' }, { anchorDate: '2026-12-31' }, { active: true }]) {
+    assert.equal((await run('POST', 'subscriptions', { ...plan, ...invalid })).status, 400);
+  }
+  assert.equal((await run('PATCH','subscriptions/' + id, { active: false, amountMinor: 100 })).status, 400);
+  assert.equal((await run('DELETE','subscriptions/wrong')).calls.length, 0);
+});
+
+test('subscriptions use the authenticated account, separate active flag and return the deleted row', async t => {
+  const run = api(t, (url, options) => {
+    if (url.pathname === '/rest/v1/accounts') return [{ id: account }];
+    assert.equal(url.pathname, '/rest/v1/subscriptions');
+    assert.equal(options.headers.Prefer, 'return=representation');
+    assert.equal(options.headers.Authorization, 'Bearer session');
+    if (options.method !== 'POST') assert.equal(url.searchParams.get('id'), 'eq.' + id);
+    return [{ ...planRow, ...(options.body && JSON.parse(options.body)) }];
+  });
+  const created = await run('POST', 'subscriptions', { ...plan, account_id: id });
+  assert.equal(created.status, 201);
+  assert.equal(JSON.parse(created.calls[1].options.body).account_id, account);
+  assert.deepEqual(created.body, { ...plan, active: true });
+  const path = 'subscriptions/' + id;
+  const edited = await run('PATCH', path, { ...plan, cycle: 'quarterly', anchorDate: '2026-12-31' });
+  assert.equal(edited.body.anchorDate, '2026-12-31');
+  assert.equal('active' in JSON.parse(edited.calls.at(-1).options.body), false);
+  for (const active of [false, true]) {
+    const result = await run('PATCH', path, { active });
+    assert.equal(result.body.active, active);
+    assert.deepEqual(JSON.parse(result.calls.at(-1).options.body), { active });
+  }
+  const removed = await run('DELETE', path);
+  assert.equal(removed.calls.at(-1).options.method, 'DELETE');
+  assert.equal(removed.body.id, id);
+});
+
+test('subscription creation retries only match the same saved plan', async t => {
+  const run = api(t, (url, options) => {
+    if (url.pathname === '/rest/v1/accounts') return [{ id: account }];
+    if (options.method === 'POST') return Response.json({ code: '23505' }, { status: 409 });
+    return options.method === 'GET' ? [planRow] : [];
+  });
+  assert.equal((await run('POST', 'subscriptions', plan)).status, 201);
+  assert.equal((await run('POST', 'subscriptions', { ...plan, name: 'Different' })).status, 409);
+  assert.equal((await run('DELETE', 'subscriptions/' + id)).status, 404);
 });

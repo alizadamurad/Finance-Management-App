@@ -1,8 +1,9 @@
-export const subscriptionColumns = 'id,name,amount_minor,renew_day,cycle,category,active,anchor_date';
+export const subscriptionColumns = 'id,name,amount_minor,renew_day,cycle,category,active,anchor_date,next_due_on';
 
 export function subscription(row) {
   return {
     id: row.id, name: row.name, amountMinor: row.amount_minor, renewDay: row.renew_day,
+    ...(row.next_due_on && { nextDueOn: row.next_due_on }),
     cycle: row.cycle, category: row.category, active: row.active, anchorDate: row.anchor_date,
   };
 }

@@ -37,7 +37,7 @@ test('me reads the name and email from Auth and restores the saved salary', asyn
     assert.equal(url.pathname, '/rest/v1/salaries');
     if (options.method === 'GET') {
       assert.equal(url.searchParams.get('user_id'), 'eq.' + user.id);
-      assert.equal(url.searchParams.get('select'), 'amount_minor,currency_code,payday,repeats_monthly');
+      assert.equal(url.searchParams.get('select'), 'amount_minor,currency_code,payday,repeats_monthly,next_due_on');
       return Response.json(salary ? [salary] : []);
     }
     assert.equal(options.method, 'POST');
@@ -61,11 +61,12 @@ test('me reads the name and email from Auth and restores the saved salary', asyn
     token, body: { ...settings, user_id: 'client-supplied-id' },
   });
   assert.deepEqual(saved, { status: 200, body: settings });
+  salary = { ...salary, repeats_monthly: true, next_due_on: '2027-01-17' };
   authUser = { ...user, email: 'updated@example.com', user_metadata: { full_name: 'Updated Name' } };
   const restored = await request(handler, 'GET', '/api/v1/me', { token });
   assert.deepEqual(restored, {
     status: 200,
-    body: { id: user.id, name: 'Updated Name', email: 'updated@example.com', salary: settings },
+    body: { id: user.id, name: 'Updated Name', email: 'updated@example.com', salary: { ...settings, repeatsMonthly: true, nextDueOn: '2027-01-17' } },
   });
 });
 

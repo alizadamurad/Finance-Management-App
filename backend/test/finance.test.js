@@ -230,3 +230,14 @@ test('subscription creation retries only match the same saved plan', async t => 
   assert.equal((await run('POST', 'subscriptions', { ...plan, name: 'Different' })).status, 409);
   assert.equal((await run('DELETE', 'subscriptions/' + id)).status, 404);
 });
+
+test('the server returns schedule dates without accepting client billing overrides', async t => {
+  const run = api(t, (url, options) => {
+    if (url.pathname === '/rest/v1/accounts') return [{ id: account }];
+    assert.match(url.searchParams.get('select'), /next_due_on/);
+    assert.equal('next_due_on' in JSON.parse(options.body), false);
+    return [{ ...planRow, next_due_on: '2027-02-28' }];
+  });
+  const saved = await run('POST','subscriptions',{...plan, nextDueOn:'2026-01-01'});
+  assert.equal(saved.body.nextDueOn, '2027-02-28');
+});

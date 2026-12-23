@@ -1,5 +1,5 @@
 export const supportedCurrencies = new Set(['TRY', 'USD', 'EUR', 'AZN', 'RUB']);
-const salaryFields = 'amount_minor,currency_code,payday,repeats_monthly';
+const salaryFields = 'amount_minor,currency_code,payday,repeats_monthly,next_due_on';
 
 export function isSalaryInput({ amountMinor, currencyCode, payday, repeatsMonthly }) {
   return Number.isSafeInteger(amountMinor) && amountMinor >= 1 && amountMinor <= 99_999_999_999 &&
@@ -35,6 +35,7 @@ function salaryFrom(row) {
     currencyCode: row.currency_code,
     payday: row.payday,
     repeatsMonthly: row.repeats_monthly,
+    ...(row.next_due_on && { nextDueOn: row.next_due_on }),
   };
   if (!isSalaryInput(salary)) throw new Error('Unexpected salary response');
   return salary;
